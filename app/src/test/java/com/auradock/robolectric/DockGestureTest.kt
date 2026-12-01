@@ -110,6 +110,37 @@ class DockGestureTest {
     }
 
     @Test
+    fun `a long press on a task circle opens the menu and does not tick`() {
+        host(DockTemplate.SPLIT, splitTasksThenFocus)
+        rule.onNodeWithContentDescription("Mark Send the invoice as done").performTouchInput { longClick(center, durationMillis = 800) }
+        rule.waitForIdle()
+        assertTrue(toggled.isEmpty())
+        assertTrue(menu.menu.value.open)
+    }
+
+    @Test
+    fun `a long press on a Productivity task row opens the menu and does not tick`() {
+        host(DockTemplate.PRODUCTIVITY, PreviewData.dockFull)
+        rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Checkbox
+        ))[0].performTouchInput { longClick(center, durationMillis = 800) }
+        rule.waitForIdle()
+        assertTrue(toggled.isEmpty())
+        assertTrue(menu.menu.value.open)
+    }
+
+    @Test
+    fun `a tap on a Productivity task row ticks it and opens no menu`() {
+        host(DockTemplate.PRODUCTIVITY, PreviewData.dockFull)
+        rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(
+            androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Checkbox
+        ))[0].performClick()
+        rule.waitForIdle()
+        assertEquals(1, toggled.size)
+        assertFalse(menu.menu.value.open)
+    }
+
+    @Test
     fun `a vertical swipe on Split changes the half and opens no menu`() {
         host(DockTemplate.SPLIT, splitTasksThenFocus)
         rule.onNodeWithText("Today").assertExists()
