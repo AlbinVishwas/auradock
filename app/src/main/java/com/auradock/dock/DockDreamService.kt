@@ -48,6 +48,22 @@ import com.auradock.focus.DockFocusController
 import com.auradock.focus.DockSource
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import android.view.KeyEvent
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
+import androidx.compose.runtime.CompositionLocalProvider
+import com.auradock.analytics.AnalyticsEvents
+import com.auradock.analytics.EventLog
+import com.auradock.dock.menu.DockHintStore
+import com.auradock.dock.menu.DockMenuAction
+import com.auradock.dock.menu.DockMenuController
+import com.auradock.dock.menu.DockMenuLayer
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 /**
  * AuraDock as an Android screensaver ("Daydream").
@@ -71,11 +87,23 @@ import javax.inject.Inject
  * CREATED -> STARTED/RESUMED -> CREATED -> DESTROYED in step with the dream's own callbacks.
  */
 @AndroidEntryPoint
-class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner {
+class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner {
 
     @Inject lateinit var dockData: DockData
     @Inject lateinit var dockFocus: DockFocusController
     @Inject lateinit var screensaverTest: com.auradock.screensaver.ScreensaverTest
+    @Inject lateinit var dockHints: DockHintStore
+    @Inject lateinit var events: EventLog
+
+    /**
+     * Back inside the screensaver. A Service has no back dispatcher, and Compose's BackHandler (the menu, Split's edit mode and its Add
+     * sheet) throws without one, so the Split dock crashed here before 0.3.4. Back keys reach it through [dispatchKeyEvent].
+     */
+    override val onBackPressedDispatcher = OnBackPressedDispatcher()
+
+    /** Lives from attach to detach; the menu's timers run in it. */
+    private var dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var menu: DockMenuController
 
     private val handler = Handler(Looper.getMainLooper())
     private val stabilizer = OrientationStabilizer()
@@ -127,45 +155,45 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         com.auradock.monitoring.Monitoring.markDockStart("screensaver")
-        isInteractive = true  // touches reach the dock: one tap shows "Undo focus", two leave, swipes and a long press work on the Split dock
+        isInteractive = true  // touches reach the dock: a long press opens the menu, swipes work on the Split dock, controls take taps
+        dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints) { action ->
+            when (action) {
+                DockMenuAction.EXIT -> finish()
+                DockMenuAction.UNDO_FOCUS -> { events.log(AnalyticsEvents.FOCUS_UNDONE); dockFocus.undoFocus() }
+                DockMenuAction.EDIT_WIDGETS -> Unit // the controller opens Split's edit mode itself
+            }
+        }
         isFullscreen = true   // hide the status bar
+        // Android 13+ with predictive back (the manifest opts in): Back no longer arrives as a key, it goes to the window's back callbacks.
+        // Hand the window's dispatcher to ours, as ComponentActivity does, so it registers a callback exactly while something on the dock
+        // (the menu, Split's edit mode) wants Back; registered after the dream's own, it is asked first. dispatchKeyEvent covers older Android.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            onBackPressedDispatcher.setOnBackInvokedDispatcher(window.onBackInvokedDispatcher)
+        }
         window.setBackgroundDrawable(ColorDrawable(AndroidColor.BLACK))
         displayRotationDegrees = currentDisplayRotationDegrees()
 
         val composeView = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@DockDreamService)
             setViewTreeSavedStateRegistryOwner(this@DockDreamService)
+            setViewTreeOnBackPressedDispatcherOwner(this@DockDreamService)
             setContent {
+                CompositionLocalProvider(LocalOnBackPressedDispatcherOwner provides this@DockDreamService) {
                 AuraDockTheme {
                     val shown = shownOrientation
                     if (shown == null) {
                         Box(Modifier.fillMaxSize().background(AuraDockColors.Background)) // waiting for the sensor
                     } else {
                         RotatedContent(contentRotationDegrees(shown, displayRotationDegrees)) {
-                            var undoShowing by remember { mutableStateOf(false) }
-                            LaunchedEffect(undoShowing) {
-                                if (undoShowing) {
-                                    delay(AuraDockMotion.UndoFocus.toLong())
-                                    undoShowing = false
-                                }
-                            }
-                            val focusOn by dockFocus.focusOn.collectAsState()
+                            // A long press opens the dock menu; its sheet turns with the dock and sits outside the dock's burn-in drift.
                             Box(Modifier.fillMaxSize()) {
-                                DockScreen(
-                                    dockData = dockData, window = window,
-                                    touch = DockTouch(
-                                        onSingleTap = { if (tapOnDock(focusOn, undoShowing) == DockTap.SHOW_UNDO) undoShowing = true },
-                                        onDoubleTap = { finish() }
-                                    )
-                                )
-                                UndoFocusPill(
-                                    visible = undoShowing,
-                                    onUndo = { dockFocus.undoFocus(); undoShowing = false },
-                                    modifier = Modifier.align(Alignment.TopCenter).padding(top = AuraDockSpacing.xl)
-                                )
+                                DockScreen(dockData = dockData, window = window, menu = menu)
+                                DockMenuLayer(menu)
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -243,7 +271,20 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     private fun currentDisplayRotationDegrees(): Int =
         (getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)?.rotation ?: 0) * 90
 
+    /**
+     * Back as a key (Android 12 and older; 13+ uses the back callbacks set up in onAttachedToWindow): while something on the dock wants it
+     * (the menu, Split's edit mode or Add sheet), it goes there and the screensaver stays; with nothing open it ends the screensaver, as before.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && onBackPressedDispatcher.hasEnabledCallbacks()) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onBackPressedDispatcher.onBackPressed()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onDreamingStopped() {
+        if (::menu.isInitialized) menu.onDockHidden()
         dockFocus.setActive(DockSource.DREAM, false) // the screensaver ended: put the user's settings back
         getSystemService(SensorManager::class.java)?.unregisterListener(sensorListener)
         handler.removeCallbacks(firstReadingTimeout)
@@ -254,6 +295,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     override fun onDetachedFromWindow() {
         dockFocus.setActive(DockSource.DREAM, false)
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        dreamScope.cancel()
         super.onDetachedFromWindow()
     }
 

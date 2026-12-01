@@ -1,0 +1,169 @@
+package com.auradock.dock.menu
+
+import com.auradock.dock.DockTemplate
+import com.auradock.dock.split.SplitSide
+import com.auradock.ui.theme.AuraDockMotion
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * The dock menu as the UI draws it. [actions] are fixed when it opens, so nothing in the row moves while it is up. [open] goes false as soon as
+ * it is dismissed or an action is chosen; the sheet stays composed while it leaves and reports [DockMenuController.onSheetGone] at the end.
+ */
+data class DockMenuState(
+    val open: Boolean = false,
+    val actions: List<DockMenuAction> = emptyList(),
+    /** The half of a Split dock the long press was on: what Edit widgets edits. */
+    val editSide: SplitSide = SplitSide.LEFT
+)
+
+/**
+ * The state behind the dock's long-press menu and its one-time hint, one per dock: [com.auradock.ui.viewmodel.StandbyViewModel] owns the
+ * in-app dock's, the screensaver owns its own. No Compose inside: the UI reads [menu], [hint] and [splitEditing] and reports touches back.
+ *
+ * - A long press opens the menu (ignored while it is open). It closes on a tap outside, Back, or [AuraDockMotion.DockMenuIdle] with no touch on it.
+ * - Choosing an action closes the menu first; the action runs once, when the sheet has gone ([onSheetGone]).
+ * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and Undo focus go to [onAction].
+ *   Undo focus runs only if Focus is still on by then.
+ * - The hint ("Press and hold for options.") appears once ever, [AuraDockMotion.DockHintDelay] after the dock is showing with nothing else up
+ *   (no morning question, no notification strip, no menu), stays [AuraDockMotion.DockHintShown], and is then marked shown. Opening the menu
+ *   before or during it also marks it shown.
+ */
+class DockMenuController(
+    private val scope: CoroutineScope,
+    private val focusOn: StateFlow<Boolean>,
+    private val hints: HintFlag,
+    private val onAction: (DockMenuAction) -> Unit
+) {
+    private val _menu = MutableStateFlow(DockMenuState())
+    val menu: StateFlow<DockMenuState> = _menu.asStateFlow()
+
+    private val _hint = MutableStateFlow(false)
+    /** True while the one-time hint is on screen. */
+    val hint: StateFlow<Boolean> = _hint.asStateFlow()
+
+    private val _splitEditing = MutableStateFlow<SplitSide?>(null)
+    /** The half of the Split dock in edit mode, or null. */
+    val splitEditing: StateFlow<SplitSide?> = _splitEditing.asStateFlow()
+
+    private var pending: DockMenuAction? = null
+    private var idleJob: Job? = null
+
+    private enum class HintPhase { WAITING, COUNTING, SHOWING, DONE }
+    private var hintPhase = if (hints.shown()) HintPhase.DONE else HintPhase.WAITING
+    private var hintJob: Job? = null
+
+    /** A long press on the dock at [x] in a dock [width] wide. */
+    fun onLongPress(x: Float, width: Float, template: DockTemplate) {
+        if (_menu.value.open) return
+        finishHint()
+        _menu.value = DockMenuState(
+            open = true,
+            actions = dockMenuActions(focusOn.value, template, splitEditing = _splitEditing.value != null),
+            editSide = sideAt(x, width)
+        )
+        pending = null
+        restartIdle()
+    }
+
+    /** Any touch on the sheet: the idle time starts again. */
+    fun onSheetTouched() {
+        if (_menu.value.open) restartIdle()
+    }
+
+    /** A tap outside, Back, or the idle time: closes without doing anything. */
+    fun dismiss() {
+        pending = null
+        close()
+    }
+
+    /** A pill: closes the menu; the action runs when the sheet has gone. */
+    fun choose(action: DockMenuAction) {
+        if (!_menu.value.open || action !in _menu.value.actions) return
+        pending = action
+        close()
+    }
+
+    /** The sheet's leave animation ended: runs the chosen action, once. */
+    fun onSheetGone() {
+        if (_menu.value.open) return
+        val action = pending ?: return
+        pending = null
+        when (action) {
+            DockMenuAction.EDIT_WIDGETS -> _splitEditing.value = _menu.value.editSide
+            DockMenuAction.UNDO_FOCUS -> if (focusOn.value) onAction(action)
+            DockMenuAction.EXIT -> onAction(action)
+        }
+    }
+
+    /** Split's edit mode opened ([side]) or closed (null) from the dock itself: Done, Back. */
+    fun setSplitEditing(side: SplitSide?) {
+        _splitEditing.value = side
+    }
+
+    /** What is on the dock now, for the hint. Called whenever one of these changes. */
+    fun onDockConditions(showing: Boolean, promptShowing: Boolean, stripShowing: Boolean) {
+        val met = hintMayStart(
+            alreadyShown = hintPhase == HintPhase.DONE,
+            dockShowing = showing,
+            promptShowing = promptShowing,
+            stripShowing = stripShowing,
+            menuOpen = _menu.value.open
+        )
+        when (hintPhase) {
+            HintPhase.WAITING -> if (met) startHintCountdown()
+            HintPhase.COUNTING -> if (!met) { hintJob?.cancel(); hintPhase = HintPhase.WAITING } // starts again from zero when clear
+            HintPhase.SHOWING -> if (!showing) { hintJob?.cancel(); _hint.value = false; hintPhase = HintPhase.WAITING } // dock gone: not counted
+            HintPhase.DONE -> Unit
+        }
+    }
+
+    /** The dock closed or the screensaver is stopping: everything closes, timers stop, a chosen action is dropped. */
+    fun onDockHidden() {
+        pending = null
+        idleJob?.cancel()
+        _menu.update { it.copy(open = false) }
+        _splitEditing.value = null
+        onDockConditions(showing = false, promptShowing = false, stripShowing = false)
+    }
+
+    private fun close() {
+        idleJob?.cancel()
+        _menu.update { it.copy(open = false) }
+    }
+
+    private fun restartIdle() {
+        idleJob?.cancel()
+        idleJob = scope.launch {
+            delay(AuraDockMotion.DockMenuIdle.toLong())
+            dismiss()
+        }
+    }
+
+    private fun startHintCountdown() {
+        hintPhase = HintPhase.COUNTING
+        hintJob?.cancel()
+        hintJob = scope.launch {
+            delay(AuraDockMotion.DockHintDelay.toLong())
+            hintPhase = HintPhase.SHOWING
+            _hint.value = true
+            delay(AuraDockMotion.DockHintShown.toLong())
+            finishHint()
+        }
+    }
+
+    /** The hint has done its job (shown in full, or the menu was opened): hide it and never show it again. */
+    private fun finishHint() {
+        if (hintPhase == HintPhase.DONE) return
+        hintJob?.cancel()
+        hintPhase = HintPhase.DONE
+        _hint.value = false
+        hints.markShown()
+    }
+}

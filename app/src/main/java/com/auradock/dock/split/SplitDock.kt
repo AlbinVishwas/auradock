@@ -69,7 +69,7 @@ class StackState {
 /**
  * The Split dock: two independent stacks side by side, each 405 x 364 in the frames' 915 x 412. Swiping up or down on a half changes only that
  * half (the old widget slides and fades out, the new one slides in, loses its blur and fades in, and a column of dots shows where you are).
- * One tap shows "Undo focus", two leave, a long press edits that half's stack. At least one half always shows the time; if neither does the
+ * A long press opens the dock menu; its Edit widgets edits the half that was pressed. At least one half always shows the time; if neither does the
  * small corner time shows. By night the tones step down and the dial loses its second hand.
  */
 @Composable
@@ -82,9 +82,7 @@ fun SplitDock(
     modifier: Modifier = Modifier,
     /** Ids of tasks ticked in the last 600 ms, and what a tap on a task circle does (null: nothing is tappable). */
     settling: Set<Long> = emptySet(),
-    onToggle: ((com.auradock.tasks.TaskEntity) -> Unit)? = null,
-    /** Tells the dock when edit mode is open, so it can clear its other lines away. */
-    onEditing: (Boolean) -> Unit = {}
+    onToggle: ((com.auradock.tasks.TaskEntity) -> Unit)? = null
 ) {
     val stacks = state.split.stacks
     val zone = remember { ZoneId.systemDefault() }
@@ -101,13 +99,17 @@ fun SplitDock(
     val stripShown = strip.isNotEmpty() || caption != null
 
     // Edit mode: the half being edited, its working copy (saved by "Done"), and whether the Add widget sheet is up.
-    var editing by remember { mutableStateOf<SplitSide?>(null) }
+    // The half being edited is held by the dock's owner (the menu's Edit widgets opens it); the working copy and the Add sheet are local.
+    val editing = state.split.editing
     var draft by remember { mutableStateOf<List<WidgetKind>>(emptyList()) }
     var adding by remember { mutableStateOf(false) }
-    LaunchedEffect(editing != null) { onEditing(editing != null) }
+    LaunchedEffect(editing) {
+        adding = false
+        if (editing != null) draft = stacks.of(editing)
+    }
     // Back closes the Add widget sheet first, then edit mode (without saving; "Done" saves).
     androidx.activity.compose.BackHandler(enabled = adding) { adding = false }
-    androidx.activity.compose.BackHandler(enabled = editing != null && !adding) { editing = null }
+    androidx.activity.compose.BackHandler(enabled = editing != null && !adding) { actions.onSplitEdit(null) }
 
     // Keep the shown index inside the stack when widgets are removed.
     if (left.index >= leftKinds.size) left.index = 0
@@ -138,10 +140,7 @@ fun SplitDock(
         var dragging: StackState? = null
         var draggingSize = 0
         val gestures = if (editing != null) Modifier else Modifier
-            .dockTouch(actions.touch) { pos ->
-                editing = if (pos.x < with(density) { screenW.toPx() } / 2f) SplitSide.LEFT else SplitSide.RIGHT
-                draft = stacks.of(editing!!)
-            }
+            .dockTouch(actions.touch)
             .pointerInput(leftKinds.size, rightKinds.size) {
                 detectVerticalDragGestures(
                     onDragStart = { offset ->
@@ -198,7 +197,7 @@ fun SplitDock(
                     onDone = {
                         actions.onStackChange(side, draft)
                         if (side == SplitSide.LEFT) left.index = 0 else right.index = 0
-                        editing = null
+                        actions.onSplitEdit(null)
                     },
                     modifier = Modifier.offset(x = panelX, y = 20.dp)
                 )

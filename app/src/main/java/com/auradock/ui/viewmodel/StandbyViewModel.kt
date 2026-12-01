@@ -10,8 +10,9 @@ import com.auradock.focus.AppCatalog
 import com.auradock.focus.AppEntry
 import com.auradock.focus.DndController
 import com.auradock.analytics.AnalyticsEvents
-import com.auradock.dock.DockTap
-import com.auradock.dock.tapOnDock
+import com.auradock.dock.menu.DockHintStore
+import com.auradock.dock.menu.DockMenuAction
+import com.auradock.dock.menu.DockMenuController
 import com.auradock.ui.screens.ComingSoonTemplate
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.permissions.PermissionPrompts
@@ -77,6 +78,7 @@ class StandbyViewModel @Inject constructor(
     private val onboardingState: OnboardingState,
     private val sessions: SessionTracker,
     private val intentions: IntentionRepository,
+    private val dockHints: DockHintStore,
     focusStats: FocusStats,
     minuteClock: MinuteClock
 ) : ViewModel() {
@@ -522,38 +524,25 @@ class StandbyViewModel @Inject constructor(
         dockMode.update { it.enterManual() }
     }
 
-    private val _undoFocusShowing = MutableStateFlow(false)
-
-    /** True for a few seconds after a touch on the dock while Focus is on: the "Undo focus" control shows. */
-    val undoFocusShowing: StateFlow<Boolean> = _undoFocusShowing.asStateFlow()
-    private var undoHideJob: kotlinx.coroutines.Job? = null
-
-    /** A touch on the in-app dock: the first shows "Undo focus" (if there is Focus to undo), the next closes the dock. */
-    /** A double tap leaves the dock (a single tap never does). */
-    fun onDockDoubleTapped() {
-        undoHideJob?.cancel()
-        _undoFocusShowing.value = false
-        dismissDock()
+    /**
+     * The in-app dock's long-press menu: Exit dock closes the dock, Undo focus puts Do Not Disturb back, Edit widgets opens Split's edit
+     * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
+     */
+    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints) { action ->
+        when (action) {
+            DockMenuAction.EXIT -> dismissDock()
+            DockMenuAction.UNDO_FOCUS -> undoFocus()
+            DockMenuAction.EDIT_WIDGETS -> Unit
+        }
     }
 
-    fun onDockTapped() {
-        when (tapOnDock(dockFocus.focusOn.value, _undoFocusShowing.value)) {
-            DockTap.SHOW_UNDO -> {
-                _undoFocusShowing.value = true
-                undoHideJob?.cancel()
-                undoHideJob = viewModelScope.launch {
-                    kotlinx.coroutines.delay(AuraDockMotion.UndoFocus.toLong())
-                    _undoFocusShowing.value = false
-                }
-            }
-            DockTap.NONE -> Unit
-        }
+    init {
+        // The dock closed (unplugged, Back, Exit dock): the menu, its timers, a chosen action and Split's edit mode go with it.
+        viewModelScope.launch { dockVisible.collect { if (!it) dockMenu.onDockHidden() } }
     }
 
     /** "Undo focus": Do Not Disturb goes back to how it was, for this dock session; the dock stays open. */
     fun undoFocus() {
-        undoHideJob?.cancel()
-        _undoFocusShowing.value = false
         events.log(AnalyticsEvents.FOCUS_UNDONE)
         dockFocus.undoFocus()
     }

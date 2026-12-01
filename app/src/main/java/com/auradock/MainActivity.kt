@@ -74,8 +74,7 @@ import com.auradock.ui.onboarding.PermissionSheet
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.dock.UndoFocusPill
-import com.auradock.dock.DockTouch
+import com.auradock.dock.menu.DockMenuLayer
 import com.auradock.ui.onboarding.SetupPermission
 import com.auradock.ui.onboarding.SetupScreen
 import com.auradock.ui.viewmodel.CalendarPermissionUiState
@@ -286,18 +285,11 @@ class MainActivity : ComponentActivity() {
                     // On a tablet (Android 16 ignores the portrait lock there) the app screens keep a phone-sized column in the middle; the dock fills the screen.
                     PageWidth(limit = mode != "dock") {
                     when (mode) {
-                        // One tap shows "Undo focus" (Focus on), two taps leave; swipes and a long press belong to the Split template.
+                        // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
+                        // here, above the dock and outside its burn-in drift.
                         "dock" -> Box(Modifier.fillMaxSize()) {
-                            DockScreen(
-                                dockData = dockData, window = this@MainActivity.window, interactive = true,
-                                touch = DockTouch(onSingleTap = { standbyViewModel.onDockTapped() }, onDoubleTap = { standbyViewModel.onDockDoubleTapped() })
-                            )
-                            val undoShowing by standbyViewModel.undoFocusShowing.collectAsState()
-                            UndoFocusPill(
-                                visible = undoShowing,
-                                onUndo = { standbyViewModel.undoFocus() },
-                                modifier = Modifier.align(Alignment.TopCenter).padding(top = AuraDockSpacing.xl)
-                            )
+                            DockScreen(dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu)
+                            DockMenuLayer(standbyViewModel.dockMenu)
                         }
 
                         "onboarding" -> OnboardingRoute(standbyViewModel, system)

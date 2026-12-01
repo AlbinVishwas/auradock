@@ -50,8 +50,8 @@ vary a little between One UI versions; the idea is the same.
 - [ ] **"Stay awake" does not hide the saver.**
   Check Developer options > Stay awake is off (it is on in the emulator). Pass: with it off, the saver starts;
   note in the results if it was on and the saver never started (expected: it never starts).
-- [ ] **Closes on touch.**
-  With the dock showing, tap the screen. Pass: dock closes immediately and the phone is awake.
+- [ ] **Exit dock in the menu.**
+  With the dock showing, long press and choose Exit dock. Pass: the menu closes, then the screensaver ends and the phone is awake. A plain tap does nothing.
 - [ ] **Live clock.**
   Leave the dock showing across a minute change. Pass: the time updates at the start of the minute.
 - [ ] **Dark room does not swap AuraDock for another clock.**
@@ -80,7 +80,7 @@ vary a little between One UI versions; the idea is the same.
   Pass: the screen is black for no more than about a second before the dock appears.
 - [ ] **Bumping or picking up while docked does not close the dock.**
   With the dock showing, nudge the phone, tilt it toward portrait, or lay it flat. Pass: the dock stays until you
-  touch the screen (only the touch closes it).
+  use Exit dock in the menu (long press) or Back (only those close it).
 - [ ] **Flipping the stand while docked.**
   While the dock shows, turn the phone from left-landscape to right-landscape. Pass: content turns upright
   again without closing.
@@ -116,8 +116,8 @@ vary a little between One UI versions; the idea is the same.
 - [ ] **System bars and gestures.**
   In the dock, the status bar and navigation bar are hidden. Pass: swiping from the screen edge shows them for a
   moment and they hide again; the dock is not left with a bar stuck on screen.
-- [ ] **Touch and Back close the dock.**
-  Pass: a tap anywhere closes it; the Back gesture closes it; either way the dashboard comes back in portrait
+- [ ] **Exit dock in the menu and Back close the dock.**
+  Pass: a long press then Exit dock closes it; the Back gesture (menu closed) closes it; either way the dashboard comes back in portrait
   (not stuck in landscape) and the screen can sleep normally again.
 - [ ] **Automatic dock does not re-open after a touch.**
   Charge the phone in landscape (on the stand) with the app open; the dock shows. Tap to close. Pass: the
@@ -340,7 +340,7 @@ Watch decisions with `adb logcat -s DockWatcher` (lines like `pill: Countdown(se
   plays. Pause it: the pill may appear (that is expected). Also try a muted video and a Spotify track: record what happens
   (a muted video may still show the pill; Cancel then keeps it quiet).
 - [ ] **Phone call.** Be on a call with the phone sideways and still. Pass: no pill.
-- [ ] **Already docked.** With the dock or the screensaver showing, no pill. Close the dock by touch while on the stand:
+- [ ] **Already docked.** With the dock or the screensaver showing, no pill. Close the dock with Exit dock in the menu while on the stand:
   no pill comes straight back.
 - [ ] **Screen off.** Turn the screen off: logcat shows `not watching (screen off)`; on again: `watching`.
 - [ ] **Reboot.** With the feature on, restart the phone and unlock. Pass: the notification returns without opening the app.
@@ -363,7 +363,7 @@ in Focus settings. Watch the saved sessions with `adb logcat -s SessionTracker` 
 - [ ] **Session line moves.** After 30 minutes the line is about half full; after an hour it starts a new lap. It drifts with the clock
   (no fixed bright pixels): look for burn-in after a night of docking.
 - [ ] **Under two minutes is ignored.** Dock for about a minute and undock. Pass: no card, and logcat says `ignored (under two minutes)`.
-- [ ] **Summary appears on a real undock.** Dock for at least two minutes, then touch the screen to close the dock (try it after "Dock now",
+- [ ] **Summary appears on a real undock.** Dock for at least two minutes, then close the dock with Exit dock in the menu (try it after "Dock now",
   after the screensaver and after the Dock-from-anywhere pill). Pass: for "Dock now" and the pill the card shows on the dashboard straight away,
   for three seconds, tap closes it sooner, and it settles in softly. After the screensaver the card waits and shows when you next open the
   app (within ten minutes). It shows only once.
@@ -402,7 +402,7 @@ after 6 pm) can be done on the day, or by changing the phone's clock.
 - [ ] **Next meeting.** Make a calendar event ten minutes ahead. Pass: from ten minutes before, the dock shows its title and "in N min" in coral,
   above the intention; from "in 2 min" the whole line slowly fades in and out (no movement, no sound); it disappears at the start time. An
   all-day event, a declined event and a cancelled event never show.
-- [ ] **Evening shutdown.** Dock for at least two minutes after 6 pm and touch the screen to close it. Pass: the usual card for three seconds,
+- [ ] **Evening shutdown.** Dock for at least two minutes after 6 pm and close it with Exit dock in the menu. Pass: the usual card for three seconds,
   then "Tomorrow's top task?" (tap the card to move on sooner). Save with a time and without: the task is not in today's list, it is in
   tomorrow's at that time (a reminder fires then), and tomorrow morning's question starts with that text. Skip leaves nothing. A second evening
   session the same evening shows only the normal card. A session before 6 pm gets no second step.
@@ -452,9 +452,6 @@ phone to call from where noted.
   opening the app afterwards shows "✓ AuraDock appeared on its own" on the dashboard (and the Setup row says so); "Done" puts the note away.
 - [ ] **Screensaver hint.** On a phone where it has not appeared a day after install, the dashboard shows "The screensaver hasn't started yet." with
   "Try again", which opens the test and hides the hint for a day.
-- [ ] **Undo focus.** Dock (Focus on, Do Not Disturb access allowed). Touch the screen once. Pass: a small "Undo focus" pill fades in at the top for 4 seconds
-  and goes by itself; tapping it turns Do Not Disturb back to how it was (check the quick settings) and any VIP Favourite marks are put back, while the dock
-  stays open. (Changed in 0.3.0: a single tap never closes the dock, with Focus on or off; double tap closes it. See the World and Split section.)
 - [ ] **Trust caption.** Every permission card (the sheets, Setup) says "Nothing leaves this phone." (Location says "Only a rounded position goes to the weather service.")
 - [ ] **Hidden debug page.** Setup, scroll to the bottom, tap the version label seven times. Pass: "Debug" shows "Activated within 24 h" (Yes once the screensaver was
   set and the first dock happened within a day of install) and "Docked on 5+ of the last 7 days" with the day count, and the event counts. Nothing on it
@@ -470,12 +467,10 @@ phone to call from where noted.
 
 Install `AuraDock-0.3.0.apk` over 0.2.3 (data stays). These need the real phone: the emulator cannot judge feel, a real stand or a real music app.
 
-- [ ] **Touch rules, app and screensaver.** Dock (Focus on). One tap: only "Undo focus" shows (nothing else, never closes). Double tap: the dock closes. Do the same
-  with the screensaver running on the stand (touch is now on in the dream). With Focus off a single tap does nothing, a double tap still leaves.
 - [ ] **Swipes on a stand.** Template Split. On the stand, swipe up and down on the left half, then on the right. Pass: only the half you touch changes; the old
   widget slides up and fades, the new one comes in from below and sharpens, and the dots at the screen edge show where you are and fade after about 1.4 s. A
-  swipe starting on the left must never move the right. No accidental double-tap exit while swiping.
-- [ ] **Long press to edit.** Long-press a half: its edit list opens over it, the other half dims. Drag a row by its handle to reorder; the minus badge removes
+  swipe starting on the left must never move the right. A swipe never opens the menu.
+- [ ] **Edit widgets.** Long-press a half and choose Edit widgets: that half's edit list opens over it, the other half dims. Drag a row by its handle to reorder; the minus badge removes
   one (never the last); "Add widget" opens the sheet (Time, Date, Info, App); Done saves. A widget already on the other side is not offered. Close the app and
   reopen: the stacks are as you left them.
 - [ ] **Time is always there.** Put Month on the left and Tasks on the right and show them: a small time appears at the top. Swap one for the Dial: it goes.
@@ -530,3 +525,23 @@ In `battery-<scenario>.txt` read: `Uid u0aNNN:` (its `Computed drain`, mAh), `Fo
 | Date | Phone | watcher mAh | world mAh | dial mAh | Notes |
 |---|---|---|---|---|---|
 |  |  |  |  |  |  |
+
+## Dock menu and ticking (0.3.4)
+
+Install `AuraDock-0.3.4.apk` over 0.3.3 (data stays).
+
+- [ ] **Long press on a stand.** Phone on the stand, Focus on, any template. Press and hold the screen with one finger, as you would reaching over from your chair.
+  Pass: after about half a second a light tick and the menu rises from the bottom edge (Exit dock, Undo focus; on Split also Edit widgets). The phone does not slide
+  or tip on the stand while you hold. A normal tap anywhere does nothing; two quick taps do nothing.
+- [ ] **Menu in the screensaver on the stand.** Let the screensaver start by itself. Long press: the menu opens (the screensaver does not end). Back closes the menu
+  only. Exit dock ends the screensaver. Turn the phone to the other landscape and repeat: the menu still comes from the bottom edge, the right way up.
+- [ ] **Menu goes by itself.** Open the menu and leave it: it closes after about 5 seconds. Touching the sheet keeps it 5 seconds longer.
+- [ ] **Undo focus from the menu.** Pass: Do Not Disturb goes back to how it was (check quick settings) and the dock stays; the menu then offers only Exit dock.
+- [ ] **Edit widgets.** Split on the stand: long press the right half, Edit widgets: the right half's edit list opens. Swipes on either half still change widgets
+  when the menu is closed; a slow swipe never opens the menu.
+- [ ] **Tick targets at arm's length.** Productivity, then Split with Tasks, phone on the stand, you seated at arm's length. Tick each task with one tap of a
+  fingertip without looking closely. Pass: every tap on or just beside a circle ticks that task (and only it), never the one above or below; the strike is
+  visible before the row leaves; a tap on the task's title does nothing. Count misses out of ten taps (pass: none).
+- [ ] **First-dock hint.** After the update, the first dock shows "Press and hold for options." at the bottom for a few seconds, once. Readable from the chair?
+- [ ] **Burn-in drift with the menu open.** Leave the dock running 10 minutes, then open the menu: the sheet sits exactly at the bottom centre and its pills
+  respond where they are drawn.

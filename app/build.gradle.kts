@@ -187,4 +187,6 @@ dependencies {
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.mockito.kotlin)
     testImplementation(libs.coroutines.test)
+    testImplementation(libs.compose.ui.test.junit4)    // gesture routing on the dock (DockGestureTest), under Robolectric
+    debugImplementation(libs.compose.ui.test.manifest) // the empty activity those tests host the dock in
 }

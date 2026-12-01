@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.min
  * The dock is always landscape-shaped, so the content is laid out as a "wide" box (long side of the window
  * horizontal) and then turned. If the window is portrait and degrees is 90 or 270, the wide box turned on its
  * side exactly fills the tall window. If the window is already landscape and degrees is 0 or 180, nothing
- * about the shape changes. Touches never reach the content: the dream is not interactive.
+ * about the shape changes. Touches reach the content as they do on the dock (the screensaver is interactive: a long press opens the dock menu).
  */
 @Composable
 fun RotatedContent(degrees: Int, content: @Composable () -> Unit) {

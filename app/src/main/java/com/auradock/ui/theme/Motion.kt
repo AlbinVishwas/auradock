@@ -39,8 +39,14 @@ object AuraDockMotion {
     /** A ticked task waits this long (so the tick is seen) before it eases down to the done rows: 600 ms. */
     const val TaskSink = 600
 
-    /** How long "Undo focus" stays on the dock after a touch: four seconds. */
-    const val UndoFocus = 4000
+    /** How long the dock menu stays open with no touch on it: five seconds. */
+    const val DockMenuIdle = 5000
+
+    /** The first-dock hint: how long after the dock is showing (with nothing else up) it appears. */
+    const val DockHintDelay = 1500
+
+    /** The first-dock hint: how long it stays before it fades out. */
+    const val DockHintShown = 6000
 
     /** How long the first-run dock preview shows before it moves on: about five seconds. */
     const val OnboardingPreview = 5000

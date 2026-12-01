@@ -145,6 +145,8 @@ object AuraDockSizes {
 /** Layout numbers that belong to the dock templates (landscape, seen from a distance). */
 object AuraDockDockLayout {
     val contentMaxWidth: Dp = 560.dp
+    /** The dock menu sheet's maximum width; it is as wide as its pills otherwise. */
+    val menuMaxWidth: Dp = 560.dp
     val timeColumn: Dp = 104.dp
     val labelColumn: Dp = 92.dp
     /** The safe zone of every dock template: 40 dp at the sides and 24 dp at the top and bottom (the burn-in drift is on top of that). */

@@ -36,7 +36,7 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | `intention_set` | none | the morning intention saved |
 | `intention_done` | none | the intention marked done |
 | `shutdown_used` | none | the evening shutdown used |
-| `focus_undone` | none | "Undo focus" used on the dock |
+| `focus_undone` | none | 'Undo focus' in the dock menu (app and screensaver) |
 | `widget_added` | `widget`: dial, bold_time, digital, month, big_date, up_next, weather, now_playing, tasks, focus; `side`: left, right | a widget added to a Split stack |
 | `widget_removed` | `widget`, `side` | a widget removed |
 | `widget_reordered` | `side` | a stack reordered |

@@ -22,6 +22,12 @@ import com.auradock.ui.theme.AuraDockDockLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.fadeOut
+import com.auradock.ui.components.BlurIn
+import com.auradock.ui.theme.AuraDockMotion
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -94,7 +100,7 @@ fun DockContent(
             .then(if (template == DockTemplate.SPLIT) Modifier else Modifier.dockTouch(actions.touch)),
         contentAlignment = Alignment.Center
     ) {
-        var splitEditing by remember { mutableStateOf(false) }
+        val splitEditing = template == DockTemplate.SPLIT && state.split.editing != null
         // Ticking a task: the row stays, struck, for a moment before it leaves (purely visual state). Null toggle: nothing is tappable.
         // Two sources: ticks made on this dock are recorded at the tap (so the row never vanishes for a frame while the list catches up),
         // and ticks made anywhere else (the dashboard) are seen when the list changes.
@@ -151,8 +157,7 @@ fun DockContent(
                 caption = caption,
                 actions = actions,
                 settling = settling,
-                onToggle = onToggle,
-                onEditing = { splitEditing = it }
+                onToggle = onToggle
             )
             DockTemplate.MINIMAL -> ClockWidget(timeMillis = state.timeMillis, dimmed = true, showDate = false)
             DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle) }
@@ -168,7 +173,8 @@ fun DockContent(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = linesBottom)
             )
         }
-        state.session?.let {
+        // The first-dock hint sits where the session line is, so the line steps aside while it shows.
+        if (!state.hint) state.session?.let {
             SessionLine(
                 elapsedMillis = state.timeMillis - it.startedAt,
                 dimmed = template == DockTemplate.MINIMAL,
@@ -181,11 +187,31 @@ fun DockContent(
             dimmed = template == DockTemplate.MINIMAL,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+        DockHint(visible = state.hint)
     }
 }
 
 /**
- * What touching the live dock can do: tick a task line, answer the morning question. The screensaver passes none of the touch.
+ * The one-time hint on the first dock: quiet text at the bottom centre of the safe area, no background. It is drawn inside the dock's
+ * content, so it drifts with it. It blurs into focus when it appears and fades out.
+ */
+@Composable
+private fun BoxScope.DockHint(visible: Boolean) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = EnterTransition.None,
+        exit = fadeOut(AuraDockMotion.tween(AuraDockMotion.Slow)),
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)
+    ) {
+        BlurIn {
+            Text(text = "Press and hold for options.", style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * What touching the live dock can do: open the dock menu with a long press ([touch]), tick a task line, answer the morning question, close
+ * Split's edit mode.
  * [onTaskToggle] is called with a task's id and whether it is now done; null (thumbnails, the gallery) means the task circles are not tappable.
  */
 data class DockActions(
@@ -193,6 +219,8 @@ data class DockActions(
     val onStackChange: (SplitSide, List<WidgetKind>) -> Unit = { _, _ -> },
     val media: MediaControls = MediaControls(),
     val onTaskToggle: ((id: Long, done: Boolean) -> Unit)? = null,
+    /** Split's edit mode closed (Done, Back): null. Opening it is the dock menu's job. */
+    val onSplitEdit: (com.auradock.dock.split.SplitSide?) -> Unit = {},
     val lines: DockLineActions = DockLineActions(),
     val onSaveIntention: (String) -> Unit = {},
     val onSkipIntention: () -> Unit = {}

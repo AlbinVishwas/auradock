@@ -37,7 +37,9 @@ data class DockUiState(
     /** The World dock: where home is (null: no location) and the extra cities. */
     val world: WorldUiState = WorldUiState(),
     /** The Split dock: its two stacks and the days of this month with events. */
-    val split: SplitUiState = SplitUiState()
+    val split: SplitUiState = SplitUiState(),
+    /** The one-time "Press and hold for options." hint is showing (first dock only). */
+    val hint: Boolean = false
 )
 
 /** What the Split dock needs besides the time. */
@@ -45,7 +47,9 @@ data class SplitUiState(
     val stacks: SplitStacks = SplitStacks(),
     val monthEventDays: Set<Int> = emptySet(),
     /** What is playing (null: nothing, so Now playing hides from its stack). */
-    val nowPlaying: NowPlayingState? = null
+    val nowPlaying: NowPlayingState? = null,
+    /** The half in edit mode (opened from the dock menu's Edit widgets), or null. */
+    val editing: com.auradock.dock.split.SplitSide? = null
 )
 
 /** What the dock draws about the session: when it began, and how many notifications were held and let through. */

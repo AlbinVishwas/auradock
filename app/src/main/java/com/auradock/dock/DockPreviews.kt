@@ -127,12 +127,33 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
     )
 }
 
-/** The dock after a touch, with Focus on: the "Undo focus" control shows for four seconds. */
-@PreviewLandscape
-@androidx.compose.runtime.Composable
-private fun DockUndoFocus() = com.auradock.ui.theme.AuraDockTheme {
-    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
-        DockContent(template = DockTemplate.BOLD, state = PreviewData.dockFull)
-        UndoFocusPill(visible = true, onUndo = {}, modifier = androidx.compose.ui.Modifier.align(androidx.compose.ui.Alignment.TopCenter).padding(top = com.auradock.ui.theme.AuraDockSpacing.xl))
+// The first-dock hint, and the long-press menu over the dock. The sheet is drawn settled (startSettled) so a static preview is not blank.
+@PreviewLandscape @Composable private fun BoldHint() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(hint = true)) }
+
+private val splitFocusMenu = com.auradock.dock.menu.DockMenuState(
+    open = true,
+    actions = com.auradock.dock.menu.dockMenuActions(focusOn = true, template = DockTemplate.SPLIT, splitEditing = false)
+)
+private val boldMenu = com.auradock.dock.menu.DockMenuState(
+    open = true,
+    actions = com.auradock.dock.menu.dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false)
+)
+
+@Composable
+private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMenuState) {
+    androidx.compose.foundation.layout.Box {
+        DockContent(template, PreviewData.dockFull)
+        com.auradock.dock.menu.DockMenuSheet(state = menu, onAction = {}, onDismiss = {}, onTouched = {}, onGone = {}, startSettled = true)
     }
+}
+
+/** The menu on the Split dock with Focus on: Exit dock, Undo focus and Edit widgets. */
+@PreviewLandscape @Composable private fun DockMenuThreeActions() = AuraDockTheme { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
+
+/** The menu on the Bold dock with Focus off: just Exit dock. */
+@PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
+
+/** The menu in the screensaver when the phone is held upright: the whole dock and the sheet turned together. */
+@PreviewPortrait @Composable private fun DockMenuRotated() = AuraDockTheme {
+    RotatedContent(90) { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 }

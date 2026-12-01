@@ -30,6 +30,9 @@ import com.auradock.intention.resumeTitle
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import com.auradock.weather.usableAt
+import com.auradock.dock.menu.DockMenuController
+import com.auradock.ui.components.rememberTick
+import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Screen brightness (0..1) for the dimmed Minimal template. */
 private const val MINIMAL_BRIGHTNESS = 0.05f
@@ -43,7 +46,14 @@ private const val MINIMAL_BRIGHTNESS = 0.05f
  * composable, they look identical by construction.
  */
 @Composable
-fun DockScreen(dockData: DockData, window: Window?, modifier: Modifier = Modifier, interactive: Boolean = false, touch: DockTouch? = null) {
+fun DockScreen(
+    dockData: DockData,
+    window: Window?,
+    modifier: Modifier = Modifier,
+    interactive: Boolean = false,
+    /** The dock menu behind a long press (null: no menu, no hint). The owner draws the sheet itself, outside the burn-in drift. */
+    menu: DockMenuController? = null
+) {
     val template by dockData.selectedTemplate.collectAsState()
     val boldPalette by dockData.boldPalette.collectAsState()
     val worldHome by dockData.worldHome.collectAsState()
@@ -98,6 +108,18 @@ fun DockScreen(dockData: DockData, window: Window?, modifier: Modifier = Modifie
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
 
+    // The dock menu: a long press opens it (with a light tick); the one-time hint waits for the morning question and the strip to clear.
+    val tick = rememberTick()
+    val touch = remember(menu, tick) {
+        menu?.let { m -> DockTouch(onLongPress = { pos, width -> tick(); m.onLongPress(pos.x, width, dockData.selectedTemplate.value) }) }
+    }
+    val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
+    val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
+    val stripShowing = notifications.isNotEmpty()
+    LaunchedEffect(menu, visible, prompt, stripShowing) {
+        menu?.onDockConditions(showing = visible, promptShowing = prompt != null, stripShowing = stripShowing)
+    }
+
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
             DockContent(
@@ -106,12 +128,13 @@ fun DockScreen(dockData: DockData, window: Window?, modifier: Modifier = Modifie
                     notifications = notifications, showMessageText = showText,
                     session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
                     lines = DockLines(resume = resume, meeting = meetingCountdown(events, time), intention = intentionNow),
-                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying)),
+                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint),
                 actions = DockActions(
                     touch = touch,
                     onStackChange = dockData::setSplitStack,
                     media = dockData.mediaControls,
                     onTaskToggle = dockData::setTaskDone,
+                    onSplitEdit = { menu?.setSplitEditing(it) },
                     lines = DockLineActions(onToggleIntention = dockData::setIntentionDone),
                     onSaveIntention = { prompt = null; dockData.saveIntention(it) },
                     onSkipIntention = { prompt = null; dockData.skipIntention() }
