@@ -167,6 +167,8 @@ object AuraDockDockLayout {
     val weatherIcon: Dp = 36.dp
     val weatherIconLarge: Dp = 44.dp
     val taskRing: Dp = 14.dp
+    /** The check inside the dock's small task ring. */
+    val taskRingCheck: Dp = 10.dp
     val taskRingGap: Dp = 14.dp
     val strokeRing: Dp = 1.5.dp
     val weatherGap: Dp = 10.dp
@@ -373,6 +375,8 @@ object AuraDockSplit {
     // Tasks.
     val CheckSize = 28.dp
     val CheckStroke = 2.5.dp
+    /** The check inside the Split Tasks ring. */
+    val CheckIcon = 18.dp
     val TaskRowPad = 16.dp
     const val TaskRows = 4
 

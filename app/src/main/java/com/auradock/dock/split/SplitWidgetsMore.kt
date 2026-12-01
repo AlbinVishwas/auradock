@@ -1,10 +1,12 @@
 package com.auradock.dock.split
 
 import android.text.format.DateFormat
+import com.auradock.tasks.dockTaskOrder
+import com.auradock.ui.components.DockTaskCheck
+import com.auradock.ui.components.StrikeText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -187,32 +189,39 @@ fun WeatherWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
     }
 }
 
-/** Tasks: what is left today, overdue first, with a ring to tick each one. Reuses the dock's task order. */
+/** Tasks: what is left today, overdue first, with a ring to tick each one. A ticked row stays, struck, for a moment before it leaves. */
 @Composable
 fun TasksWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
     val now = env.state.timeMillis
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     val open = priorityOrder(env.state.tasks, now)
+    val rows = dockTaskOrder(env.state.tasks, now, env.settling)
     Column(modifier.fillMaxSize().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
             Text("Today", style = AuraDockTypography.SplitTasksTitle, color = env.tones.primary)
             Text(if (open.isEmpty()) "All done" else "${open.size} left", style = AuraDockTypography.SplitTasksCount, color = env.tones.tertiary)
         }
-        open.take(AuraDockSplit.TaskRows).forEachIndexed { i, task ->
+        rows.take(AuraDockSplit.TaskRows).forEachIndexed { i, task ->
             val overdue = isOverdue(task, now)
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(AuraDockColors.SplitCard))
             Row(
                 Modifier.fillMaxWidth().padding(vertical = AuraDockSplit.TaskRowPad),
-                horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    Modifier.size(AuraDockSplit.CheckSize).border(AuraDockSplit.CheckStroke, if (overdue) AuraDockColors.Coral else AuraDockColors.Outline, CircleShape)
-                        .clip(CircleShape).semantics { contentDescription = "Mark ${task.title} as done" }
-                        .clickable(role = Role.Button) { env.actions.onTaskDone(task.id) }
+                // The 48 dp box around the ring is the tap area; the title is not a target (a long press on it belongs to the dock).
+                DockTaskCheck(
+                    done = task.done,
+                    overdue = overdue,
+                    size = AuraDockSplit.CheckSize,
+                    stroke = AuraDockSplit.CheckStroke,
+                    checkSize = AuraDockSplit.CheckIcon,
+                    overdueColor = AuraDockColors.Coral,
+                    onClick = env.onToggleTask?.let { toggle -> { toggle(task) } },
+                    description = "Mark ${task.title} as done"
                 )
                 Column(Modifier.weight(1f)) {
-                    Text(task.title, style = AuraDockTypography.SplitTask, color = env.tones.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    StrikeText(task.title, struck = task.done, style = AuraDockTypography.SplitTask, color = env.tones.primary, maxLines = 1)
                     if (overdue) Text("Overdue · " + (task.dueAt?.let { timeFormat.format(Date(it)) } ?: ""), style = AuraDockTypography.SplitTaskSub, color = AuraDockColors.Coral.copy(alpha = env.tones.accentAlpha), modifier = Modifier.padding(top = 3.dp))
                 }
                 if (!overdue) task.dueAt?.let { Text(timeFormat.format(Date(it)), style = AuraDockTypography.SplitTaskTime, color = env.tones.secondary) }

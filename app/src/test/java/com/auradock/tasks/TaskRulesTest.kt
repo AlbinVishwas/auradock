@@ -169,6 +169,47 @@ class TaskRulesTest {
         assertNull(topTask(emptyList(), at(day, 12)))
         assertNull(topTask(listOf(task(1, "done", done = true, completedAt = at(day, 9))), at(day, 12)))
     }
+
+    // ── the dock's order: unfinished by priority, a task just ticked keeps its place ─
+
+    @Test
+    fun `dockTaskOrder keeps a settling task where it was`() {
+        val list = listOf(
+            task(1, "first", dueAt = at(day, 14)),
+            task(2, "ticked", dueAt = at(day, 15), done = true, completedAt = at(day, 12)),
+            task(3, "third", dueAt = at(day, 16))
+        )
+        val order = dockTaskOrder(list, at(day, 12), settling = setOf(2L))
+        assertEquals(listOf(1L, 2L, 3L), order.map { it.id })
+        assertTrue("the settling row is still the real, done entity", order[1].done)
+    }
+
+    @Test
+    fun `dockTaskOrder drops a done task that is not settling`() {
+        val list = listOf(task(1, "open", dueAt = at(day, 14)), task(2, "done", done = true, completedAt = at(day, 9)))
+        assertEquals(listOf(1L), dockTaskOrder(list, at(day, 12), settling = emptySet()).map { it.id })
+    }
+
+    @Test
+    fun `dockTaskOrder puts an overdue task first and keeps it first while it settles`() {
+        val now = at(day, 12)
+        val list = listOf(task(1, "later", dueAt = at(day, 14)), task(2, "overdue", dueAt = at(day, 8)))
+        assertEquals(2L, dockTaskOrder(list, now, emptySet()).first().id)
+        val ticked = list.map { if (it.id == 2L) it.copy(done = true, completedAt = now) else it }
+        val order = dockTaskOrder(ticked, now, settling = setOf(2L))
+        assertEquals(listOf(2L, 1L), order.map { it.id })
+        assertTrue(order.first().done)
+    }
+
+    @Test
+    fun `dockTaskOrder with nothing settling equals priorityOrder`() {
+        val now = at(day, 12)
+        val list = listOf(
+            task(1, "later", dueAt = at(day, 14)), task(2, "no time"), task(3, "overdue", dueAt = at(day, 8)),
+            task(4, "done", done = true, completedAt = at(day, 9))
+        )
+        assertEquals(priorityOrder(list, now), dockTaskOrder(list, now, emptySet()))
+    }
 }
 
 class DisplayOrderTest {

@@ -1,6 +1,5 @@
 package com.auradock.dock
 
-import kotlinx.coroutines.launch
 import com.auradock.ui.theme.AuraDockMotion
 import android.util.Log
 import android.view.Window
@@ -52,7 +51,6 @@ fun DockScreen(dockData: DockData, window: Window?, modifier: Modifier = Modifie
     val splitStacks by dockData.splitStacks.collectAsState()
     val monthEventDays by dockData.monthEventDays.collectAsState(initial = emptySet())
     val nowPlaying by dockData.nowPlaying.collectAsState()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val time by dockData.timeMillis.collectAsState(initial = dockData.currentTimeMillis())
     val weather by dockData.weather.collectAsState()
     val events by dockData.todayEvents.collectAsState(initial = emptyList())
@@ -113,7 +111,7 @@ fun DockScreen(dockData: DockData, window: Window?, modifier: Modifier = Modifie
                     touch = touch,
                     onStackChange = dockData::setSplitStack,
                     media = dockData.mediaControls,
-                    onTaskDone = { id -> scope.launch { dockData.setTaskDone(id, true) } },
+                    onTaskToggle = dockData::setTaskDone,
                     lines = DockLineActions(onToggleIntention = dockData::setIntentionDone),
                     onSaveIntention = { prompt = null; dockData.saveIntention(it) },
                     onSkipIntention = { prompt = null; dockData.skipIntention() }

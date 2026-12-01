@@ -48,7 +48,11 @@ data class WidgetEnv(
     val use24Hour: Boolean,
     val tones: SplitTones,
     val firstDay: java.time.DayOfWeek = phoneFirstDay(),
-    val actions: com.auradock.dock.DockActions = com.auradock.dock.DockActions()
+    val actions: com.auradock.dock.DockActions = com.auradock.dock.DockActions(),
+    /** Ids of tasks ticked in the last 600 ms: they keep their row, struck, before it leaves. */
+    val settling: Set<Long> = emptySet(),
+    /** Ticks or un-ticks a task (with the haptic); null where nothing is tappable. */
+    val onToggleTask: ((com.auradock.tasks.TaskEntity) -> Unit)? = null
 )
 
 /** One widget, filling a 405 x 364 half. Each is self-contained, so it works on either side. */

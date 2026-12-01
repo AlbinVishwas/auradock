@@ -80,13 +80,16 @@ fun SplitDock(
     caption: String?,
     actions: DockActions,
     modifier: Modifier = Modifier,
+    /** Ids of tasks ticked in the last 600 ms, and what a tap on a task circle does (null: nothing is tappable). */
+    settling: Set<Long> = emptySet(),
+    onToggle: ((com.auradock.tasks.TaskEntity) -> Unit)? = null,
     /** Tells the dock when edit mode is open, so it can clear its other lines away. */
     onEditing: (Boolean) -> Unit = {}
 ) {
     val stacks = state.split.stacks
     val zone = remember { ZoneId.systemDefault() }
     val night = dockIsNight(state.timeMillis, state.world.home, zone)
-    val env = WidgetEnv(state, use24Hour, AuraDockSplitTones.of(night), actions = actions)
+    val env = WidgetEnv(state, use24Hour, AuraDockSplitTones.of(night), actions = actions, settling = settling, onToggleTask = onToggle)
     val playing = state.split.nowPlaying != null
     val leftKinds = visibleStack(stacks.left, playing)
     val rightKinds = visibleStack(stacks.right, playing)

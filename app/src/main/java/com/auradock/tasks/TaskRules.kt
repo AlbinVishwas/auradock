@@ -62,6 +62,12 @@ fun priorityOrder(tasks: List<TaskEntity>, nowMillis: Long): List<TaskEntity> =
                 .thenBy { it.id }
         )
 
+/** The dock's task order: unfinished tasks by [priorityOrder], with tasks in [settling] (ticked under 600 ms ago) kept where they were. */
+fun dockTaskOrder(tasks: List<TaskEntity>, nowMillis: Long, settling: Set<Long>): List<TaskEntity> {
+    val real = tasks.associateBy { it.id }
+    return priorityOrder(tasks.map { if (it.id in settling) it.copy(done = false) else it }, nowMillis).map { real.getValue(it.id) }
+}
+
 /** The one task to show when there is room for just one. */
 fun topTask(tasks: List<TaskEntity>, nowMillis: Long): TaskEntity? = priorityOrder(tasks, nowMillis).firstOrNull()
 

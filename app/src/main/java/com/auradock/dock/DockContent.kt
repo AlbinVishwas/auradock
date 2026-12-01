@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -49,9 +47,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import com.auradock.data.nextEvent
 import com.auradock.data.upcomingEvents
+import com.auradock.tasks.TaskEntity
+import com.auradock.tasks.dockTaskOrder
 import com.auradock.tasks.priorityOrder
+import com.auradock.ui.components.DockTaskCheck
+import com.auradock.ui.components.StrikeText
+import com.auradock.ui.components.rememberTick
+import com.auradock.ui.tasks.rememberSettlingDone
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
 import com.auradock.tasks.isOverdue
-import com.auradock.tasks.topTask
 import java.util.Date
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -71,7 +79,14 @@ import com.auradock.weather.temperatureLabel
  * template is [DockScreen].
  */
 @Composable
-fun DockContent(template: DockTemplate, state: DockUiState, modifier: Modifier = Modifier, actions: DockActions = DockActions()) {
+fun DockContent(
+    template: DockTemplate,
+    state: DockUiState,
+    modifier: Modifier = Modifier,
+    actions: DockActions = DockActions(),
+    /** Task ids to draw as just ticked (struck, still in place). Only for previews: the live dock works this out itself, from ticks it sees. */
+    settlingOverride: Set<Long>? = null
+) {
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -80,6 +95,21 @@ fun DockContent(template: DockTemplate, state: DockUiState, modifier: Modifier =
         contentAlignment = Alignment.Center
     ) {
         var splitEditing by remember { mutableStateOf(false) }
+        // Ticking a task: the row stays, struck, for a moment before it leaves (purely visual state). Null toggle: nothing is tappable.
+        // Two sources: ticks made on this dock are recorded at the tap (so the row never vanishes for a frame while the list catches up),
+        // and ticks made anywhere else (the dashboard) are seen when the list changes.
+        val dockTicks = rememberDockTicks()
+        val seenSettling = rememberSettlingDone(state.tasks)
+        val settling = settlingOverride ?: (dockTicks.ids + seenSettling)
+        val tick = rememberTick()
+        val onToggle: ((TaskEntity) -> Unit)? = actions.onTaskToggle?.let { toggle ->
+            { task ->
+                // A tap on a row we ticked a moment ago un-ticks it, even if the list has not yet shown it as done.
+                val nowDone = task.id !in dockTicks.ids && !task.done
+                if (nowDone) { tick(); dockTicks.ticked(task.id) } else dockTicks.unticked(task.id)
+                toggle(task.id, nowDone)
+            }
+        }
         val lines = stripLines(state.notifications, state.showMessageText)
         val caption = state.session?.let { heldCaption(it.held, it.through) }
         val rows = maxOf(lines.size, if (caption != null) 1 else 0)
@@ -120,11 +150,13 @@ fun DockContent(template: DockTemplate, state: DockUiState, modifier: Modifier =
                 strip = lines,
                 caption = caption,
                 actions = actions,
+                settling = settling,
+                onToggle = onToggle,
                 onEditing = { splitEditing = it }
             )
             DockTemplate.MINIMAL -> ClockWidget(timeMillis = state.timeMillis, dimmed = true, showDate = false)
-            DockTemplate.FOCUS -> SafeZone { FocusLayout(state) }
-            DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state) }
+            DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle) }
+            DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state, settling, onToggle) }
             DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state) }
         }
         }
@@ -152,12 +184,15 @@ fun DockContent(template: DockTemplate, state: DockUiState, modifier: Modifier =
     }
 }
 
-/** What touching the live dock can do: tick a line, answer the morning question. The screensaver passes none. */
+/**
+ * What touching the live dock can do: tick a task line, answer the morning question. The screensaver passes none of the touch.
+ * [onTaskToggle] is called with a task's id and whether it is now done; null (thumbnails, the gallery) means the task circles are not tappable.
+ */
 data class DockActions(
     val touch: DockTouch? = null,
     val onStackChange: (SplitSide, List<WidgetKind>) -> Unit = { _, _ -> },
     val media: MediaControls = MediaControls(),
-    val onTaskDone: (Long) -> Unit = {},
+    val onTaskToggle: ((id: Long, done: Boolean) -> Unit)? = null,
     val lines: DockLineActions = DockLineActions(),
     val onSaveIntention: (String) -> Unit = {},
     val onSkipIntention: () -> Unit = {}
@@ -177,12 +212,12 @@ private fun SafeZone(content: @Composable () -> Unit) {
  * temperature, the next event and the top task. Pure black behind.
  */
 @Composable
-private fun FocusLayout(state: DockUiState) {
+private fun FocusLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?) {
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     val use24Hour = DateFormat.is24HourFormat(context)
     val next = nextEvent(state.events, state.timeMillis)
-    val top = topTask(state.tasks, state.timeMillis)
+    val top = dockTaskOrder(state.tasks, state.timeMillis, settling).firstOrNull()
     val parts = remember(state.timeMillis, use24Hour) { boldTimeString(state.timeMillis, use24Hour).split(":") }
     val date = remember(state.timeMillis) { DockDate.of(state.timeMillis) }
 
@@ -217,10 +252,12 @@ private fun FocusLayout(state: DockUiState) {
             if (top != null) {
                 val overdue = isOverdue(top, state.timeMillis)
                 val due = top.dueAt?.let { "  " + timeFormat.format(Date(it)) }.orEmpty()
-                FocusLine(
+                FocusTaskLine(
                     label = if (overdue) "Overdue" else "Task",
+                    task = top,
                     text = top.title + due,
-                    labelColor = if (overdue) AuraDockColors.DockOverdue else AuraDockColors.DockLabel
+                    overdue = overdue,
+                    onToggle = onToggle
                 )
             }
         }
@@ -257,6 +294,52 @@ private fun FocusLine(label: String, text: String, labelColor: Color = AuraDockC
     }
 }
 
+/**
+ * The Focus task: a small grey label, then the tick circle and the text (struck once ticked). As in Productivity, the whole line, at least
+ * 48 dp high, takes the tap and the circle itself takes none; the line takes taps only.
+ */
+@Composable
+private fun FocusTaskLine(label: String, task: TaskEntity, text: String, overdue: Boolean, onToggle: ((TaskEntity) -> Unit)?) {
+    Column {
+        Text(text = label, color = if (overdue) AuraDockColors.DockOverdue else AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .heightIn(min = AuraDockSizes.touchTarget)
+                .then(
+                    if (onToggle == null) Modifier
+                    else Modifier.toggleable(
+                        value = task.done,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Checkbox,
+                        onValueChange = { onToggle(task) }
+                    )
+                )
+        ) {
+            DockTaskCheck(
+                done = task.done,
+                overdue = overdue,
+                size = AuraDockDockLayout.taskRing,
+                stroke = AuraDockDockLayout.strokeRing,
+                checkSize = AuraDockDockLayout.taskRingCheck,
+                overdueColor = AuraDockColors.DockOverdue,
+                onClick = null,
+                tapArea = AuraDockDockLayout.taskRing
+            )
+            Spacer(Modifier.width(AuraDockDockLayout.taskRingGap))
+            StrikeText(
+                text = text,
+                struck = task.done,
+                style = AuraDockTypography.DockBody,
+                color = AuraDockColors.DockText,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+        }
+    }
+}
+
 /** The pieces of a date the dock writes in different places. */
 private data class DockDate(val weekday: String, val month: String, val day: String, val dayMonth: String) {
     companion object {
@@ -274,16 +357,15 @@ private data class DockDate(val weekday: String, val month: String, val day: Str
 }
 
 /**
- * Productivity: the clock and weather on the left; on the right, up to four of today's open tasks ("+N more" for the
+ * Productivity: the clock and weather on the left; on the right, up to three of today's open tasks ("+N more" for the
  * rest) and up to three upcoming events. Only text and one hairline on black, so nothing stays lit as a big block on an OLED.
  */
 @Composable
-private fun ProductivityLayout(state: DockUiState) {
+private fun ProductivityLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?) {
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
-    val tasks = priorityOrder(state.tasks, state.timeMillis)
-    val shownTasks = tasks.take(PRODUCTIVITY_TASKS)
-    val moreTasks = tasks.size - shownTasks.size
+    val shownTasks = dockTaskOrder(state.tasks, state.timeMillis, settling).take(PRODUCTIVITY_TASKS)
+    val moreTasks = priorityOrder(state.tasks, state.timeMillis).size - shownTasks.count { !it.done }
     val events = upcomingEvents(state.events, state.timeMillis).take(PRODUCTIVITY_EVENTS)
 
     Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
@@ -311,7 +393,9 @@ private fun ProductivityLayout(state: DockUiState) {
                     TaskLine(
                         title = task.title,
                         due = task.dueAt?.let { timeFormat.format(Date(it)) },
-                        overdue = isOverdue(task, state.timeMillis)
+                        overdue = isOverdue(task, state.timeMillis),
+                        done = task.done,
+                        onToggle = onToggle?.let { toggle -> { toggle(task) } }
                     )
                 }
                 if (moreTasks > 0) QuietLine("+$moreTasks more")
@@ -330,7 +414,7 @@ private fun ProductivityLayout(state: DockUiState) {
     }
 }
 
-private const val PRODUCTIVITY_TASKS = 4
+private const val PRODUCTIVITY_TASKS = 3
 private const val PRODUCTIVITY_EVENTS = 3
 
 @Composable
@@ -343,22 +427,45 @@ private fun QuietLine(text: String) {
     Text(text = text, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockSecondary, modifier = Modifier.padding(vertical = AuraDockSpacing.xxs))
 }
 
-/** An open circle, the task title, and its due time on the right (coral once it is overdue). */
+/**
+ * A task row: the tick circle, the title (struck once ticked) and its due time on the right (coral once it is overdue). The whole row, at
+ * least 48 dp high, takes the tap (the circle itself takes none, so no two targets overlap); the row takes taps only.
+ */
 @Composable
-private fun TaskLine(title: String, due: String?, overdue: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = AuraDockSizes.line)) {
-        Box(
-            Modifier
-                .size(AuraDockDockLayout.taskRing)
-                .border(AuraDockDockLayout.strokeRing, if (overdue) AuraDockColors.DockOverdue else AuraDockColors.Outline, CircleShape)
+private fun TaskLine(title: String, due: String?, overdue: Boolean, done: Boolean, onToggle: (() -> Unit)?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AuraDockSizes.touchTarget)
+            .then(
+                if (onToggle == null) Modifier
+                else Modifier.toggleable(
+                    value = done,
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    role = Role.Checkbox,
+                    onValueChange = { onToggle() }
+                )
+            )
+    ) {
+        DockTaskCheck(
+            done = done,
+            overdue = overdue,
+            size = AuraDockDockLayout.taskRing,
+            stroke = AuraDockDockLayout.strokeRing,
+            checkSize = AuraDockDockLayout.taskRingCheck,
+            overdueColor = AuraDockColors.DockOverdue,
+            onClick = null,
+            tapArea = AuraDockDockLayout.taskRing
         )
         Spacer(Modifier.width(AuraDockDockLayout.taskRingGap))
-        Text(
+        StrikeText(
             text = title,
-            color = AuraDockColors.DockText,
+            struck = done,
             style = AuraDockTypography.DockTask,
+            color = AuraDockColors.DockText,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
         )
         if (due != null) {

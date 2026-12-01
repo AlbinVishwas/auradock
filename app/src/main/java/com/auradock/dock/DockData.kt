@@ -21,6 +21,9 @@ import com.auradock.weather.Weather
 import com.auradock.weather.WeatherRepository
 import com.auradock.ui.viewmodel.CalendarPermissionUiState
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -75,8 +78,10 @@ class DockData @Inject constructor(
     fun startNowPlaying() = nowPlayingRepository.start()
     val mediaControls = com.auradock.dock.split.MediaControls(nowPlayingRepository::playPause, nowPlayingRepository::next, nowPlayingRepository::previous)
 
-    /** Ticks a task off from the Tasks widget. */
-    suspend fun setTaskDone(id: Long, done: Boolean) = tasks.setDone(id, done)
+    private val ticker = TaskTicker(CoroutineScope(SupervisorJob() + Dispatchers.IO), tasks)
+
+    /** Ticks a task off (or back on) from the dock. The write runs in this singleton's own scope, so it finishes even if the dock or the dream goes away straight after. */
+    fun setTaskDone(id: Long, done: Boolean) = ticker.setDone(id, done)
 
     fun setSplitStack(side: com.auradock.dock.split.SplitSide, stack: List<com.auradock.dock.split.WidgetKind>) = splitRepository.setStack(side, stack)
 

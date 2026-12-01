@@ -36,7 +36,32 @@ private fun ProductivityBusy() = AuraDockTheme {
     )
 }
 
+/** A task just ticked: its row is struck and still in place (for 600 ms on the phone), and the circle is filled. */
+@PreviewLandscape
+@Composable
+private fun ProductivityTicking() = AuraDockTheme {
+    DockContent(
+        DockTemplate.PRODUCTIVITY,
+        PreviewData.dockFull.copy(tasks = PreviewData.tasks.map { if (it.id == 2L) it.copy(done = true, completedAt = PreviewData.dockFull.timeMillis) else it }),
+        settlingOverride = setOf(2L)
+    )
+}
+
 @PreviewLandscape @Composable private fun ProductivityEmpty() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, PreviewData.dockEmpty) }
+
+/** The Split dock with the Tasks widget on one side, and one task just ticked. */
+@PreviewLandscape
+@Composable
+private fun SplitTasks() = AuraDockTheme {
+    DockContent(
+        DockTemplate.SPLIT,
+        PreviewData.dockFull.copy(
+            tasks = PreviewData.tasks.map { if (it.id == 2L) it.copy(done = true, completedAt = PreviewData.dockFull.timeMillis) else it },
+            split = SplitUiState(stacks = com.auradock.dock.split.SplitStacks(left = listOf(com.auradock.dock.split.WidgetKind.TASKS), right = listOf(com.auradock.dock.split.WidgetKind.DIGITAL)))
+        ),
+        settlingOverride = setOf(2L)
+    )
+}
 
 @PreviewPortrait @Composable private fun ClassicPortrait() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, PreviewData.dockFull) }
 @PreviewPortrait @Composable private fun ProductivityPortrait() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, PreviewData.dockFull) }

@@ -59,6 +59,11 @@ class TaskNotifier @Inject constructor(
         manager.notify(task.id.toInt(), notification)
     }
 
+    /** Takes down the reminder shown for [taskId] (the task was ticked off). Nothing happens if none is showing. */
+    fun cancel(taskId: Long) {
+        NotificationManagerCompat.from(context).cancel(taskId.toInt())
+    }
+
     companion object {
         const val CHANNEL_ID = "task_reminders"
     }

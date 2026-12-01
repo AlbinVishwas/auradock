@@ -19,6 +19,7 @@ class TaskRepository @Inject constructor(
     private val dao: TaskDao,
     private val clock: MinuteClock,
     private val alarms: TaskAlarmScheduler,
+    private val notifier: com.auradock.tasks.reminders.TaskNotifier,
     private val events: com.auradock.analytics.EventLog
 ) {
     /**
@@ -49,7 +50,10 @@ class TaskRepository @Inject constructor(
         val updated = task.copy(done = done, completedAt = if (done) clock.currentMillis() else null, touchedAt = clock.currentMillis())
         dao.update(updated)
         alarms.schedule(updated) // done -> cancels; un-done with a future time -> sets it again
-        if (done) events.log(com.auradock.analytics.AnalyticsEvents.TASK_DONE)
+        if (done) {
+            notifier.cancel(id) // a reminder already in the shade goes with the tick
+            events.log(com.auradock.analytics.AnalyticsEvents.TASK_DONE)
+        }
     }
 
     /** Changes the title and due time. Returns false if the task is gone or [title] is blank. */
