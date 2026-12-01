@@ -58,11 +58,13 @@ class AnalyticsPrivacyTest {
     @Test fun `what is queued for the listed events has the expected shape`() {
         Analytics.capture(AnalyticsEvents.SESSION_END, AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.SESSION_END, "4000"))
         Analytics.capture(AnalyticsEvents.TEMPLATE_CHANGED, AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.TEMPLATE_CHANGED, "WORLD"))
+        Analytics.capture(AnalyticsEvents.TEMPLATE_INTEREST, AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.TEMPLATE_INTEREST, "CLAUDE_USAGE"))
         Analytics.capture(AnalyticsEvents.TASK_DONE)
         assertEquals(
             listOf(
                 AnalyticsEvents.SESSION_END to mapOf<String, Any>("duration" to "30_to_120_min"),
                 AnalyticsEvents.TEMPLATE_CHANGED to mapOf<String, Any>("template" to "world"),
+                AnalyticsEvents.TEMPLATE_INTEREST to mapOf<String, Any>("template" to "claude_usage"),
                 AnalyticsEvents.TASK_DONE to emptyMap<String, Any>()
             ),
             Analytics.sent.toList()

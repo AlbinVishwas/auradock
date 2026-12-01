@@ -12,6 +12,7 @@ import com.auradock.focus.DndController
 import com.auradock.analytics.AnalyticsEvents
 import com.auradock.dock.DockTap
 import com.auradock.dock.tapOnDock
+import com.auradock.ui.screens.ComingSoonTemplate
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.permissions.PermissionPrompts
 import com.auradock.ui.onboarding.SetupPermission
@@ -591,6 +592,28 @@ class StandbyViewModel @Inject constructor(
     fun setTemplate(template: DockTemplate) {
         templateRepository.select(template)
         events.log(AnalyticsEvents.TEMPLATE_CHANGED, template.name)
+    }
+
+    private val _interestMessage = MutableStateFlow<ComingSoonTemplate?>(null)
+    /** The card that was tapped, for a few seconds after the tap (null otherwise): the gallery shows its thank-you line on that card only. */
+    val interestMessage: StateFlow<ComingSoonTemplate?> = _interestMessage.asStateFlow()
+    private var interestJob: kotlinx.coroutines.Job? = null
+
+    /** A tap on a Coming soon card (or its pill): one `template_interest` event per tap, and the thank-you line for three seconds. */
+    fun templateInterest(card: ComingSoonTemplate) {
+        events.log(AnalyticsEvents.TEMPLATE_INTEREST, card.code)
+        _interestMessage.value = card
+        interestJob?.cancel()
+        interestJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(AuraDockMotion.InterestMessage.toLong())
+            _interestMessage.value = null
+        }
+    }
+
+    /** The gallery was left: the thank-you line goes with it. */
+    fun clearInterestMessage() {
+        interestJob?.cancel()
+        _interestMessage.value = null
     }
 
     /** "Share crash reports" (Setup): on by default; turning it off stops all Sentry sending at once. */

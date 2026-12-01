@@ -2,6 +2,7 @@ package com.auradock.analytics
 
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.split.WidgetKind
+import com.auradock.ui.screens.ComingSoonTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,6 +109,38 @@ class AnalyticsScrubberTest {
         assertEquals(mapOf("duration" to "5_to_30_min"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.SESSION_END, "600"))
         assertEquals(mapOf("widget" to "dial", "side" to "right"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.WIDGET_ADDED, "DIAL:right"))
         assertEquals(mapOf("permission" to "dnd_access"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.PERMISSION_GRANTED, "DND_ACCESS"))
+        assertEquals(mapOf("template" to "github"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.TEMPLATE_INTEREST, "github"))
+    }
+
+    // ── The demand test: template_interest ───────────────────────────────────────────────────────────────────────────
+
+    @Test fun `template_interest passes with github and claude_usage`() {
+        assertEquals(mapOf("template" to "github"), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_INTEREST, mapOf("template" to "github")))
+        assertEquals(mapOf("template" to "claude_usage"), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_INTEREST, mapOf("template" to "claude_usage")))
+        assertTrue(AnalyticsScrubber.isAllowedEvent(AnalyticsEvents.TEMPLATE_INTEREST))
+    }
+
+    @Test fun `template_interest rejects a real template name and free text`() {
+        for (text in DockTemplate.entries.map { it.name.lowercase() } + freeText + listOf("GitHub", "github ", "claude usage")) {
+            val cleaned = AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_INTEREST, mapOf("template" to text))!!
+            assertFalse("template_interest let '$text' through", cleaned.containsKey("template"))
+        }
+        assertEquals(emptyMap<String, Any>(), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_INTEREST, mapOf("template" to 1, "source" to "github")))
+    }
+
+    @Test fun `template_changed still rejects github and claude_usage`() {
+        for (code in listOf("github", "claude_usage")) {
+            assertEquals(emptyMap<String, Any>(), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_CHANGED, mapOf("template" to code)))
+            assertFalse(AnalyticsScrubber.isAllowedValue("template", code))
+        }
+        assertEquals(mapOf("template" to "bold"), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_CHANGED, mapOf("template" to "bold")))
+    }
+
+    @Test fun `the interest codes are exactly the Coming soon cards`() {
+        assertEquals(
+            ComingSoonTemplate.entries.map { it.code }.toSet(),
+            AnalyticsScrubber.EVENT_CODES.getValue(AnalyticsEvents.TEMPLATE_INTEREST).getValue("template")
+        )
     }
 
     // ── The code lists match the app's enums ────────────────────────────────────────────────────────────────────────

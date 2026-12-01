@@ -28,6 +28,7 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | `screensaver_set` | none | the first time AuraDock is the selected screensaver (once ever) |
 | `first_dock` | `source`: dock_now, screensaver, watcher | the first dock ever (once ever) |
 | `template_changed` | `template`: bold, classic, focus, minimal, productivity, world, split | a template chosen |
+| `template_interest` | `template`: github, claude_usage | a tap on a "Coming soon" card in Templates (every tap) |
 | `session_start` | `source` | a dock opens |
 | `session_end` | `duration` (bucket) | a dock session ends (all sessions, including ones under two minutes that are not saved) |
 | `task_added` | none | a task added |
@@ -71,4 +72,5 @@ Survey answers are typed on purpose, in reply to your question, and are sent by 
 6. **Focus hours per active user**: `session_end` with `duration` as a breakdown (counts per bucket). Each session is in one bucket, so approximate hours per user as
    (under 5 min × 0.05 h + 5 to 30 × 0.3 h + 30 to 120 × 1 h + over 120 × 2.5 h) per unique user in a formula insight, using the midpoint of each bucket. The exact
    length is deliberately not sent.
-7. Filter every insight with `$environment` not equal to `dev`.
+7. **Demand test** (Trends, bar): `template_interest` broken down by `template`, unique users and total.
+8. Filter every insight with `$environment` not equal to `dev`.

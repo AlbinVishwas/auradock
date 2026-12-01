@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -43,11 +44,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.auradock.ui.components.Badge
+import com.auradock.ui.components.BlurIn
+import com.auradock.ui.components.QuietPill
 import com.auradock.ui.components.PagerDots
 import com.auradock.ui.components.PrimaryPill
 import com.auradock.ui.components.ScaledPreview
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -63,11 +67,17 @@ import com.auradock.ui.theme.fromScreenBottom
 import com.auradock.ui.theme.fromScreenTop
 import kotlin.math.abs
 
-/** What the gallery shows: which template is in use, the data every thumbnail is drawn with, and the templates to pick from. */
+/**
+ * What the gallery shows: which template is in use, the data every thumbnail is drawn with, and the templates to pick from. [comingSoon] are
+ * the cards that follow the last template (none by default, so the walkthrough never has them); [interestMessage] swaps the description
+ * of that Coming soon page for the thank-you line (null: none).
+ */
 data class TemplateGalleryUiState(
     val selected: DockTemplate,
     val dockState: DockUiState,
-    val templates: List<DockTemplate> = DockTemplate.available
+    val templates: List<DockTemplate> = DockTemplate.available,
+    val comingSoon: List<ComingSoonTemplate> = emptyList(),
+    val interestMessage: ComingSoonTemplate? = null
 )
 
 /**
@@ -87,13 +97,20 @@ fun TemplateGalleryScreen(
     /** Tapping a colour dot under the Bold card (the gallery only; null hides the row). The card previews it at once. */
     onPickPalette: ((BoldPalette) -> Unit)? = null,
     /** The World dock's extra cities (the gallery only; null hides the row). */
-    onPickCities: ((List<WorldCity>) -> Unit)? = null
+    onPickCities: ((List<WorldCity>) -> Unit)? = null,
+    /** A tap on a Coming soon card, or on its pill. */
+    onInterest: (ComingSoonTemplate) -> Unit = {},
+    /** Open on this Coming soon page instead of the template in use (previews). */
+    startOn: ComingSoonTemplate? = null
 ) {
     val selected = state.selected
     val templates = state.templates
     val walkthrough = footer != null
-    val pagerState = rememberPagerState(initialPage = templates.indexOf(selected).coerceAtLeast(0), pageCount = { templates.size })
-    val shown = templates[pagerState.currentPage]
+    val pages = galleryPages(templates, if (walkthrough) emptyList() else state.comingSoon)
+    val firstPage: GalleryPage = startOn?.let { GalleryPage.Soon(it) } ?: GalleryPage.Real(selected)
+    val pagerState = rememberPagerState(initialPage = pages.indexOf(firstPage).coerceAtLeast(0), pageCount = { pages.size })
+    val shown = pages[pagerState.currentPage]
+    val shownTemplate = (shown as? GalleryPage.Real)?.template
     val haptic = LocalHapticFeedback.current
     val back = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
@@ -130,8 +147,8 @@ fun TemplateGalleryScreen(
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xl - AuraDockSpacing.xs, Alignment.CenterVertically)
         ) {
-            TemplateCarousel(pagerState, templates, selected, state.dockState)
-            if (onPickCities != null && shown == DockTemplate.WORLD) {
+            TemplateCarousel(pagerState, pages, selected, state.dockState, onInterest)
+            if (onPickCities != null && shownTemplate == DockTemplate.WORLD) {
                 WorldCitiesRow(
                     cities = state.dockState.world.extras,
                     onClick = { citiesOpen = true },
@@ -141,7 +158,7 @@ fun TemplateGalleryScreen(
             if (onPickPalette != null && DockTemplate.BOLD in templates) {
                 PaletteDots(
                     current = state.dockState.boldPalette,
-                    visible = shown == DockTemplate.BOLD,
+                    visible = shownTemplate == DockTemplate.BOLD,
                     onPick = onPickPalette,
                     modifier = Modifier.padding(horizontal = AuraDockGallery.textInset - AuraDockBold.PaletteDotRoom)
                 )
@@ -151,12 +168,25 @@ fun TemplateGalleryScreen(
                 verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs + AuraDockSpacing.xxs)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd - AuraDockSpacing.xxs)) {
-                    Text(text = shown.label, color = AuraDockColors.OnBackground, style = AuraDockTypography.TemplateName)
-                    if (walkthrough) {
-                        if (shown == DockTemplate.default) Badge("Default")
-                    } else if (shown == selected) Badge("In use", checked = true)
+                    when (shown) {
+                        is GalleryPage.Real -> {
+                            Text(text = shown.template.label, color = AuraDockColors.OnBackground, style = AuraDockTypography.TemplateName)
+                            if (walkthrough) {
+                                if (shown.template == DockTemplate.default) Badge("Default")
+                            } else if (shown.template == selected) Badge("In use", checked = true)
+                        }
+                        is GalleryPage.Soon -> {
+                            Text(text = shown.card.title, color = AuraDockColors.OnBackground, style = AuraDockTypography.TemplateName)
+                            Badge("Coming soon")
+                        }
+                    }
                 }
-                Text(text = shown.description, color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary)
+                // In the gallery the description is a fixed two-line slot, so swapping in the thank-you line moves nothing.
+                when {
+                    shown is GalleryPage.Real -> DescriptionText(shown.template.description, fixedSlot = !walkthrough)
+                    shown.showsThanks(state.interestMessage) -> BlurIn { DescriptionText(INTEREST_THANKS, fixedSlot = true) }
+                    shown is GalleryPage.Soon -> DescriptionText(shown.card.description, fixedSlot = true)
+                }
                 if (walkthrough) {
                     Text(
                         text = "${pagerState.currentPage + 1} of ${templates.size} · ${templates.joinToString { it.label }}",
@@ -167,7 +197,7 @@ fun TemplateGalleryScreen(
                 }
             }
             if (!walkthrough) {
-                PagerDots(count = templates.size, current = pagerState.currentPage, modifier = Modifier.align(Alignment.CenterHorizontally))
+                PagerDots(count = pages.size, current = pagerState.currentPage, modifier = Modifier.align(Alignment.CenterHorizontally))
             }
         }
 
@@ -177,26 +207,27 @@ fun TemplateGalleryScreen(
         ) {
             if (walkthrough) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { footer?.invoke() }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(AuraDockRadii.row))
-                        .background(AuraDockColors.Surface)
-                        .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.xs)
-                ) {
-                    FactRow("Shows", shown.shows, divider = false)
-                    FactRow("Best for", shown.bestFor, divider = true)
-                }
+            } else when (shown) {
+                is GalleryPage.Real -> FactsCard(shown.template)
+                // Its space stays reserved on a Coming soon page so nothing moves; nothing in it is drawn, read out or tappable.
+                is GalleryPage.Soon -> FactsCard(selected, Modifier.alpha(0f).clearAndSetSemantics {})
             }
-            PrimaryPill(
-                text = "Use this dock",
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onApply(shown)
-                },
-                enabled = true
-            )
+            when (shown) {
+                is GalleryPage.Real -> PrimaryPill(
+                    text = "Use this dock",
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onApply(shown.template)
+                    },
+                    enabled = true
+                )
+                // Stays where "Use this dock" is, so nothing jumps; it does what a tap on the card does.
+                is GalleryPage.Soon -> QuietPill(
+                    text = "Coming soon",
+                    onClick = { onInterest(shown.card) },
+                    modifier = Modifier.fillMaxWidth().height(AuraDockSizes.pill)
+                )
+            }
         }
     }
     if (citiesOpen && onPickCities != null) {
@@ -204,6 +235,33 @@ fun TemplateGalleryScreen(
             WorldCitiesSheetContent(selected = state.dockState.world.extras, onChange = onPickCities)
         }
     }
+    }
+}
+
+/** The description under a template's name. [fixedSlot] keeps it two lines high whatever the text, so the page does not move when it changes. */
+@Composable
+private fun DescriptionText(text: String, fixedSlot: Boolean) {
+    Text(
+        text = text,
+        color = AuraDockColors.OnSurfaceVariant,
+        style = AuraDockTypography.Secondary,
+        minLines = if (fixedSlot) 2 else 1,
+        maxLines = if (fixedSlot) 2 else Int.MAX_VALUE
+    )
+}
+
+/** The card with what a template shows and who it is best for. */
+@Composable
+private fun FactsCard(template: DockTemplate, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(AuraDockRadii.row))
+            .background(AuraDockColors.Surface)
+            .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.xs)
+    ) {
+        FactRow("Shows", template.shows, divider = false)
+        FactRow("Best for", template.bestFor, divider = true)
     }
 }
 
@@ -228,7 +286,7 @@ private fun FactRow(label: String, value: String, divider: Boolean) {
  */
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
-private fun TemplateCarousel(pagerState: PagerState, templates: List<DockTemplate>, selected: DockTemplate, dockState: DockUiState) {
+private fun TemplateCarousel(pagerState: PagerState, pages: List<GalleryPage>, selected: DockTemplate, dockState: DockUiState, onInterest: (ComingSoonTemplate) -> Unit) {
     HorizontalPager(
         state = pagerState,
         pageSize = PageSize.Fixed(AuraDockGallery.cardWidth),
@@ -239,18 +297,22 @@ private fun TemplateCarousel(pagerState: PagerState, templates: List<DockTemplat
         val offset = (page - pagerState.currentPage) - pagerState.currentPageOffsetFraction
         val distance = abs(offset).coerceIn(0f, 1f)
         val scale = lerp(1f, AuraDockGallery.NeighbourScale, distance)
-        TemplateCard(
-            template = templates[page],
-            state = dockState,
-            inUse = templates[page] == selected,
-            modifier = Modifier.graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = lerp(1f, AuraDockGallery.NeighbourAlpha, distance)
-                transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
-            },
-            current = distance < 0.5f
-        )
+        val cardModifier = Modifier.graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+            alpha = lerp(1f, AuraDockGallery.NeighbourAlpha, distance)
+            transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
+        }
+        when (val item = pages[page]) {
+            is GalleryPage.Real -> TemplateCard(
+                template = item.template,
+                state = dockState,
+                inUse = item.template == selected,
+                modifier = cardModifier,
+                current = distance < 0.5f
+            )
+            is GalleryPage.Soon -> ComingSoonCard(item.card, cardModifier, current = distance < 0.5f, onClick = { onInterest(item.card) })
+        }
     }
 }
 
@@ -268,6 +330,23 @@ private fun TemplateCard(template: DockTemplate, state: DockUiState, inUse: Bool
         ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxSize()) {
             DockContent(template = template, state = state)
         }
+    }
+}
+
+/** A card for a template that does not exist yet: the same box as a real card, with just the title. A tap counts as interest (only on the card in the middle). */
+@Composable
+private fun ComingSoonCard(card: ComingSoonTemplate, modifier: Modifier = Modifier, current: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(AuraDockRadii.templateCard)
+    Box(
+        modifier = modifier
+            .size(AuraDockGallery.cardWidth, AuraDockGallery.cardHeight)
+            .clip(shape)
+            .background(AuraDockColors.Background)
+            .border(if (current) AuraDockSizes.lineThick else AuraDockSizes.line, if (current) AuraDockColors.Accent else AuraDockColors.Field, shape)
+            .clickable(enabled = current, role = Role.Button) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = card.title, color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Section)
     }
 }
 

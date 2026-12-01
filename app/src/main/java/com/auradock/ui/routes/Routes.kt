@@ -1,6 +1,7 @@
 package com.auradock.ui.routes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import com.auradock.ui.onboarding.SetupScreen
 import com.auradock.ui.onboarding.SetupUiState
 import com.auradock.dock.SplitUiState
 import com.auradock.dock.world.WorldUiState
+import com.auradock.ui.screens.ComingSoonTemplate
 import com.auradock.ui.screens.TemplateGalleryScreen
 import com.auradock.ui.screens.TemplateGalleryUiState
 import com.auradock.ui.screens.dashboard.DashboardActions
@@ -142,14 +144,18 @@ private fun rememberGalleryState(viewModel: StandbyViewModel): TemplateGalleryUi
 
 @Composable
 fun TemplateGalleryRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier: Modifier = Modifier) {
+    DisposableEffect(viewModel) { onDispose { viewModel.clearInterestMessage() } }
+    val interestMessage by viewModel.interestMessage.collectAsState()
     TemplateGalleryScreen(
-        state = rememberGalleryState(viewModel),
+        // Only the gallery gets the Coming soon cards; onboarding shares rememberGalleryState and keeps the defaults (none).
+        state = rememberGalleryState(viewModel).copy(comingSoon = ComingSoonTemplate.entries, interestMessage = interestMessage),
         onApply = {
             viewModel.setTemplate(it)
             navigation.backToDashboard()
         },
         onPickPalette = viewModel::setBoldPalette,
         onPickCities = viewModel::setWorldCities,
+        onInterest = viewModel::templateInterest,
         modifier = modifier
     )
 }

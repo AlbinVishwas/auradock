@@ -13,6 +13,7 @@ package com.auradock.analytics
  * | screensaver_set      | (none)                                      |
  * | first_dock           | source: DOCK_NOW, SCREENSAVER, WATCHER      |
  * | template_changed     | template: BOLD, CLASSIC, ...                |
+ * | template_interest    | template: github, claude_usage              |
  * | session_start        | source                                      |
  * | session_end          | duration_s: whole seconds                   |
  * | task_added           | (none)                                      |
@@ -34,6 +35,7 @@ object AnalyticsEvents {
     const val SCREENSAVER_SET = "screensaver_set"
     const val FIRST_DOCK = "first_dock"
     const val TEMPLATE_CHANGED = "template_changed"
+    const val TEMPLATE_INTEREST = "template_interest"
     const val SESSION_START = "session_start"
     const val SESSION_END = "session_end"
     const val TASK_ADDED = "task_added"

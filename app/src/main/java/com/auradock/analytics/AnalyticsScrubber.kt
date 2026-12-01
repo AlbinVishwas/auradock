@@ -38,6 +38,14 @@ object AnalyticsScrubber {
         "environment" to setOf("dev")
     )
 
+    /**
+     * Codes that only one event may carry under a key. They replace [CODES] for that event and key, so `github` and `claude_usage` are
+     * valid for `template_interest` and never for `template_changed`.
+     */
+    val EVENT_CODES: Map<String, Map<String, Set<String>>> = mapOf(
+        AnalyticsEvents.TEMPLATE_INTEREST to mapOf("template" to setOf("github", "claude_usage"))
+    )
+
     /** Keys whose value is a count. */
     private val COUNT_KEYS = setOf("count")
 
@@ -52,6 +60,7 @@ object AnalyticsScrubber {
         AnalyticsEvents.SCREENSAVER_SET to emptySet(),
         AnalyticsEvents.FIRST_DOCK to setOf("source"),
         AnalyticsEvents.TEMPLATE_CHANGED to setOf("template"),
+        AnalyticsEvents.TEMPLATE_INTEREST to setOf("template"),
         AnalyticsEvents.SESSION_START to setOf("source"),
         AnalyticsEvents.SESSION_END to setOf("duration"),
         AnalyticsEvents.TASK_ADDED to emptySet(),
@@ -83,7 +92,10 @@ object AnalyticsScrubber {
         val allowedKeys = EVENT_PROPERTIES[event] ?: return null
         val out = LinkedHashMap<String, Any>()
         for ((key, value) in properties) {
-            if (key in allowedKeys && value != null && isAllowedValue(key, value)) out[key] = value
+            if (key !in allowedKeys || value == null) continue
+            val override = EVENT_CODES[event]?.get(key)
+            val allowed = if (override != null) value is String && value in override else isAllowedValue(key, value)
+            if (allowed) out[key] = value
         }
         return out
     }
@@ -96,7 +108,7 @@ object AnalyticsScrubber {
         AnalyticsEvents.ONBOARDING_STEP -> mapOf("step" to detail?.lowercase())
         AnalyticsEvents.PERMISSION_GRANTED, AnalyticsEvents.PERMISSION_SKIPPED -> mapOf("permission" to detail?.lowercase())
         AnalyticsEvents.FIRST_DOCK, AnalyticsEvents.SESSION_START -> mapOf("source" to detail?.lowercase())
-        AnalyticsEvents.TEMPLATE_CHANGED -> mapOf("template" to detail?.lowercase())
+        AnalyticsEvents.TEMPLATE_CHANGED, AnalyticsEvents.TEMPLATE_INTEREST -> mapOf("template" to detail?.lowercase())
         AnalyticsEvents.SESSION_END -> mapOf("duration" to detail?.toLongOrNull()?.let { DurationBucket.of(it).code })
         AnalyticsEvents.WIDGET_ADDED, AnalyticsEvents.WIDGET_REMOVED -> {
             val parts = detail?.split(":").orEmpty()
