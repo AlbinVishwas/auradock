@@ -161,9 +161,9 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
         }
 
         FocusCard {
-            Text(text = "Apps that can reach you", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
+            Text(text = "Show on dock", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
             Text(
-                text = "Up to $MAX_PICKED_APPS. Everything else waits.",
+                text = "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring.",
                 style = AuraDockTypography.Meta,
                 color = AuraDockColors.OnSurfaceVariant,
                 modifier = Modifier.padding(top = AuraDockSpacing.xs)

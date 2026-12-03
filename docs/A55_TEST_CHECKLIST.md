@@ -301,6 +301,8 @@ vary a little between One UI versions; the idea is the same.
   Dock, undock, and dock again within 3 seconds. Pass: DND stays on throughout (the restore waits 3 seconds).
 
 ## Notification apps and listener (Focus settings, step 10a)
+- [ ] The card is called "Show on dock", with the line "Their notifications appear on your dock. Android keeps them silent during Focus;
+  calls from your Favourites still ring." Tap "Choose apps" for the list below.
 - [ ] Focus page lists launchable apps with icons and names (Samsung apps, Secure Folder/duplicates appear once each, no AuraDock itself).
 - [ ] Pick 3 apps: the 4th and later rows grey out; un-pick one and the others become tappable again. Choice survives closing and reopening the app.
 - [ ] "Allow notification access" opens the Samsung page; after allowing, returning to AuraDock hides the amber note.
@@ -370,7 +372,8 @@ in Focus settings. Watch the saved sessions with `adb logcat -s SessionTracker` 
 - [ ] **Handover does not split a session.** Let the screensaver start, then open the app while it is showing (or turn the phone). Pass: one
   session in logcat, not two.
 - [ ] **Counts match real notifications.** With Do Not Disturb on (Focus while docked), send yourself messages from apps you did NOT pick,
-  and from the app you did. Pass: the dock caption reads "N held · M through", where N is the number of notifications from the other apps
+  and from the app you did. Notifications from the picked app show on the dock but make no sound (Android keeps them silent under Do Not
+  Disturb); that is expected. Pass: the dock caption reads "N held · M through", where N is the number of notifications from the other apps
   and M the number from the picked app (one per notification, not per message: five texts in one chat count once). A call or message from
   a starred contact counts as "through". The card at the end shows the same held number. Nothing is counted for ongoing notifications
   (music, downloads), AuraDock's own reminders, or when Do Not Disturb is off.
@@ -421,8 +424,8 @@ after 6 pm) can be done on the day, or by changing the phone's clock.
 - [ ] **A real Favourite stays one.** Mark one VIP as a Favourite in Contacts first. Dock and undock. Pass: they are still a Favourite afterwards.
 - [ ] **A killed app puts people back.** Dock, then force-stop AuraDock. The VIP is still a Favourite (expected). Open AuraDock. Pass: they are
   not a Favourite any more. If "Still on loan" is shown on the Focus page, "Put back" clears it at once.
-- [ ] **Their messages count as let through.** Dock for three minutes. A WhatsApp or SMS message from a VIP, and one from someone else, arrive.
-  Pass: the undock card counts the VIP's as let through and the other as held. (A message is matched by the contact link the app attaches, or by
+- [ ] **Their messages stay silent and count as through.** Dock for three minutes. A WhatsApp or SMS message from a VIP, and one from someone
+  else, arrive. Pass: neither makes a sound (only calls ring through); the undock card counts the VIP's as through and the other as held. (A message is matched by the contact link the app attaches, or by
   the sender's name matching exactly; if a messaging app does neither, the name in its title may differ from your Contacts name.)
 - [ ] **Google contacts sync.** With a Google account, add a VIP, dock and undock, then look at contacts.google.com. Pass: the VIP is not left
   as a Favourite there. Note anything odd: the Favourite mark syncs, so it can show there briefly while docked.

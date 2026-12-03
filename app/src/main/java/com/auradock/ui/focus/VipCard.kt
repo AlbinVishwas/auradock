@@ -68,7 +68,7 @@ fun VipCard(state: VipUiState, actions: VipActions, modifier: Modifier = Modifie
     FocusCardFrame(modifier) {
         Text(text = "People who can always reach you", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
         Text(
-            text = "Up to $MAX_VIPS. Their calls ring through, and their messages count as let through on the dock.",
+            text = "Up to $MAX_VIPS. Their calls ring through. Their messages stay silent during Focus; the dock counts them as through, not held.",
             style = AuraDockTypography.Meta,
             color = AuraDockColors.OnSurfaceVariant,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)

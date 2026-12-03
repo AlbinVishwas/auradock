@@ -45,7 +45,7 @@ enum class SetupPermission(val title: String, val why: String, val icon: ImageVe
     LOCATION("Location", "Local weather, approximate only", Icons.Outlined.LocationOn, "Show the local weather?", trust = "Only a rounded position goes to the weather service."),
     POST_NOTIFICATIONS("Notifications", "Remind you when tasks are due", Icons.Outlined.Notifications, "Remind you when this is due?"),
     EXACT_ALARMS("Alarms and reminders", "Remind you on time", Icons.Outlined.Alarm, "Remind you on the minute?"),
-    CONTACTS("Contacts", "Choose people who can always reach you", Icons.Outlined.People, "Choose who can always reach you?")
+    CONTACTS("Contacts", "Choose people whose calls ring through", Icons.Outlined.People, "Choose whose calls ring through?")
 }
 
 /**
