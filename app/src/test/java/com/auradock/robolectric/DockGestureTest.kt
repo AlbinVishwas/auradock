@@ -172,4 +172,20 @@ class DockGestureTest {
             rule.onAllNodesWithText("Press and hold for options.").fetchSemanticsNodes().isEmpty()
         }
     }
+
+    @Test
+    fun `the Undo focus confirmation shows in place of the session line and fades`() {
+        val notice = MutableStateFlow(true)
+        rule.setContent {
+            AuraDockTheme {
+                val shown by notice.collectAsState()
+                DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(focusOffNotice = shown))
+            }
+        }
+        rule.onNodeWithText("Focus off for this session").assertExists()
+        notice.value = false
+        rule.waitUntil(timeoutMillis = 3_000) {
+            rule.onAllNodesWithText("Focus off for this session").fetchSemanticsNodes().isEmpty()
+        }
+    }
 }

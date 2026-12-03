@@ -173,8 +173,13 @@ fun DockContent(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = linesBottom)
             )
         }
-        // The first-dock hint sits where the session line is, so the line steps aside while it shows.
-        if (!state.hint) state.session?.let {
+        // The bottom caption (the first-dock hint, or the Undo focus confirmation) sits where the session line is, so the line steps aside.
+        val bottomCaption = when {
+            state.focusOffNotice -> FOCUS_OFF_TEXT
+            state.hint -> HINT_TEXT
+            else -> null
+        }
+        if (bottomCaption == null) state.session?.let {
             SessionLine(
                 elapsedMillis = state.timeMillis - it.startedAt,
                 dimmed = template == DockTemplate.MINIMAL,
@@ -187,24 +192,30 @@ fun DockContent(
             dimmed = template == DockTemplate.MINIMAL,
             modifier = Modifier.align(Alignment.BottomCenter)
         )
-        DockHint(visible = state.hint)
+        DockCaption(text = bottomCaption)
     }
 }
 
+private const val HINT_TEXT = "Press and hold for options."
+private const val FOCUS_OFF_TEXT = "Focus off for this session"
+
 /**
- * The one-time hint on the first dock: quiet text at the bottom centre of the safe area, no background. It is drawn inside the dock's
- * content, so it drifts with it. It blurs into focus when it appears and fades out.
+ * A quiet caption at the bottom centre of the safe area, no background: the one-time first-dock hint, or the confirmation after Undo
+ * focus. It is drawn inside the dock's content, so it drifts with it. It blurs into focus when it appears and fades out when [text] goes
+ * null (the last text stays on screen while it fades).
  */
 @Composable
-private fun BoxScope.DockHint(visible: Boolean) {
+private fun BoxScope.DockCaption(text: String?) {
+    var shown by remember { mutableStateOf(text) }
+    if (text != null) shown = text
     AnimatedVisibility(
-        visible = visible,
+        visible = text != null,
         enter = EnterTransition.None,
         exit = fadeOut(AuraDockMotion.tween(AuraDockMotion.Slow)),
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)
     ) {
         BlurIn {
-            Text(text = "Press and hold for options.", style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = shown.orEmpty(), style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
         }
     }
 }

@@ -130,6 +130,9 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
 // The first-dock hint, and the long-press menu over the dock. The sheet is drawn settled (startSettled) so a static preview is not blank.
 @PreviewLandscape @Composable private fun BoldHint() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(hint = true)) }
 
+// The confirmation after Undo focus.
+@PreviewLandscape @Composable private fun BoldFocusOff() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(focusOffNotice = true)) }
+
 private val splitFocusMenu = com.auradock.dock.menu.DockMenuState(
     open = true,
     actions = com.auradock.dock.menu.dockMenuActions(focusOn = true, template = DockTemplate.SPLIT, splitEditing = false)

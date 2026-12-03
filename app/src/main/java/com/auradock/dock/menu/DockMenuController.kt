@@ -30,7 +30,8 @@ data class DockMenuState(
  * - A long press opens the menu (ignored while it is open). It closes on a tap outside, Back, or [AuraDockMotion.DockMenuIdle] with no touch on it.
  * - Choosing an action closes the menu first; the action runs once, when the sheet has gone ([onSheetGone]).
  * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and Undo focus go to [onAction].
- *   Undo focus runs only if Focus is still on by then.
+ *   Undo focus runs only if Focus is still on by then; afterwards the dock shows [focusOffNotice] and the menu stops offering Undo focus
+ *   until the dock closes.
  * - The hint ("Press and hold for options.") appears once ever, [AuraDockMotion.DockHintDelay] after the dock is showing with nothing else up
  *   (no morning question, no notification strip, no menu), stays [AuraDockMotion.DockHintShown], and is then marked shown. Opening the menu
  *   before or during it also marks it shown.
@@ -52,8 +53,15 @@ class DockMenuController(
     /** The half of the Split dock in edit mode, or null. */
     val splitEditing: StateFlow<SplitSide?> = _splitEditing.asStateFlow()
 
+    private val _focusOffNotice = MutableStateFlow(false)
+    /** True for [AuraDockMotion.FocusOffNotice] after Undo focus ran: the dock shows "Focus off for this session". */
+    val focusOffNotice: StateFlow<Boolean> = _focusOffNotice.asStateFlow()
+
     private var pending: DockMenuAction? = null
     private var idleJob: Job? = null
+    private var noticeJob: Job? = null
+    // Undo focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
+    private var focusUndone = false
 
     private enum class HintPhase { WAITING, COUNTING, SHOWING, DONE }
     private var hintPhase = if (hints.shown()) HintPhase.DONE else HintPhase.WAITING
@@ -65,7 +73,7 @@ class DockMenuController(
         finishHint()
         _menu.value = DockMenuState(
             open = true,
-            actions = dockMenuActions(focusOn.value, template, splitEditing = _splitEditing.value != null),
+            actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null),
             editSide = sideAt(x, width)
         )
         pending = null
@@ -97,7 +105,11 @@ class DockMenuController(
         pending = null
         when (action) {
             DockMenuAction.EDIT_WIDGETS -> _splitEditing.value = _menu.value.editSide
-            DockMenuAction.UNDO_FOCUS -> if (focusOn.value) onAction(action)
+            DockMenuAction.UNDO_FOCUS -> if (focusOn.value) {
+                onAction(action)
+                focusUndone = true
+                showFocusOffNotice()
+            }
             DockMenuAction.EXIT -> onAction(action)
         }
     }
@@ -130,7 +142,19 @@ class DockMenuController(
         idleJob?.cancel()
         _menu.update { it.copy(open = false) }
         _splitEditing.value = null
+        noticeJob?.cancel()
+        _focusOffNotice.value = false
+        focusUndone = false
         onDockConditions(showing = false, promptShowing = false, stripShowing = false)
+    }
+
+    private fun showFocusOffNotice() {
+        noticeJob?.cancel()
+        _focusOffNotice.value = true
+        noticeJob = scope.launch {
+            delay(AuraDockMotion.FocusOffNotice.toLong())
+            _focusOffNotice.value = false
+        }
     }
 
     private fun close() {

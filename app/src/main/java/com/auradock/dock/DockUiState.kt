@@ -39,7 +39,9 @@ data class DockUiState(
     /** The Split dock: its two stacks and the days of this month with events. */
     val split: SplitUiState = SplitUiState(),
     /** The one-time "Press and hold for options." hint is showing (first dock only). */
-    val hint: Boolean = false
+    val hint: Boolean = false,
+    /** "Focus off for this session" is showing, for a few seconds after Undo focus. */
+    val focusOffNotice: Boolean = false
 )
 
 /** What the Split dock needs besides the time. */

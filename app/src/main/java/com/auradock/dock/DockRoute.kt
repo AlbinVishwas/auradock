@@ -114,6 +114,7 @@ fun DockScreen(
         menu?.let { m -> DockTouch(onLongPress = { pos, width -> tick(); m.onLongPress(pos.x, width, dockData.selectedTemplate.value) }) }
     }
     val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
+    val focusOffNotice by (menu?.focusOffNotice ?: remember { MutableStateFlow(false) }).collectAsState()
     val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
     val stripShowing = notifications.isNotEmpty()
     LaunchedEffect(menu, visible, prompt, stripShowing) {
@@ -128,7 +129,8 @@ fun DockScreen(
                     notifications = notifications, showMessageText = showText,
                     session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
                     lines = DockLines(resume = resume, meeting = meetingCountdown(events, time), intention = intentionNow),
-                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint),
+                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint,
+                    focusOffNotice = focusOffNotice),
                 actions = DockActions(
                     touch = touch,
                     onStackChange = dockData::setSplitStack,

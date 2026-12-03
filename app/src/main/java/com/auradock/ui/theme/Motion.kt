@@ -48,6 +48,9 @@ object AuraDockMotion {
     /** The first-dock hint: how long it stays before it fades out. */
     const val DockHintShown = 6000
 
+    /** After Undo focus: how long the dock's "Focus off for this session" caption stays before it fades out. */
+    const val FocusOffNotice = 3000
+
     /** How long the first-run dock preview shows before it moves on: about five seconds. */
     const val OnboardingPreview = 5000
 

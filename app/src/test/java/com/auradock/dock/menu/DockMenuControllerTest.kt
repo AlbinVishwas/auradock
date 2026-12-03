@@ -202,4 +202,52 @@ class DockMenuControllerTest {
         assertFalse(c.hint.value)
         assertEquals(0, hints.marks)
     }
+
+    private val notice = AuraDockMotion.FocusOffNotice.toLong()
+
+    @Test fun `Undo focus shows the confirmation for three seconds`() = runTest {
+        val c = controller()
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        c.choose(UNDO_FOCUS)
+        assertFalse(c.focusOffNotice.value) // not while the sheet is still leaving
+        c.onSheetGone()
+        assertEquals(listOf(UNDO_FOCUS), ran)
+        assertTrue(c.focusOffNotice.value)
+        advanceTimeBy(notice - 1); runCurrent()
+        assertTrue(c.focusOffNotice.value)
+        advanceTimeBy(2); runCurrent()
+        assertFalse(c.focusOffNotice.value)
+    }
+
+    @Test fun `after Undo focus the menu does not offer it again, even if Focus is still reported on`() = runTest {
+        val c = controller()
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        c.choose(UNDO_FOCUS)
+        c.onSheetGone()
+        // Whatever the phone reports (a restore that did not take, Focus switched back on), this dock has used its Undo.
+        assertTrue(focusOn.value)
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        assertEquals(listOf(EXIT), c.menu.value.actions)
+    }
+
+    @Test fun `a new dock offers Undo focus again`() = runTest {
+        val c = controller()
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        c.choose(UNDO_FOCUS)
+        c.onSheetGone()
+        c.onDockHidden()
+        assertFalse(c.focusOffNotice.value)
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        assertEquals(listOf(EXIT, UNDO_FOCUS), c.menu.value.actions)
+    }
+
+    @Test fun `no confirmation when Focus went off before the sheet left`() = runTest {
+        val c = controller()
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        c.choose(UNDO_FOCUS)
+        focusOn.value = false
+        c.onSheetGone()
+        assertTrue(ran.isEmpty())
+        assertFalse(c.focusOffNotice.value)
+    }
 }
