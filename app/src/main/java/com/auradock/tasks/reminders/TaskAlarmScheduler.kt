@@ -40,18 +40,18 @@ class TaskAlarmScheduler @Inject constructor(
             AlarmPlan.None -> cancel(task.id)
             is AlarmPlan.Exact -> {
                 try {
-                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id))
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = true))
                     Monitoring.breadcrumb("alarm", "scheduled", "kind" to "exact")
                 } catch (e: SecurityException) {
                     Monitoring.nonFatal("alarm.exact_refused", "fallback" to "inexact")
                     Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
                     // The permission was withdrawn between the check and the call: fall back.
                     Log.w(TAG, "exact alarm refused, using an inexact one", e)
-                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id))
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = false))
                 }
             }
             is AlarmPlan.Inexact -> {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id))
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = false))
                 Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
             }
         }
@@ -78,8 +78,9 @@ class TaskAlarmScheduler @Inject constructor(
         Log.d(TAG, "rescheduled ${pending.size} alarm(s)")
     }
 
-    private fun pendingIntent(taskId: Long): PendingIntent = PendingIntent.getBroadcast(
-        context, taskId.toInt(), alarmIntent(taskId), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    /** [exact] rides along so the receiver can report how the alarm was set (extras do not change which alarm the intent matches). */
+    private fun pendingIntent(taskId: Long, exact: Boolean): PendingIntent = PendingIntent.getBroadcast(
+        context, taskId.toInt(), alarmIntent(taskId).putExtra(EXTRA_EXACT, exact), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
 
     private fun alarmIntent(taskId: Long) = Intent(context, TaskAlarmReceiver::class.java)
@@ -89,6 +90,8 @@ class TaskAlarmScheduler @Inject constructor(
     companion object {
         const val ACTION_TASK_DUE = "com.auradock.action.TASK_DUE"
         const val EXTRA_TASK_ID = "task_id"
+        /** Whether the alarm was set as an exact one; missing (an alarm set by 0.3.4 or older) counts as inexact. */
+        const val EXTRA_EXACT = "exact"
         private const val TAG = "TaskAlarms"
     }
 }

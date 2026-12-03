@@ -22,6 +22,7 @@ package com.auradock.analytics
  * | intention_done       | (none)                                      |
  * | shutdown_used        | (none)                                      |
  * | focus_undone         | (none)                                      |
+ * | reminder_fired       | kind: exact or inexact (how the alarm was set) |
  * | widget_added         | widget: WidgetKind, side: left or right     |
  * | widget_removed       | widget, side                                |
  * | widget_reordered     | side                                        |
@@ -44,6 +45,7 @@ object AnalyticsEvents {
     const val INTENTION_DONE = "intention_done"
     const val SHUTDOWN_USED = "shutdown_used"
     const val FOCUS_UNDONE = "focus_undone"
+    const val REMINDER_FIRED = "reminder_fired"
     const val WIDGET_ADDED = "widget_added"
     const val WIDGET_REMOVED = "widget_removed"
     const val WIDGET_REORDERED = "widget_reordered"

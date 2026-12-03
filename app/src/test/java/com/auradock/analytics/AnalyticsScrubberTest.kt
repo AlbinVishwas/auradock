@@ -150,6 +150,30 @@ class AnalyticsScrubberTest {
         assertEquals(WidgetKind.entries.map { it.name.lowercase() }.toSet(), AnalyticsScrubber.CODES.getValue("widget"))
     }
 
+    // ── reminder_fired ──────────────────────────────────────────────────────────────────────────────────────────────
+
+    @Test fun `reminder_fired passes with exact and inexact`() {
+        assertTrue(AnalyticsScrubber.isAllowedEvent(AnalyticsEvents.REMINDER_FIRED))
+        for (kind in listOf("exact", "inexact")) {
+            assertEquals(mapOf("kind" to kind), AnalyticsScrubber.clean(AnalyticsEvents.REMINDER_FIRED, mapOf("kind" to kind)))
+            assertEquals(mapOf("kind" to kind), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.REMINDER_FIRED, kind))
+        }
+        assertEquals("exact", com.auradock.tasks.reminders.reminderKind(exact = true))
+        assertEquals("inexact", com.auradock.tasks.reminders.reminderKind(exact = false))
+    }
+
+    @Test fun `reminder_fired carries no task text and nothing but kind`() {
+        for (text in freeText + listOf("Exact", "true", "")) {
+            assertEquals(emptyMap<String, Any>(), AnalyticsScrubber.clean(AnalyticsEvents.REMINDER_FIRED, mapOf("kind" to text)))
+        }
+        assertEquals(
+            mapOf("kind" to "exact"),
+            AnalyticsScrubber.clean(AnalyticsEvents.REMINDER_FIRED, mapOf("kind" to "exact", "title" to "Call the dentist", "count" to 1, "exact" to true))
+        )
+        // kind is only for reminder_fired
+        assertEquals(emptyMap<String, Any>(), AnalyticsScrubber.clean(AnalyticsEvents.TASK_DONE, mapOf("kind" to "exact")))
+    }
+
     @Test fun `every event the app logs is allowed`() {
         val names = AnalyticsEvents::class.java.declaredFields.filter { it.type == String::class.java }.map { it.get(null) as String }
         assertTrue(names.isNotEmpty())

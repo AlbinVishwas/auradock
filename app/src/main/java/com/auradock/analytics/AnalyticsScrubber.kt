@@ -35,6 +35,7 @@ object AnalyticsScrubber {
         "widget" to setOf("dial", "bold_time", "digital", "month", "big_date", "up_next", "weather", "now_playing", "tasks", "focus"),
         "side" to setOf("left", "right"),
         "duration" to DurationBucket.entries.map { it.code }.toSet(),
+        "kind" to setOf("exact", "inexact"),
         "environment" to setOf("dev")
     )
 
@@ -69,6 +70,7 @@ object AnalyticsScrubber {
         AnalyticsEvents.INTENTION_DONE to emptySet(),
         AnalyticsEvents.SHUTDOWN_USED to emptySet(),
         AnalyticsEvents.FOCUS_UNDONE to emptySet(),
+        AnalyticsEvents.REMINDER_FIRED to setOf("kind"),
         AnalyticsEvents.WIDGET_ADDED to setOf("widget", "side"),
         AnalyticsEvents.WIDGET_REMOVED to setOf("widget", "side"),
         AnalyticsEvents.WIDGET_REORDERED to setOf("side")
@@ -115,6 +117,7 @@ object AnalyticsScrubber {
             mapOf("widget" to parts.getOrNull(0)?.lowercase(), "side" to parts.getOrNull(1)?.lowercase())
         }
         AnalyticsEvents.WIDGET_REORDERED -> mapOf("side" to detail?.lowercase())
+        AnalyticsEvents.REMINDER_FIRED -> mapOf("kind" to detail?.lowercase())
         else -> emptyMap()
     }
 }
