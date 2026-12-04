@@ -39,6 +39,13 @@ private fun FocusPermissionsMissing() = AuraDockTheme {
     )
 }
 
+/** Red night mode set to Always. */
+@PreviewPortrait
+@Composable
+private fun FocusNightAlways() = AuraDockTheme {
+    FocusSettingsScreen(Full.copy(nightMode = com.auradock.dock.night.NightMode.ALWAYS), FocusSettingsActions())
+}
+
 /** The app list is still loading. */
 @PreviewPortrait
 @Composable

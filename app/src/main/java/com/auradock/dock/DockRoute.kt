@@ -34,11 +34,15 @@ import com.auradock.weather.usableAt
 import com.auradock.dock.menu.DockMenuController
 import com.auradock.dock.menu.DockEditFrame
 import com.auradock.dock.nav.DockPager
+import com.auradock.dock.night.nightRedMode
 import com.auradock.ui.components.rememberTick
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Screen brightness (0..1) for the dimmed Minimal template. */
 private const val MINIMAL_BRIGHTNESS = 0.05f
+
+/** Screen brightness (0..1) while the dock is red: the lowest the window can ask for (the system holds it at its own minimum). */
+private const val NIGHT_BRIGHTNESS = 0.01f
 
 /**
  * The live dock: reads the saved template and the minute clock from [DockData], draws [DockContent], keeps it
@@ -57,7 +61,10 @@ fun DockScreen(
     /** The dock menu behind a long press (null: no menu, no hint). The owner draws the sheet itself, outside the burn-in drift. */
     menu: DockMenuController? = null
 ) {
+    // The dock remembers its place per charger: pick the wired or wireless memory before anything below reads it.
+    remember(dockData) { dockData.dockOpened() }
     val template by dockData.selectedTemplate.collectAsState()
+    val nightRed by dockData.nightRed.collectAsState()
     val boldPalette by dockData.boldPalette.collectAsState()
     val worldHome by dockData.worldHome.collectAsState()
     val worldCities by dockData.worldCities.collectAsState()
@@ -106,7 +113,13 @@ fun DockScreen(
     }
     val resume = if (resumeActive && !askedThisDock) resumeTitle(intentionNow, tasks, time) else null
 
-    DockBrightness(window, template)
+    DockBrightness(window, template, nightRed)
+
+    // Red night mode listens to the light sensor only while a dock is showing.
+    DisposableEffect(dockData) {
+        val release = dockData.nightDockShown()
+        onDispose { release() }
+    }
 
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { visible = true }
@@ -132,7 +145,7 @@ fun DockScreen(
     }
 
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
-        BurnInProtection(modifier = modifier) { drift ->
+        BurnInProtection(modifier = modifier.nightRedMode(nightRed)) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
             DockEditFrame(open = { menuState.value.open }, modifier = drift.fillMaxSize()) {
             DockPager(
@@ -169,17 +182,18 @@ fun DockScreen(
 }
 
 /**
- * Sets the window's brightness while the dock is showing: very low for Minimal, the user's normal setting
+ * Sets the window's brightness while the dock is showing: the system minimum in red night mode, very low for Minimal, the user's normal setting
  * for the others, and puts back what it found when the dock leaves.
  */
 @Composable
-private fun DockBrightness(window: Window?, template: DockTemplate) {
-    DisposableEffect(window, template) {
+private fun DockBrightness(window: Window?, template: DockTemplate, nightRed: Boolean) {
+    DisposableEffect(window, template, nightRed) {
         val params = window?.attributes
         val original = params?.screenBrightness
         if (window != null && params != null) {
             params.screenBrightness =
-                if (template == DockTemplate.MINIMAL) MINIMAL_BRIGHTNESS
+                if (nightRed) NIGHT_BRIGHTNESS
+                else if (template == DockTemplate.MINIMAL) MINIMAL_BRIGHTNESS
                 else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             window.attributes = params
             Log.d("DockScreen", "template=$template window brightness=${window.attributes.screenBrightness}")

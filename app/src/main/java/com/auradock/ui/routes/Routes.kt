@@ -269,7 +269,8 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             showMessageText = showText,
             dockFromAnywhere = dockFromAnywhere,
             overlayGranted = overlayGranted,
-            vip = VipUiState(vips = vips, ringThrough = ringThrough, onLoan = onLoan, confirming = vipConfirming)
+            vip = VipUiState(vips = vips, ringThrough = ringThrough, onLoan = onLoan, confirming = vipConfirming),
+            nightMode = viewModel.nightMode.collectAsState().value
         ),
         actions = FocusSettingsActions(
             onToggleFocus = { viewModel.setFocusWhileDocked(it) },
@@ -279,6 +280,7 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             onToggleMessageText = { viewModel.setShowMessageText(it) },
             onToggleDockFromAnywhere = { viewModel.setDockFromAnywhere(it) },
             onAllowOverlay = { viewModel.openOverlaySettings() },
+            onNightMode = viewModel::setNightMode,
             vip = VipActions(
                 onAdd = { viewModel.addVipTapped() },
                 onRemove = { viewModel.removeVip(it) },

@@ -63,6 +63,9 @@ object AuraDockPalette {
     /** The lighter coral of the Bold clock. */
     val CoralLight = Color(0xFFFF8F86)
 
+    /** Red night mode: the one deep red the whole dock is drawn in (#FF2D1A). */
+    val NightRed = Color(0xFFFF2D1A)
+
     /** A lighter, softer coral for text and fills that sit on black. */
     val Salmon = Color(0xFFFF9A90)
 
@@ -234,4 +237,19 @@ object AuraDockSplitTones {
     val Night = SplitTones(AuraDockColors.DockTextPrimaryNight, AuraDockColors.DockTextSecondaryNight, AuraDockColors.DockTextTertiaryNight, AuraDockColors.Field, 0.7f, true)
 
     fun of(night: Boolean) = if (night) Night else Day
+}
+
+/**
+ * Red night mode (Build 7). The dock is drawn normally, then its layer is passed through a colour matrix that turns each pixel's luminance
+ * into [Red] at that brightness: out = clamp([ContrastGain] x luminance + [ContrastOffset]). The curve is steeper than 1 so the dock's three
+ * text tiers (primary, secondary, tertiary) land well apart instead of all near white, and anything darker than a mid grey (hairlines, rings)
+ * drops out; the coral accent stays as a dim red. A tier at 100%, 60% and 35% is the target the curve approximates.
+ */
+object AuraDockNight {
+    /** The red itself. */
+    val Red = AuraDockPalette.NightRed
+
+    /** The luminance curve fed to the red: gain and offset (offset is a share of full brightness). */
+    const val ContrastGain = 1.6f
+    const val ContrastOffset = -0.51f
 }

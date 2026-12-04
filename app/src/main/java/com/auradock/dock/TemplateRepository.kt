@@ -31,11 +31,18 @@ class TemplateRepository @Inject constructor(
 ) {
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    private val _nav = MutableStateFlow(
-        navFromStored(prefs.getString(KEY_PAGE, null), prefs.getString(KEY_FACE, null), prefs.getString(KEY_TEMPLATE, null), clockFaces())
-    )
+    /**
+     * Where the dock was left, one memory per charger type (Build 7): wired and wireless chargers each remember their own page and face.
+     * A charger type with nothing saved yet starts from the single place 0.3.6 and older kept (`dock_page`, `dock_face`, `dock_template`),
+     * so nobody's dock moves on the update. That seed is only written into the per-charger keys on the first change, which writes both.
+     */
+    private val memory: MutableMap<ChargerType, DockNavState> =
+        ChargerType.entries.associateWithTo(mutableMapOf()) { loadNav(it) }
+    private var charger = ChargerType.default
 
-    /** Where the dock is (0.3.6): the page (Widgets or Clocks) and the clock face. The dock opens here. */
+    private val _nav = MutableStateFlow(memory.getValue(charger))
+
+    /** Where the dock is (0.3.6): the page (Widgets or Clocks) and the clock face, remembered for the charger in use. The dock opens here. */
     val nav: StateFlow<DockNavState> = _nav.asStateFlow()
 
     private val _selected = MutableStateFlow(_nav.value.selected)
@@ -64,6 +71,19 @@ class TemplateRepository @Inject constructor(
         prefs.edit().putString(KEY_WORLD_CITIES, kept.joinToString("|") { it.name }).apply()
     }
 
+    /** The charger the dock is remembered for now. */
+    val chargerType: ChargerType get() = charger
+
+    /**
+     * The dock opened on [type] of charger (see [currentChargerType]): switch to the page and face that charger last had. Not charging counts as
+     * wired ([ChargerType.default]). Changes made after this are saved for [type] only.
+     */
+    fun setChargerType(type: ChargerType) {
+        if (type == charger) return
+        charger = type
+        publish(memory.getValue(type))
+    }
+
     /** The gallery's "Use this dock": Split opens the Widgets page; any other template becomes the face on the Clocks page. */
     fun select(template: DockTemplate) = setNav(navForTemplate(_nav.value, template))
 
@@ -75,14 +95,31 @@ class TemplateRepository @Inject constructor(
         if (face != DockTemplate.SPLIT) setNav(DockNavState(DockPage.CLOCKS, face))
     }
 
-    private fun setNav(state: DockNavState) {
+    private fun publish(state: DockNavState) {
         _nav.value = state
         _selected.value = state.selected
-        prefs.edit()
-            .putString(KEY_PAGE, state.page.name)
+    }
+
+    private fun setNav(state: DockNavState) {
+        memory[charger] = state
+        publish(state)
+        val edit = prefs.edit()
+        ChargerType.entries.forEach { type ->
+            val saved = memory.getValue(type)
+            edit.putString(pageKey(type), saved.page.name).putString(faceKey(type), saved.face.name)
+        }
+        edit
+            .putString(KEY_PAGE, state.page.name) // the single keys still follow the latest change, so a downgrade opens on the same dock
             .putString(KEY_FACE, state.face.name)
-            .putString(KEY_TEMPLATE, state.selected.name) // still written, so a downgrade to 0.3.5 opens on the same dock
+            .putString(KEY_TEMPLATE, state.selected.name)
             .apply()
+    }
+
+    private fun loadNav(type: ChargerType): DockNavState {
+        val faces = clockFaces()
+        val page = prefs.getString(pageKey(type), null)
+        if (DockPage.parse(page) != null) return navFromStored(page, prefs.getString(faceKey(type), null), null, faces)
+        return navFromStored(prefs.getString(KEY_PAGE, null), prefs.getString(KEY_FACE, null), prefs.getString(KEY_TEMPLATE, null), faces)
     }
 
     private companion object {
@@ -90,6 +127,8 @@ class TemplateRepository @Inject constructor(
         const val KEY_TEMPLATE = "dock_template"
         const val KEY_PAGE = "dock_page"
         const val KEY_FACE = "dock_face"
+        fun pageKey(type: ChargerType) = "${KEY_PAGE}_${type.code}"
+        fun faceKey(type: ChargerType) = "${KEY_FACE}_${type.code}"
         const val KEY_BOLD_PALETTE = "bold_palette"
         const val KEY_WORLD_CITIES = "world_cities"
 
