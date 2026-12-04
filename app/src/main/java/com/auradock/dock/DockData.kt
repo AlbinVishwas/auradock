@@ -134,6 +134,9 @@ class DockData @Inject constructor(
         combine(notificationRepository.items, focusSettings.pickedApps, ::latestPerApp)
     val showMessageText: StateFlow<Boolean> = focusSettings.showMessageText
 
+    /** The setting that opens Now playing full screen when music starts while docked (off by default). */
+    val nowPlayingAutoOpen: StateFlow<Boolean> = focusSettings.nowPlayingAutoOpen
+
     /** Only GRANTED/DENIED here: asking again (and "permanently denied") needs an Activity. */
     fun calendarPermissionState(): CalendarPermissionUiState =
         if (calendarRepository.hasCalendarPermission()) CalendarPermissionUiState.GRANTED

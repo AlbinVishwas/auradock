@@ -481,6 +481,10 @@ class StandbyViewModel @Inject constructor(
 
     fun setShowMessageText(show: Boolean) = focusSettings.setShowMessageText(show)
 
+    val nowPlayingAutoOpen: StateFlow<Boolean> = focusSettings.nowPlayingAutoOpen
+
+    fun setNowPlayingAutoOpen(enabled: Boolean) = focusSettings.setNowPlayingAutoOpen(enabled)
+
     private val _apps = MutableStateFlow<List<AppEntry>?>(null)
 
     /** The launchable apps, or null until loaded. */

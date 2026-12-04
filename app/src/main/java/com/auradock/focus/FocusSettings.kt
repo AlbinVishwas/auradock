@@ -47,6 +47,16 @@ class FocusSettings @Inject constructor(
         prefs.edit().putBoolean(KEY_TEXT, show).apply()
     }
 
+    private val _nowPlayingAutoOpen = MutableStateFlow(prefs.getBoolean(KEY_NOW_PLAYING_OPEN, false))
+
+    /** Off by default: when on, the dock shows Now playing full screen as soon as music starts while it is docked. */
+    val nowPlayingAutoOpen: StateFlow<Boolean> = _nowPlayingAutoOpen.asStateFlow()
+
+    fun setNowPlayingAutoOpen(enabled: Boolean) {
+        _nowPlayingAutoOpen.value = enabled
+        prefs.edit().putBoolean(KEY_NOW_PLAYING_OPEN, enabled).apply()
+    }
+
     private val _pickedApps = MutableStateFlow(
         prefs.getString(KEY_APPS, "").orEmpty().split(',').filter { it.isNotBlank() }.take(MAX_PICKED_APPS)
     )
@@ -113,6 +123,7 @@ class FocusSettings @Inject constructor(
     }
 
     private companion object {
+        const val KEY_NOW_PLAYING_OPEN = "now_playing_auto_open"
         const val KEY_VIP_CONFIRMED = "vip_confirmed"
         const val KEY_VIPS = "vips"
         const val KEY_VIP_RING = "vip_ring_through"

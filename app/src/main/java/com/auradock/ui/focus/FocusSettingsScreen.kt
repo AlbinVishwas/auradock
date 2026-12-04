@@ -90,7 +90,9 @@ data class FocusSettingsUiState(
     val showMessageText: Boolean,
     val dockFromAnywhere: Boolean,
     val overlayGranted: Boolean,
-    val vip: VipUiState = VipUiState()
+    val vip: VipUiState = VipUiState(),
+    /** Open Now playing full screen when music starts while docked (off by default). */
+    val nowPlayingAutoOpen: Boolean = false
 )
 
 /** What the user can do in Focus settings. */
@@ -100,6 +102,7 @@ data class FocusSettingsActions(
     val onOpenNotificationAccess: () -> Unit = {},
     val onToggleApp: (String) -> Unit = {},
     val onToggleMessageText: (Boolean) -> Unit = {},
+    val onToggleNowPlayingAutoOpen: (Boolean) -> Unit = {},
     val onToggleDockFromAnywhere: (Boolean) -> Unit = {},
     val onAllowOverlay: () -> Unit = {},
     val vip: VipActions = VipActions(),
@@ -197,6 +200,16 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
                 body = "Off by default. The dock shows only the app and sender, for privacy.",
                 checked = state.showMessageText,
                 onChange = actions.onToggleMessageText
+            )
+        }
+
+        // Build 4 (live activities): not in the handoff either.
+        FocusCard {
+            SwitchRow(
+                title = "Open Now playing when music starts",
+                body = "Off by default. While docked, the dock shows the song full screen as soon as music starts.",
+                checked = state.nowPlayingAutoOpen,
+                onChange = actions.onToggleNowPlayingAutoOpen
             )
         }
 

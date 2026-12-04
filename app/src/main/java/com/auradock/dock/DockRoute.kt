@@ -7,6 +7,7 @@ import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -134,7 +135,9 @@ fun DockScreen(
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
-            DockEditFrame(open = { menuState.value.open }, modifier = drift.fillMaxSize()) {
+            // The live activities (timer, focus, Now playing) draw above the pager, inside the same drift.
+            Box(drift.fillMaxSize()) {
+            DockEditFrame(open = { menuState.value.open }, modifier = Modifier.fillMaxSize()) {
             DockPager(
                 nav = nav,
                 faces = faces,
@@ -163,6 +166,8 @@ fun DockScreen(
                 modifier = Modifier.fillMaxSize()
             )
             }
+            }
+            com.auradock.dock.live.LiveActivityLayer(dockData)
             }
         }
     }
