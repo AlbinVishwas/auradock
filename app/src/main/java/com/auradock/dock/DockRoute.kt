@@ -121,7 +121,7 @@ fun DockScreen(
         menu?.onDockConditions(showing = visible, promptShowing = prompt != null, stripShowing = stripShowing)
     }
 
-    AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = tween(AuraDockMotion.DockFade))) {
+    AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
             DockContent(
                 template = template,

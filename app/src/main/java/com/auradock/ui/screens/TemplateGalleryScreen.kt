@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PageSize
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,6 +60,7 @@ import com.auradock.ui.theme.AuraDockBold
 import com.auradock.ui.theme.BoldPalette
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockGallery
+import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
@@ -292,26 +294,30 @@ private fun TemplateCarousel(pagerState: PagerState, pages: List<GalleryPage>, s
         pageSize = PageSize.Fixed(AuraDockGallery.cardWidth),
         contentPadding = PaddingValues(start = AuraDockGallery.textInset, end = AuraDockGallery.textInset),
         pageSpacing = AuraDockGallery.cardGap,
+        // The card follows the finger 1:1, then settles on the shared page spring carrying the speed of the flick.
+        flingBehavior = PagerDefaults.flingBehavior(state = pagerState, snapAnimationSpec = AuraDockMotion.pageSpring()),
         modifier = Modifier.fillMaxWidth()
     ) { page ->
-        val offset = (page - pagerState.currentPage) - pagerState.currentPageOffsetFraction
-        val distance = abs(offset).coerceIn(0f, 1f)
-        val scale = lerp(1f, AuraDockGallery.NeighbourScale, distance)
+        // Scale and brightness follow the card's position, read while drawing (not in composition) so a drag does not recompose.
         val cardModifier = Modifier.graphicsLayer {
+            val offset = pagerState.getOffsetDistanceInPages(page)
+            val distance = abs(offset).coerceIn(0f, 1f)
+            val scale = lerp(1f, AuraDockGallery.NeighbourScale, distance)
             scaleX = scale
             scaleY = scale
             alpha = lerp(1f, AuraDockGallery.NeighbourAlpha, distance)
             transformOrigin = TransformOrigin(if (offset > 0f) 0f else 1f, 0.5f)
         }
+        val current = pagerState.currentPage == page
         when (val item = pages[page]) {
             is GalleryPage.Real -> TemplateCard(
                 template = item.template,
                 state = dockState,
                 inUse = item.template == selected,
                 modifier = cardModifier,
-                current = distance < 0.5f
+                current = current
             )
-            is GalleryPage.Soon -> ComingSoonCard(item.card, cardModifier, current = distance < 0.5f, onClick = { onInterest(item.card) })
+            is GalleryPage.Soon -> ComingSoonCard(item.card, cardModifier, current = current, onClick = { onInterest(item.card) })
         }
     }
 }

@@ -2,7 +2,6 @@ package com.auradock.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import com.auradock.ui.theme.AuraDockColors
@@ -43,7 +43,8 @@ import kotlin.math.roundToInt
 
 /**
  * The bottom sheet of the handoff: a dark sheet with 28 dp top corners and a grab handle, over a 60% black scrim. It rises on the
- * style guide's spring (damping 0.9, stiffness 380) and leaves the same way; drag it down or tap the scrim to close it. Material's
+ * shared page spring (no overshoot) and leaves the same way; drag it down (it follows the finger 1:1 and settles with the speed of
+ * the release) or tap the scrim to close it. Material's
  * own sheet cannot take a custom spring, so this one is drawn here. Put it last in a Box that fills the screen: it covers what is under it.
  */
 @Composable
@@ -56,16 +57,18 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
         val scrim = remember { Animatable(0f) }
         var height by remember { mutableIntStateOf(0) }
 
-        fun close() {
-            scope.launch { scrim.animateTo(0f, tween(AuraDockMotion.Slow)) }
+        val flickPx = AuraDockMotion.FlickVelocityDp * LocalDensity.current.density
+
+        fun close(velocity: Float = 0f) {
+            scope.launch { scrim.animateTo(0f, AuraDockMotion.tween(AuraDockMotion.ScrimFade)) }
             scope.launch {
-                offset.animateTo(screenHeight, AuraDockMotion.softSpring())
+                offset.animateTo(screenHeight, AuraDockMotion.pageSpring(), initialVelocity = velocity)
                 onDismiss()
             }
         }
         LaunchedEffect(Unit) {
-            launch { scrim.animateTo(AuraDockMotion.ScrimAlpha, tween(AuraDockMotion.Slow)) }
-            offset.animateTo(0f, AuraDockMotion.softSpring())
+            launch { scrim.animateTo(AuraDockMotion.ScrimAlpha, AuraDockMotion.tween(AuraDockMotion.ScrimFade)) }
+            offset.animateTo(0f, AuraDockMotion.pageSpring())
         }
         BackHandler { close() }
 
@@ -75,7 +78,7 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                     .fillMaxSize()
                     .graphicsLayer { alpha = if (AuraDockMotion.ScrimAlpha == 0f) 0f else scrim.value / AuraDockMotion.ScrimAlpha }
                     .background(AuraDockColors.Scrim)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = ::close)
+                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = { close() })
             )
             Column(
                 modifier = Modifier
@@ -88,8 +91,8 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                         orientation = Orientation.Vertical,
                         state = rememberDraggableState { delta -> scope.launch { offset.snapTo((offset.value + delta).coerceAtLeast(0f)) } },
                         onDragStopped = { velocity ->
-                            if (offset.value > height * 0.3f || velocity > 1500f) close()
-                            else scope.launch { offset.animateTo(0f, AuraDockMotion.softSpring()) }
+                            if (offset.value > height * AuraDockMotion.CommitShare || velocity > flickPx) close(velocity)
+                            else scope.launch { offset.animateTo(0f, AuraDockMotion.pageSpring(), initialVelocity = velocity) }
                         }
                     )
                     .clip(RoundedCornerShape(topStart = AuraDockRadii.sheet, topEnd = AuraDockRadii.sheet))

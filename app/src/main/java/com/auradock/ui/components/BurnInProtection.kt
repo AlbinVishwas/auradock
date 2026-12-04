@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.auradock.ui.theme.AuraDockMotion
 
 /**
  * # BurnInProtection  (Step 5)
@@ -49,7 +50,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun BurnInProtection(
     rangeDP  : Float    = 4f,
-    periodMs : Int      = 600_000,    // 10 minutes
+    periodMs : Int      = AuraDockMotion.BurnInPeriod,    // 10 minutes
     modifier : Modifier = Modifier,
     content  : @Composable (Modifier) -> Unit
 ) {
@@ -60,9 +61,9 @@ fun BurnInProtection(
         initialValue  = 0f,
         targetValue   = rangeDP,
         animationSpec = infiniteRepeatable(
-            animation  = tween(
+            animation  = AuraDockMotion.tween(
                 durationMillis = periodMs / 2,
-                easing         = FastOutSlowInEasing
+                easing         = AuraDockMotion.Easing
             ),
             repeatMode = RepeatMode.Reverse
         ),
@@ -77,9 +78,9 @@ fun BurnInProtection(
         initialValue  = 0f,
         targetValue   = -rangeDP,
         animationSpec = infiniteRepeatable(
-            animation  = tween(
-                durationMillis = (periodMs * 0.75f).toInt(),  // phase offset
-                easing         = FastOutSlowInEasing
+            animation  = AuraDockMotion.tween(
+                durationMillis = (periodMs * AuraDockMotion.BurnInYShare).toInt(),  // phase offset
+                easing         = AuraDockMotion.Easing
             ),
             repeatMode = RepeatMode.Reverse
         ),
