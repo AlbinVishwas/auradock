@@ -357,7 +357,7 @@ class StandbyViewModel @Inject constructor(
         _permissionActions.tryEmit(PermissionAction.OpenDndAccessSettings)
     }
 
-    // ── People who can always reach you ───────────────────────────────────────
+    // ── People whose calls ring through ───────────────────────────────────────
 
     val vips: StateFlow<List<Vip>> = focusSettings.vips
 

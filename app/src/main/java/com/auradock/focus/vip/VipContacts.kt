@@ -19,7 +19,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The thin Android layer for "People who can always reach you": it reads the picked contact and, while docked, lends the
+ * The thin Android layer for "People whose calls ring through": it reads the picked contact and, while docked, lends the
  * VIPs a favourite mark in Contacts so Android's Do Not Disturb lets their calls and messages through (Android has no way to
  * name individual people for Do Not Disturb, only "favourites"). All decisions are in [planLend] and [planReturn].
  *

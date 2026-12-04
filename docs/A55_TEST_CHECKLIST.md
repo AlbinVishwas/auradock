@@ -414,7 +414,7 @@ after 6 pm) can be done on the day, or by changing the phone's clock.
   task, nor on the dock that asks the morning question.
 - [ ] **Stacking.** Meeting soon, intention open and a re-dock all at once: Pick up, then the meeting, then the intention, with the clock still
   readable on Bold.
-- [ ] **People who can always reach you (add).** Focus settings, "People who can always reach you", tap "Add a person". Pass: the Contacts
+- [ ] **People whose calls ring through (add).** Focus settings, "People whose calls ring through", tap "Add a person". Pass: the Contacts
   permission is asked only now (not at install or first launch); Allow opens the contact picker; the person you choose appears as a chip and the
   count says "1 of 5". Add up to five; at five "Remove someone to add another" shows. The cross on a chip removes the person. Denying the
   permission just leaves the list as it was.

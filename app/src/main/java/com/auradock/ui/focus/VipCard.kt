@@ -37,7 +37,7 @@ import com.auradock.ui.components.AuraSwitch
 import com.auradock.ui.components.GreyTextButton
 import com.auradock.ui.components.PrimaryPill
 
-/** What the "People who can always reach you" card shows. */
+/** What the "People whose calls ring through" card shows. */
 data class VipUiState(
     val vips: List<Vip> = emptyList(),
     /** Calls from them ring through Do Not Disturb while docked (on only if the permission to do it is also granted). */
@@ -59,14 +59,14 @@ data class VipActions(
 )
 
 /**
- * "People who can always reach you": up to five contacts, a switch for letting their calls ring through, and, if AuraDock is
+ * "People whose calls ring through": up to five contacts, a switch for letting their calls ring through, and, if AuraDock is
  * still holding a loaned mark (after a crash, say), a button to put it back. Self-contained: it takes only [state] and [actions].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun VipCard(state: VipUiState, actions: VipActions, modifier: Modifier = Modifier) {
     FocusCardFrame(modifier) {
-        Text(text = "People who can always reach you", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
+        Text(text = "People whose calls ring through", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
         Text(
             text = "Up to $MAX_VIPS. Their calls ring through. Their messages stay silent during Focus; the dock counts them as through, not held.",
             style = AuraDockTypography.Meta,

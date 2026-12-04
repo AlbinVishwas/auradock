@@ -37,6 +37,8 @@ class FocusWordingTest {
             "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring."
         ).assertExists()
         rule.onNodeWithText("Apps that can reach you").assertDoesNotExist()
+        rule.onNodeWithText("People whose calls ring through").assertExists()
+        rule.onNodeWithText("People who can always reach you").assertDoesNotExist()
         rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()
     }
 
