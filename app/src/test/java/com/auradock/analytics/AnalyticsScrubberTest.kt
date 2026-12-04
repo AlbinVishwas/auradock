@@ -108,6 +108,9 @@ class AnalyticsScrubberTest {
         assertEquals(mapOf("source" to "dock_now"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.SESSION_START, "DOCK_NOW"))
         assertEquals(mapOf("duration" to "5_to_30_min"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.SESSION_END, "600"))
         assertEquals(mapOf("widget" to "dial", "side" to "right"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.WIDGET_ADDED, "DIAL:right"))
+        // Another app's widget is one code, never its name or package.
+        assertEquals(mapOf("widget" to "app_widget", "side" to "left"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.WIDGET_ADDED, "APP_WIDGET:left"))
+        assertFalse(AnalyticsScrubber.clean(AnalyticsEvents.WIDGET_ADDED, mapOf("widget" to "com.example.notes", "side" to "left"))?.containsKey("widget") ?: false)
         assertEquals(mapOf("permission" to "dnd_access"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.PERMISSION_GRANTED, "DND_ACCESS"))
         assertEquals(mapOf("template" to "github"), AnalyticsScrubber.fromLocalEvent(AnalyticsEvents.TEMPLATE_INTEREST, "github"))
     }

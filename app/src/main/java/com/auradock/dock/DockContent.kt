@@ -242,7 +242,9 @@ data class DockActions(
     val onSplitEdit: (com.auradock.dock.split.SplitSide?) -> Unit = {},
     val lines: DockLineActions = DockLineActions(),
     val onSaveIntention: (String) -> Unit = {},
-    val onSkipIntention: () -> Unit = {}
+    val onSkipIntention: () -> Unit = {},
+    /** Build 5: what Split's smart widgets need (Smart Rotate, the launch pill, other apps' widgets). */
+    val split: com.auradock.dock.split.SplitActions = com.auradock.dock.split.SplitActions()
 )
 
 /** Keeps a template inside the safe zone: 40 dp at the sides, 24 dp at the top and bottom. */

@@ -102,6 +102,14 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var screensaverTest: com.auradock.screensaver.ScreensaverTest
     @Inject lateinit var sessions: com.auradock.sessions.SessionTracker
 
+    /** Adds other apps' widgets to the Split dock: the bind prompt and a widget's own settings screen need this Activity (Build 5). */
+    private val appWidgetFlow by lazy { com.auradock.dock.split.AppWidgetFlow(this, dockData.appWidgets) }
+
+    @Suppress("DEPRECATION") // the widget host reports its prompt and settings screen through onActivityResult
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (!appWidgetFlow.onActivityResult(requestCode, resultCode, data)) super.onActivityResult(requestCode, resultCode, data)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Edge to edge on every Android version (Android 15+ forces it): the window reaches under transparent bars and each screen pads itself
         // with the insets (see ui/theme/Insets.kt). The dock hides the bars altogether.
@@ -294,7 +302,10 @@ class MainActivity : ComponentActivity() {
                         // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
                         // here, above the dock and outside its burn-in drift.
                         "dock" -> Box(Modifier.fillMaxSize()) {
-                            DockScreen(dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu)
+                            DockScreen(
+                                dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu,
+                                appWidgetAdder = appWidgetFlow, onExitDock = standbyViewModel::dismissDock
+                            )
                             DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData)
                         }
 

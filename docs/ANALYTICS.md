@@ -38,7 +38,7 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | `shutdown_used` | none | the evening shutdown used |
 | `focus_undone` | none | 'Undo focus' in the dock menu (app and screensaver) |
 | `reminder_fired` | `kind`: exact, inexact (how the alarm was set) | a task reminder's alarm fired and its reminder was shown (a task done or deleted meanwhile is not counted) |
-| `widget_added` | `widget`: dial, bold_time, digital, month, big_date, up_next, weather, now_playing, tasks, focus; `side`: left, right | a widget added to a Split stack |
+| `widget_added` | `widget`: dial, bold_time, digital, month, big_date, up_next, weather, now_playing, tasks, focus, app_widget; `side`: left, right | a widget added to a Split stack |
 | `widget_removed` | `widget`, `side` | a widget removed |
 | `widget_reordered` | `side` | a stack reordered |
 

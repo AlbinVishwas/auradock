@@ -53,7 +53,10 @@ class DockData @Inject constructor(
     private val nowPlayingRepository: com.auradock.dock.split.NowPlayingRepository,
     private val tasks: TaskRepository,
     private val events: com.auradock.analytics.EventLog,
-    private val night: com.auradock.dock.night.NightRepository
+    private val night: com.auradock.dock.night.NightRepository,
+    /** Other apps' widgets, and the app a tapped widget opens (Build 5). */
+    val appWidgets: com.auradock.dock.split.AppWidgetController,
+    private val appLauncher: com.auradock.dock.split.AppLauncher
 ) {
     /** The focus session going on now, for the dock's ring and its "held for you" line. */
     val session: StateFlow<LiveSession?> = sessionTracker.live
@@ -119,6 +122,19 @@ class DockData @Inject constructor(
     fun setTaskDone(id: Long, done: Boolean) = ticker.setDone(id, done)
 
     fun setSplitStack(side: com.auradock.dock.split.SplitSide, stack: List<com.auradock.dock.split.WidgetKind>) = splitRepository.setStack(side, stack)
+
+    /** "Done" in Split's edit panel: the stack's widgets, its app widget and Smart Rotate (see SplitRepository.save). */
+    fun saveSplitStack(side: com.auradock.dock.split.SplitSide, edit: com.auradock.dock.split.StackEdit) = splitRepository.save(side, edit)
+
+    /** Smart Rotate's pauses: a manual swipe on a stack holds rotation back for 30 minutes. */
+    val smartPause: StateFlow<Map<com.auradock.dock.split.SplitSide, Long>> = splitRepository.smartPause
+    fun pauseSmartRotate(side: com.auradock.dock.split.SplitSide, atMillis: Long) = splitRepository.pauseSmartRotate(side, atMillis)
+
+    /** The app dock opened with no edit going on: app widget ids that no stack uses are given back. */
+    fun pruneAppWidgets() = splitRepository.pruneAppWidgets()
+
+    /** Launch confirm: the app a tapped widget opens, and starting it. The open only starts the app; the dock's owner then leaves the dock. */
+    val launchActions = com.auradock.dock.split.LaunchActions(resolve = appLauncher::resolve, open = { appLauncher.open(it) })
 
     /** Home for the World dock, and the extra cities picked. */
     val worldHome = weatherRepository.place

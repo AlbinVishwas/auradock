@@ -51,7 +51,9 @@ data class SplitUiState(
     /** What is playing (null: nothing, so Now playing hides from its stack). */
     val nowPlaying: NowPlayingState? = null,
     /** The half in edit mode (opened from the dock menu's Edit widgets), or null. */
-    val editing: com.auradock.dock.split.SplitSide? = null
+    val editing: com.auradock.dock.split.SplitSide? = null,
+    /** When a manual swipe last paused Smart Rotate on each stack (epoch millis, the dock's clock). A stack not listed is not paused. */
+    val smartPausedAt: Map<com.auradock.dock.split.SplitSide, Long> = emptyMap()
 )
 
 /** What the dock draws about the session: when it began, and how many notifications were held and let through. */

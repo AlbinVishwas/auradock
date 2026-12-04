@@ -59,7 +59,14 @@ fun DockScreen(
     modifier: Modifier = Modifier,
     interactive: Boolean = false,
     /** The dock menu behind a long press (null: no menu, no hint). The owner draws the sheet itself, outside the burn-in drift. */
-    menu: DockMenuController? = null
+    menu: DockMenuController? = null,
+    /**
+     * The app dock passes the flow that adds other apps' widgets (bind prompt, widget settings: both need an Activity). Null in the screensaver:
+     * its widgets are not run there (a quiet placeholder shows) and adding is not offered.
+     */
+    appWidgetAdder: com.auradock.dock.split.AppWidgetAdder? = null,
+    /** A tapped widget's "Open" opened an app: the owner leaves the dock as Exit dock does (closes the in-app dock, or finishes the screensaver). */
+    onExitDock: () -> Unit = {}
 ) {
     // The dock remembers its place per charger: pick the wired or wireless memory before anything below reads it.
     remember(dockData) { dockData.dockOpened() }
@@ -71,6 +78,7 @@ fun DockScreen(
     val splitStacks by dockData.splitStacks.collectAsState()
     val monthEventDays by dockData.monthEventDays.collectAsState(initial = emptySet())
     val nowPlaying by dockData.nowPlaying.collectAsState()
+    val smartPause by dockData.smartPause.collectAsState()
     val time by dockData.timeMillis.collectAsState(initial = dockData.currentTimeMillis())
     val weather by dockData.weather.collectAsState()
     val events by dockData.todayEvents.collectAsState(initial = emptyList())
@@ -94,6 +102,14 @@ fun DockScreen(
 
     // The dock just appeared: refresh the weather if it is 30+ minutes old (does nothing otherwise).
     LaunchedEffect(Unit) { dockData.refreshWeather(); dockData.startNowPlaying() }
+
+    // Other apps' widgets: the host asks them for updates only while this dock shows one it can run. A dock that opens with no edit going on
+    // gives back the host ids no stack uses (an add that was cut off).
+    val hasAppWidget = splitStacks.appIds.isNotEmpty()
+    DisposableEffect(appWidgetAdder != null, hasAppWidget) {
+        if (appWidgetAdder != null && hasAppWidget) dockData.appWidgets.startListening()
+        onDispose { if (appWidgetAdder != null && hasAppWidget) dockData.appWidgets.stopListening() }
+    }
 
     // The dock is on screen: ends its start trace and starts the one that covers the time it is up (its slow and frozen frames).
     DisposableEffect(Unit) {
@@ -132,6 +148,21 @@ fun DockScreen(
     val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
     val focusOffNotice by (menu?.focusOffNotice ?: remember { MutableStateFlow(false) }).collectAsState()
     val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
+    LaunchedEffect(appWidgetAdder != null) { if (appWidgetAdder != null && splitEditing == null) dockData.pruneAppWidgets() }
+    val exitDock = rememberUpdatedState(onExitDock)
+    val splitActions = remember(dockData, appWidgetAdder) {
+        com.auradock.dock.split.SplitActions(
+            onStackEdit = dockData::saveSplitStack,
+            onSmartPause = dockData::pauseSmartRotate,
+            launch = com.auradock.dock.split.LaunchActions(
+                resolve = dockData.launchActions.resolve,
+                open = { target -> dockData.launchActions.open(target); exitDock.value() }
+            ),
+            appWidgets = com.auradock.dock.split.AppWidgetActions(
+                controller = dockData.appWidgets, live = appWidgetAdder != null, adder = appWidgetAdder, release = dockData.appWidgets::release
+            )
+        )
+    }
     // Edit mode's state is read only by the frame and by the pager's gesture check, never here, so opening it does not recompose the dock.
     val menuState = (menu?.menu ?: remember { MutableStateFlow(com.auradock.dock.menu.DockMenuState()) }).collectAsState()
     val promptState = rememberUpdatedState(prompt)
@@ -161,7 +192,7 @@ fun DockScreen(
                     notifications = notifications, showMessageText = showText,
                     session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
                     lines = DockLines(resume = resume, meeting = meetingCountdown(events, time), intention = intentionNow),
-                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint,
+                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing, smartPausedAt = smartPause), hint = hint,
                     focusOffNotice = focusOffNotice),
                 actions = DockActions(
                     touch = touch,
@@ -171,7 +202,8 @@ fun DockScreen(
                     onSplitEdit = { menu?.setSplitEditing(it) },
                     lines = DockLineActions(onToggleIntention = dockData::setIntentionDone),
                     onSaveIntention = { prompt = null; dockData.saveIntention(it) },
-                    onSkipIntention = { prompt = null; dockData.skipIntention() }
+                    onSkipIntention = { prompt = null; dockData.skipIntention() },
+                    split = splitActions
                 ),
                 modifier = Modifier.fillMaxSize()
             )
