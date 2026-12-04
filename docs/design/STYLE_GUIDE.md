@@ -69,12 +69,13 @@ Flat: no shadows, gradients, glows or blur surfaces.
 
 Calm and physical. Springs settle without overshoot. Nothing bouncy.
 
-- **Sheets and cards**: soft spring, damping 0.9, stiffness 380 (about 320 ms). The scrim fades to 60% black. Drag to dismiss follows the finger 1:1. Built in `ui/components/AuraSheet.kt` (Material's sheet cannot take a custom spring).
+- **Sheets and cards**: `pageSpring()`, damping 1, stiffness 400 (no overshoot). The scrim fades to 60% black. Drag to dismiss follows the finger 1:1. Built in `ui/components/AuraSheet.kt` (Material's sheet cannot take a custom spring).
 - **Blur to focus** (new content): blur 12 to 0, opacity 0 to 1, 4 dp rise, 260 ms, ease cubic(0.2, 0, 0, 1). Lists stagger 40 ms.
 - **Dock now morph**: the pill expands into the full screen (container transform, 450 ms emphasized). The thumbnail clock scales into the dock clock. System bars hide at 60% (not built: the bars hide when the dock opens).
 - **Task tick**: circle fills 120 ms, strike-through draws left to right 220 ms, text fades to `#8A8A8A`. After 600 ms the row eases to the bottom, with a light haptic tick (the delayed move and the tick are not built: the row moves at once).
-- **Carousels**: snap on a critically damped spring; neighbours sit at 88% scale and 40% opacity, interpolated with the scroll.
-- **Dock clock**: the digits that change roll up one slot in 320 ms (`MinuteRoll`, `EasingStandBy`; no fade or scale): on Bold across the clock's whole area, on the other clocks inside the time's own line. A notification strip rises 12 dp while the Bold clock refits to the area above it. The clock drifts up to 3 dp a minute for burn-in (built as a slow ±4 dp drift).
+- **Carousels**: snap on `pageSpring()`, started with the fling velocity, so a fast flick carries on past a short one. Neighbours scale and dim with their position in the scroll, not at a fixed 88% and 40%.
+- **Dock clock**: the digits that change roll up one slot in 320 ms (`MinuteRoll`, `EasingStandBy`; no fade or scale): on Bold across the clock's whole area, on the other clocks inside the time's own line. This replaces the old 300 ms blur crossfade.
+- **Motion source**: the values and reasoning are in [MOTION_STUDY.md](MOTION_STUDY.md) (frame study of the StandBy reference); the tokens are in `ui/theme/Motion.kt`. A notification strip rises 12 dp while the Bold clock refits to the area above it. The clock drifts up to 3 dp a minute for burn-in (built as a slow ±4 dp drift).
 
 ## Handoff v1 values the guide does not list
 

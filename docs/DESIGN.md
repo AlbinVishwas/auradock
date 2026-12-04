@@ -78,6 +78,26 @@ file with a weight axis.
 `AuraDockMotion`: durations (`Press 110 ... Slow 400`), `Easing` (fast out, slow in), `softSpring()` (a little overshoot, for things that
 slide in, like the docking pill) and `calmSpring()` (no overshoot).
 
+## StandBy navigation and motion (0.3.6)
+
+The dock moves between pages and faces, and edits in place. The model:
+
+- **Two pages, side by side.** Widgets (the Split dock) is on the left, Clocks on the right. Swipe left or right to move between them.
+- **Clock faces on the Clocks page.** Swipe up or down through the faces in gallery order (Bold, Classic, Focus, Minimal, Productivity,
+  World). World is listed only while its remote flag is on. The list does not wrap: past either end the face settles back.
+- **Vertical swipes on Widgets** still change the Split stacks, as before.
+- **Opening.** The dock opens on the last page and face used (defaults: Clocks, Bold). The Templates gallery's "Use this dock" sets the page and face.
+- **Edit mode.** A long press opens it (not a menu sheet): the face shrinks into a rounded card on a raised ground, with the template name
+  above and the actions below. It closes on Done, Back, a tap outside, or after 5 s with no touch.
+- **Minute roll.** On Bold, only the digits that change roll up. On the other clocks the roll stays inside each clock's own line.
+
+All motion tokens live in `ui/theme/Motion.kt`, in the "StandBy motion" block. [design/MOTION_STUDY.md](design/MOTION_STUDY.md) is the source for
+the values. Swipes share one commit rule in `motion/SwipeCommit.kt`: a release past 30% of a page, or a flick of at least 600 dp/s, switches,
+and a flick wins over distance. Settles use `pageSpring()` (no bounce), started with the release velocity.
+
+Implementation rule: animate in `graphicsLayer` lambdas, or with `Animatable` read from those lambdas, so a frame does not recompose the
+screen. Gestures follow the finger 1:1; the animation is only the settle after release.
+
 ## Adding a token
 1. Add it to the right file in `ui/theme/`, with a one-line comment saying what it is for.
 2. Give colours a **meaning** in `AuraDockColors`, and put the raw value in `AuraDockPalette` only if it is a new palette colour.

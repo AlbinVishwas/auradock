@@ -548,3 +548,50 @@ Install `AuraDock-0.3.4.apk` over 0.3.3 (data stays).
 - [ ] **First-dock hint.** After the update, the first dock shows "Press and hold for options." at the bottom for a few seconds, once. Readable from the chair?
 - [ ] **Burn-in drift with the menu open.** Leave the dock running 10 minutes, then open the menu: the sheet sits exactly at the bottom centre and its pills
   respond where they are drawn.
+
+## 0.3.6 StandBy redesign
+
+Install `AuraDock-0.3.6.apk` over 0.3.5 (data stays). Run this on the stand unless an item says otherwise.
+
+- [ ] **Opens on the last page and face.** Use Clocks and Bold, then leave the dock and come back. Pass: it opens on Clocks showing Bold.
+  After the update from 0.3.5 with a saved Split, it opens on Widgets.
+- [ ] **Swipe between pages.** Swipe left and right on the dock. Pass: the page follows your finger; the page that leaves shrinks, gets rounded
+  corners and dims, and the arriving page brightens as it lands. No bounce at the end.
+- [ ] **Swipe faces up and down.** On Clocks, swipe up and down through the faces in gallery order. Pass: each face follows the finger, the next
+  face arrives dimmed and brightens at rest. At Bold, swiping down does nothing (no wrap); at the last face, swiping up does nothing.
+- [ ] **World is absent when its flag is off.** With `world_template` off in PostHog, World is not reached by swiping. With it on, it comes after
+  Productivity. Note which you saw.
+- [ ] **Fast short flick and slow short drag.** A short, fast flick (a little more than a fingertip's width) changes the page or face. A slow drag
+  of the same short length springs back to where it started. Count out of five tries each.
+- [ ] **Vertical drags on Widgets.** On Widgets (Split), swipe up and down on each half. Pass: the stacks change as before, and the dock does not
+  switch faces.
+- [ ] **Long press opens edit mode.** Press and hold on the dock for about half a second. Pass: the face shrinks into a rounded card on a raised grey
+  ground, the template name sits above it, and the actions appear below. No bottom menu sheet.
+- [ ] **Edit mode contents.** On Bold, the colour dots show. Tap another dot: the digits change colour at once and edit mode stays open. On Widgets,
+  "Edit widgets" is there; on Clocks it is not. Undo focus shows only while Focus is on, and only once per dock (after it is used, it is gone).
+  Exit dock is always first and Done is last.
+- [ ] **Edit mode closes.** Check each: Done closes it; Back closes it (and does not leave the dock); a tap outside the card closes it; leave it
+  untouched for 5 seconds and it closes by itself. Each close returns the face to full size.
+- [ ] **Minute roll on Bold.** Watch a minute change. Pass: only the digits that change move: the old digit goes up off the top of the screen and the
+  new one rises from the bottom, in about a third of a second. Nothing fades, blurs or scales, and the colon and unchanged digits stay still.
+- [ ] **Roll across the hour digits.** Wait for 9:59 to 10:00 (or 12:59 to 1:00). Pass: every changed digit rolls together, the leading digit
+  appears, and nothing crossfades.
+- [ ] **Other faces roll in their line.** On Minimal, Productivity, Focus, World and Split's digital clock, the minute digits roll inside their own
+  line and nothing else moves. Split's small corner time still snaps (no roll).
+- [ ] **Burn-in drift still present.** Leave the dock 10 minutes, then check the clock sits a few dp off its first position (slow drift), with pages
+  and faces still moving inside the drifting frame.
+- [ ] **Screensaver: page swipe, long press, Exit dock, Back.** Let the screensaver start by itself. Swipe left and right, then long press to open
+  edit mode. Pass: pages swipe, edit mode opens, Back closes edit mode only, Exit dock ends the screensaver.
+- [ ] **Screensaver: face swipes.** In the screensaver, swipe up and down on Clocks. Note whether faces change, or whether SystemUI takes the
+  vertical swipe (up wakes the phone, down opens the shade). Either result is expected on Android 16; write down which one happened and whether
+  the phone woke or the shade opened.
+- [ ] **Rotation in the screensaver.** Turn the phone to each landscape (both directions) and repeat the face swipe. Pass: swiping up on the screen
+  moves to the next face in both landscapes; swiping left and right still turns pages.
+- [ ] **Dock text colour.** By day, the main line, the second line and labels read as warm near-white (not grey). At night, on Split and World
+  (the docks that switch to the night tones), the text is a step dimmer and still readable from the chair.
+- [ ] **"held · through" caption.** On Focus with a session running, the "held · through" caption is readable from the chair at arm's length.
+- [ ] **Spring feel.** Page swipes and face swipes should settle without bounce and at a natural pace. If the settle feels too fast or too slow,
+  note which, and the test phone. The value is `PageStiffness` in `ui/theme/Motion.kt`: it is tunable between 300 and 500. Do not change it
+  on the phone; report it.
+- [ ] **Smoothness.** No stutter or dropped frames on the face swipe, the page swipe, the minute roll, and opening edit mode. Note any stutter with
+  the time it happened; if the dock is smooth on the stand, mark the item as passed.
