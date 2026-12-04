@@ -74,7 +74,7 @@ Calm and physical. Springs settle without overshoot. Nothing bouncy.
 - **Dock now morph**: the pill expands into the full screen (container transform, 450 ms emphasized). The thumbnail clock scales into the dock clock. System bars hide at 60% (not built: the bars hide when the dock opens).
 - **Task tick**: circle fills 120 ms, strike-through draws left to right 220 ms, text fades to `#8A8A8A`. After 600 ms the row eases to the bottom, with a light haptic tick (the delayed move and the tick are not built: the row moves at once).
 - **Carousels**: snap on a critically damped spring; neighbours sit at 88% scale and 40% opacity, interpolated with the scroll.
-- **Dock clock**: digits change with a 300 ms blur crossfade. A notification strip rises 12 dp while the Bold clock refits to the area above it. The clock drifts up to 3 dp a minute for burn-in (built as a slow ±4 dp drift).
+- **Dock clock**: the digits that change roll up one slot in 320 ms (`MinuteRoll`, `EasingStandBy`; no fade or scale): on Bold across the clock's whole area, on the other clocks inside the time's own line. A notification strip rises 12 dp while the Bold clock refits to the area above it. The clock drifts up to 3 dp a minute for burn-in (built as a slow ±4 dp drift).
 
 ## Handoff v1 values the guide does not list
 

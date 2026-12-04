@@ -26,7 +26,6 @@ object AuraDockMotion {
     /** The next-meeting line breathes: one slow fade out and back, in this many ms (opacity only, no movement). */
     const val MeetingPulse = 2400
     const val DockFade = 320
-    const val MinuteSwap = 300
     const val Slow = 400
     const val ColonBlink = 500
     const val IllustrationFrame = 2200

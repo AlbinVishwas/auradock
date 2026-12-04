@@ -10,8 +10,6 @@ import android.graphics.Rect as NativeRect
 import android.graphics.Region
 import android.graphics.Shader
 import android.graphics.Typeface
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
@@ -37,10 +36,10 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.util.lerp
 import com.auradock.ui.theme.AuraDockBold
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockDockLayout
-import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockTypography
 import com.auradock.ui.theme.BoldPalette
 import com.auradock.ui.theme.NunitoFamily
@@ -110,11 +109,10 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
     val inks = remember(typeface) { measureInks(typeface) }
 
     Column(modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // The minute changes with a 300 ms crossfade: the old time fades out as the new one fades in.
+        // The minute rolls: the digits that change move up one slot as one strip, clipped by the clock's area (MOTION_STUDY §1).
+        val roll = rememberMinuteRoll(text)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            Crossfade(targetState = text, animationSpec = tween(AuraDockMotion.MinuteSwap), label = "boldMinute") { shown ->
-                BoldDigits(shown, typeface, inks, palette, safeSide, safeVertical, Modifier.fillMaxSize())
-            }
+            BoldDigits(roll, typeface, inks, palette, safeSide, safeVertical, Modifier.fillMaxSize())
         }
         if (stripShown) {
             Column(
@@ -130,10 +128,17 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
     }
 }
 
-/** The time, drawn by ink into whatever area it is given. */
+/**
+ * The time, drawn by ink into whatever area it is given. While [roll] runs, the digits that change roll: the old one moves from
+ * its place up by the area's height and the new one rises from the area's height below into its place, together, clipped by the
+ * area. Digits that stay glide from their old place and size to the new ones (the ink-centred layout refits every minute); the
+ * colon glides with them and never rolls. Every glyph is drawn by the same code as at rest, only moved, so the colours, the
+ * translucent overlaps and the frost stay exactly as they are.
+ */
 @Composable
-private fun BoldDigits(text: String, typeface: Typeface, inks: Map<Char, Ink>, palette: BoldPalette, safeSide: androidx.compose.ui.unit.Dp, safeVertical: androidx.compose.ui.unit.Dp, modifier: Modifier) {
-    val plan = remember(text, inks) { planBold(text) { inks.getValue(it) } }
+private fun BoldDigits(roll: MinuteRollState, typeface: Typeface, inks: Map<Char, Ink>, palette: BoldPalette, safeSide: androidx.compose.ui.unit.Dp, safeVertical: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+    val plan = remember(roll.to, inks) { planBold(roll.to) { inks.getValue(it) } }
+    val fromPlan = remember(roll.from, inks) { roll.from?.let { from -> planBold(from) { inks.getValue(it) } } }
     Canvas(modifier = modifier.graphicsLayer {
         compositingStrategy = CompositingStrategy.Offscreen
         alpha = AuraDockBold.Brightness
@@ -143,8 +148,7 @@ private fun BoldDigits(text: String, typeface: Typeface, inks: Map<Char, Ink>, p
         val em = boldFontSizePx(plan, safeW, safeH)
         if (em <= 0f) return@Canvas
         // The combined ink box of the digits and the colon is centred on the area's centre.
-        val originX = size.width / 2f - plan.centerX * em
-        val originY = size.height / 2f - plan.centerY * em
+        val at = BoldPlacement(plan, size.width / 2f - plan.centerX * em, size.height / 2f - plan.centerY * em, em)
         val paint = NativePaint(NativePaint.ANTI_ALIAS_FLAG).apply {
             this.typeface = typeface
             textSize = em
@@ -152,41 +156,100 @@ private fun BoldDigits(text: String, typeface: Typeface, inks: Map<Char, Ink>, p
         }
         val path = NativePath()
         val frost = NativePaint(NativePaint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN) }
-        drawIntoCanvas { canvas ->
-            plan.digits.forEachIndexed { i, d ->
-                val tone = palette.tone(i)
-                paint.color = tone.copy(alpha = AuraDockBold.DigitAlpha).toArgb()
-                val x = originX + d.penX * em
+
+        // One digit, its pen at (x, originY), at font size fontPx.
+        fun digit(d: BoldDigit, tone: androidx.compose.ui.graphics.Color, x: Float, originY: Float, fontPx: Float) {
+            paint.textSize = fontPx
+            paint.color = tone.copy(alpha = AuraDockBold.DigitAlpha).toArgb()
+            drawIntoCanvas { canvas ->
                 val c = canvas.nativeCanvas
                 path.rewind()
                 paint.getTextPath(d.char.toString(), 0, 1, x, originY, path)
                 // Each digit leans about its own centre.
                 c.save()
-                c.rotate(d.ink.degrees, x + d.ink.pivotX * em, originY + d.ink.pivotY * em)
+                c.rotate(d.ink.degrees, x + d.ink.pivotX * fontPx, originY + d.ink.pivotY * fontPx)
                 c.drawPath(path, paint)
                 // Frosted: a very soft lighter wash from the glyph's top edge, inside the glyph only. No blur, glow or shadow.
-                val top = originY + d.ink.flatTop * em
+                val top = originY + d.ink.flatTop * fontPx
                 frost.shader = LinearGradient(
-                    0f, top, 0f, top + AuraDockBold.FrostReach * (d.ink.flatBottom - d.ink.flatTop) * em,
+                    0f, top, 0f, top + AuraDockBold.FrostReach * (d.ink.flatBottom - d.ink.flatTop) * fontPx,
                     AuraDockColors.BoldFrost.toArgb(), AuraDockColors.BoldFrost.copy(alpha = 0f).toArgb(), Shader.TileMode.CLAMP
                 )
                 c.save()
                 c.clipPath(path)
-                c.drawRect(x + d.ink.flatLeft * em, top, x + d.ink.flatRight * em, originY + d.ink.flatBottom * em, frost)
+                c.drawRect(x + d.ink.flatLeft * fontPx, top, x + d.ink.flatRight * fontPx, originY + d.ink.flatBottom * fontPx, frost)
                 c.restore()
                 c.restore()
             }
         }
-        // The colon is drawn last, above the digits, with the same screen blend.
-        plan.colonX?.let { x ->
-            val r = AuraDockBold.ColonDiameterEm * em / 2f
+
+        // The colon's two dots, centred on x, at upperY and lowerY, for font size fontPx.
+        fun colon(x: Float, upperY: Float, lowerY: Float, fontPx: Float) {
+            val r = AuraDockBold.ColonDiameterEm * fontPx / 2f
             paint.color = AuraDockColors.BoldColon.toArgb()
             drawIntoCanvas { canvas ->
-                canvas.nativeCanvas.drawCircle(originX + x * em, originY + plan.colonUpperY * em, r, paint)
-                canvas.nativeCanvas.drawCircle(originX + x * em, originY + plan.colonLowerY * em, r, paint)
+                canvas.nativeCanvas.drawCircle(x, upperY, r, paint)
+                canvas.nativeCanvas.drawCircle(x, lowerY, r, paint)
+            }
+        }
+
+        val p = roll.progress.value // read here, so each frame of the roll only redraws
+        val from = roll.from
+        val fromEm = fromPlan?.let { boldFontSizePx(it, safeW, safeH) } ?: 0f
+        if (p >= 1f || from == null || fromPlan == null || fromEm <= 0f) {
+            // At rest.
+            plan.digits.forEachIndexed { i, d -> digit(d, palette.tone(i), at.x(d), at.originY, em) }
+            // The colon is drawn last, above the digits, with the same screen blend.
+            plan.colonX?.let { x -> colon(at.originX + x * em, at.upperY, at.lowerY, em) }
+            return@Canvas
+        }
+        val was = BoldPlacement(fromPlan, size.width / 2f - fromPlan.centerX * fromEm, size.height / 2f - fromPlan.centerY * fromEm, fromEm)
+        val travel = size.height
+        val newDigit = digitIndices(roll.to)
+        val oldDigit = digitIndices(from)
+        clipRect {
+            // The new time: the changed digits rise from below, the others glide from where they were.
+            roll.to.indices.forEach { j ->
+                val k = newDigit[j]
+                if (k < 0) return@forEach
+                val d = plan.digits[k]
+                if (j in roll.changed) {
+                    digit(d, palette.tone(k), at.x(d), at.originY + travel * (1f - p), em)
+                } else {
+                    val old = fromPlan.digits[oldDigit[j]]
+                    digit(d, palette.tone(k), lerp(was.x(old), at.x(d), p), lerp(was.originY, at.originY, p), lerp(fromEm, em, p))
+                }
+            }
+            // The old time's changed digits leave upwards.
+            roll.leaving.forEach { j ->
+                val k = oldDigit[j]
+                if (k >= 0) fromPlan.digits[k].let { d -> digit(d, palette.tone(k), was.x(d), was.originY - travel * p, fromEm) }
+            }
+            // The colon never rolls: it glides with the layout (or simply shows when only the new time has one).
+            val newColon = plan.colonX
+            val oldColon = fromPlan.colonX
+            when {
+                newColon != null && oldColon != null -> colon(
+                    lerp(was.originX + oldColon * fromEm, at.originX + newColon * em, p),
+                    lerp(was.upperY, at.upperY, p), lerp(was.lowerY, at.lowerY, p), lerp(fromEm, em, p)
+                )
+                newColon != null -> colon(at.originX + newColon * em, at.upperY, at.lowerY, em)
             }
         }
     }
+}
+
+/** Where a [BoldPlan] sits in pixels: its origin, its font size, and the colon dots' heights. */
+private class BoldPlacement(val plan: BoldPlan, val originX: Float, val originY: Float, val em: Float) {
+    fun x(d: BoldDigit): Float = originX + d.penX * em
+    val upperY: Float get() = originY + plan.colonUpperY * em
+    val lowerY: Float get() = originY + plan.colonLowerY * em
+}
+
+/** For each index of [text], the index of its digit in the plan (the colon is skipped), or -1 for the colon. */
+internal fun digitIndices(text: String): IntArray {
+    var k = 0
+    return IntArray(text.length) { j -> if (text[j] == ':') -1 else k++ }
 }
 
 /** One notification under the Bold clock: a chat-bubble icon and "App · who", Inter Medium 16, grey. */
