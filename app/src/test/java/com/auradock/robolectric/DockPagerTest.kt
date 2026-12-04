@@ -23,6 +23,9 @@ import com.auradock.dock.nav.DockNavState
 import com.auradock.dock.nav.DockPage
 import com.auradock.dock.nav.DockPager
 import com.auradock.dock.nav.clockFaces
+import com.auradock.dock.nav.pagesOnOffer
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
 import com.auradock.ui.theme.AuraDockTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -45,6 +48,9 @@ class DockPagerTest {
     private var nav by mutableStateOf(DockNavState(DockPage.CLOCKS, DockTemplate.BOLD))
     private var enabled by mutableStateOf(true)
     private var rotation by mutableStateOf<Int?>(null)
+    private var nightRed by mutableStateOf(false)
+    private var albumCount by mutableStateOf(3)
+    private var album by mutableStateOf(0)
 
     private fun host() {
         rule.setContent {
@@ -53,7 +59,10 @@ class DockPagerTest {
                     DockPager(
                         nav = nav, faces = faces, enabled = { enabled },
                         onPage = { nav = nav.copy(page = it) },
-                        onFace = { nav = DockNavState(DockPage.CLOCKS, it) }
+                        onFace = { nav = DockNavState(DockPage.CLOCKS, it) },
+                        pages = pagesOnOffer(nightRed),
+                        albumCount = albumCount, albumIndex = album, onAlbum = { album = it },
+                        photos = { i -> Box(Modifier.fillMaxSize()) { Text("album $i") } }
                     ) { t -> Box(Modifier.fillMaxSize()) { Text(t.label) } }
                 }
                 val deg = rotation
@@ -98,7 +107,52 @@ class DockPagerTest {
         assertEquals(DockTemplate.BOLD, nav.face)
     }
 
-    @Test fun `a swipe right from Clocks goes to Widgets, and left comes back`() {
+    @Test fun `a swipe right from Clocks goes to Photos then Widgets, and left comes back`() {
+        host()
+        swipe(1f, 0f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(DockPage.PHOTOS, nav.page)
+        swipe(1f, 0f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(DockPage.WIDGETS, nav.page)
+        swipe(-1f, 0f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(DockPage.PHOTOS, nav.page)
+        swipe(-1f, 0f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(DockPage.CLOCKS, nav.page)
+    }
+
+    @Test fun `the Photos page shows its album, and vertical swipes there change album`() {
+        nav = DockNavState(DockPage.PHOTOS, DockTemplate.BOLD)
+        host()
+        rule.onNodeWithText("album 0").assertIsDisplayed()
+        swipe(0f, -1f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(1, album)
+        swipe(0f, 1f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(0, album)
+        // The first album has nothing before it.
+        swipe(0f, 1f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(0, album)
+        // Vertical swipes never touch the clock face.
+        assertEquals(DockTemplate.BOLD, nav.face)
+    }
+
+    @Test fun `with one album a vertical swipe on Photos does nothing`() {
+        nav = DockNavState(DockPage.PHOTOS, DockTemplate.BOLD)
+        albumCount = 1
+        host()
+        swipe(0f, -1f, 0.45f, 400)
+        rule.waitForIdle()
+        assertEquals(0, album)
+        assertEquals(DockPage.PHOTOS, nav.page)
+    }
+
+    @Test fun `in red night mode the pager skips Photos`() {
+        nightRed = true
         host()
         swipe(1f, 0f, 0.45f, 400)
         rule.waitForIdle()
@@ -106,6 +160,19 @@ class DockPagerTest {
         swipe(-1f, 0f, 0.45f, 400)
         rule.waitForIdle()
         assertEquals(DockPage.CLOCKS, nav.page)
+    }
+
+    @Test fun `a dock saved on Photos shows Clocks in red night mode and keeps the saved page, then Photos comes back`() {
+        nav = DockNavState(DockPage.PHOTOS, DockTemplate.BOLD)
+        nightRed = true
+        host()
+        rule.onNodeWithText(DockTemplate.BOLD.label).assertIsDisplayed()
+        rule.onNodeWithText("album 0").assertDoesNotExist()
+        assertEquals(DockPage.PHOTOS, nav.page)
+        nightRed = false
+        rule.waitForIdle()
+        rule.onNodeWithText("album 0").assertIsDisplayed()
+        assertEquals(DockPage.PHOTOS, nav.page)
     }
 
     @Test fun `vertical swipes on the Widgets page do not change the face`() {

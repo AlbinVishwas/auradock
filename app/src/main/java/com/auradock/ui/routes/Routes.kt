@@ -56,6 +56,7 @@ data class Navigation(
     val openSetup: () -> Unit = {},
     val openScreensaverTest: () -> Unit = {},
     val openDebug: () -> Unit = {},
+    val openPhotos: () -> Unit = {},
     val backToDashboard: () -> Unit = {}
 )
 
@@ -244,7 +245,7 @@ fun OnboardingRoute(viewModel: StandbyViewModel, system: SystemSettings, modifie
 }
 
 @Composable
-fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier, onOpenSetup: () -> Unit = {}) {
+fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier, onOpenSetup: () -> Unit = {}, onOpenPhotos: (() -> Unit)? = null) {
     LaunchedEffect(Unit) { viewModel.loadApps() }
     val focusWhileDocked by viewModel.focusWhileDocked.collectAsState()
     val dndAccess by viewModel.dndAccessGranted.collectAsState()
@@ -292,6 +293,28 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             loadIcon = { viewModel.appIcon(it) }
         ),
         onOpenSetup = onOpenSetup,
+        onOpenPhotos = onOpenPhotos,
+        modifier = modifier
+    )
+}
+
+/**
+ * The photo albums (Settings, Photos): the library is the same singleton the dock reads. [onChoosePhotos] opens the system photo picker for an
+ * album from the Activity (the picked photos are copied in by the library); a new album is made first and then gets its photos.
+ */
+@Composable
+fun PhotoAlbumsRoute(library: com.auradock.dock.photos.PhotoLibrary, onChoosePhotos: (albumId: String) -> Unit, modifier: Modifier = Modifier) {
+    val state by library.state.collectAsState()
+    val showPlaces by library.showPlaces.collectAsState()
+    com.auradock.ui.photos.PhotoAlbumsScreen(
+        state = com.auradock.ui.photos.PhotoAlbumsUiState(albums = state.albums, showPlaces = showPlaces),
+        actions = com.auradock.ui.photos.PhotoAlbumsActions(
+            onCreate = { name -> onChoosePhotos(library.createAlbum(name)) },
+            onAddPhotos = onChoosePhotos,
+            onRename = library::rename,
+            onDelete = library::delete,
+            onShowPlaces = library::setShowPlaces
+        ),
         modifier = modifier
     )
 }

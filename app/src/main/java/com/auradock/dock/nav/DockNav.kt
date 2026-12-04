@@ -3,19 +3,31 @@ package com.auradock.dock.nav
 import com.auradock.dock.DockTemplate
 
 /**
- * The dock's two horizontal pages, StandBy style: the widgets (the Split dock) on the left, the clocks on the right.
- * [index] is the page's place in the row, which is also its position on the pager's axis.
+ * The dock's three horizontal pages, StandBy style: the widgets (the Split dock) on the left, the photos in the middle (Build 3), the clocks on
+ * the right. [index] is the page's place in the row. The pager's own axis counts the pages it offers ([pagesOnOffer]), which is the same
+ * thing except in red night mode, when Photos is left out. Saved pages are stored by name, so a dock saved on Widgets or Clocks before
+ * Photos existed still reads back.
  */
 enum class DockPage(val index: Int) {
-    WIDGETS(0), CLOCKS(1);
+    WIDGETS(0), PHOTOS(1), CLOCKS(2);
 
     companion object {
         /** Where a dock opens the very first time. */
         val default = CLOCKS
-        fun at(index: Int): DockPage = if (index <= 0) WIDGETS else CLOCKS
+        fun at(index: Int): DockPage = when {
+            index <= 0 -> WIDGETS
+            index == 1 -> PHOTOS
+            else -> CLOCKS
+        }
         fun parse(stored: String?): DockPage? = entries.firstOrNull { it.name == stored }
     }
 }
+
+/** The pages the pager moves through, left to right: all of them, except Photos in red night mode (a lit photo would defeat the red). */
+fun pagesOnOffer(nightRed: Boolean): List<DockPage> = if (nightRed) DockPage.entries - DockPage.PHOTOS else DockPage.entries.toList()
+
+/** The page to draw for the saved [page]: itself, or the Clocks page when it is not on offer (the saved page is not changed). */
+fun shownPage(page: DockPage, pages: List<DockPage>): DockPage = if (page in pages) page else DockPage.CLOCKS
 
 /** Where the dock is: which page, and which clock face the Clocks page shows. */
 data class DockNavState(val page: DockPage = DockPage.default, val face: DockTemplate = DockTemplate.default) {

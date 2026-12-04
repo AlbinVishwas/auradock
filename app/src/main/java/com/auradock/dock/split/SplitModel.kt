@@ -13,6 +13,7 @@ enum class WidgetKind(val label: String, val group: WidgetGroup, val blurb: Stri
     UP_NEXT("Up next", WidgetGroup.DATE, "Calendar"),
     WEATHER("Weather", WidgetGroup.INFO, "Now and today's range"),
     NOW_PLAYING("Now playing", WidgetGroup.INFO, "Hides when nothing plays"),
+    PHOTO("Photo", WidgetGroup.INFO, "A photo from your album"),
     TASKS("Tasks", WidgetGroup.INFO, "What is left today"),
     FOCUS("Focus", WidgetGroup.INFO, "This session, and what was held");
 

@@ -32,7 +32,7 @@ object AnalyticsScrubber {
         "permission" to setOf("calendar", "notification_access", "dnd_access", "location", "post_notifications", "exact_alarms", "contacts"),
         "source" to setOf("dock_now", "screensaver", "watcher"),
         "template" to setOf("bold", "classic", "focus", "minimal", "productivity", "world", "split"),
-        "widget" to setOf("dial", "bold_time", "digital", "month", "big_date", "up_next", "weather", "now_playing", "tasks", "focus"),
+        "widget" to setOf("dial", "bold_time", "digital", "month", "big_date", "up_next", "weather", "now_playing", "photo", "tasks", "focus"),
         "side" to setOf("left", "right"),
         "duration" to DurationBucket.entries.map { it.code }.toSet(),
         "kind" to setOf("exact", "inexact"),

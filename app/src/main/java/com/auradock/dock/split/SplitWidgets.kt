@@ -67,6 +67,7 @@ fun SplitWidget(kind: WidgetKind, env: WidgetEnv, modifier: Modifier = Modifier)
         WidgetKind.UP_NEXT -> UpNextWidget(env, modifier)
         WidgetKind.WEATHER -> WeatherWidget(env, modifier)
         WidgetKind.NOW_PLAYING -> NowPlayingWidget(env, modifier)
+        WidgetKind.PHOTO -> com.auradock.dock.photos.PhotoWidget(env, modifier)
         WidgetKind.TASKS -> TasksWidget(env, modifier)
         WidgetKind.FOCUS -> FocusWidget(env, modifier)
     }

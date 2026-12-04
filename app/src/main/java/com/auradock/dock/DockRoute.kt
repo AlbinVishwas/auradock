@@ -59,7 +59,9 @@ fun DockScreen(
     modifier: Modifier = Modifier,
     interactive: Boolean = false,
     /** The dock menu behind a long press (null: no menu, no hint). The owner draws the sheet itself, outside the burn-in drift. */
-    menu: DockMenuController? = null
+    menu: DockMenuController? = null,
+    /** Opens the system photo picker for the empty Photos page (only the in-app dock can launch it); null: the empty page is just a line of text. */
+    onChoosePhotos: (() -> Unit)? = null
 ) {
     // The dock remembers its place per charger: pick the wired or wireless memory before anything below reads it.
     remember(dockData) { dockData.dockOpened() }
@@ -137,6 +139,12 @@ fun DockScreen(
     val promptState = rememberUpdatedState(prompt)
     val splitEditingState = rememberUpdatedState(splitEditing)
     val nav by dockData.nav.collectAsState()
+    // Photos (Build 3): the albums, and the pages on offer (Photos steps aside in red night mode, and Clocks shows in its place).
+    val library by dockData.photos.state.collectAsState()
+    val showPlaces by dockData.photos.showPlaces.collectAsState()
+    val pages = remember(nightRed) { com.auradock.dock.nav.pagesOnOffer(nightRed) }
+    val use24Hour = android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)
+    val photoFiles = remember(library) { dockData.photos.selectedFiles() }
     // The faces on offer are read once per dock: the World flag does not change under a dock that is showing.
     val faces = remember { com.auradock.dock.nav.clockFaces() }
     val stripShowing = notifications.isNotEmpty()
@@ -148,12 +156,28 @@ fun DockScreen(
         BurnInProtection(modifier = modifier.nightRedMode(nightRed)) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
             DockEditFrame(open = { menuState.value.open }, modifier = drift.fillMaxSize()) {
+            androidx.compose.runtime.CompositionLocalProvider(com.auradock.dock.photos.LocalPhotoFiles provides photoFiles) {
             DockPager(
                 nav = nav,
                 faces = faces,
                 enabled = { !menuState.value.open && splitEditingState.value == null && promptState.value == null },
                 onPage = dockData::setDockPage,
-                onFace = dockData::setDockFace
+                onFace = dockData::setDockFace,
+                pages = pages,
+                albumCount = library.albums.size,
+                albumIndex = library.selectedIndex,
+                onAlbum = dockData.photos::select,
+                photos = { index ->
+                    val album = library.albums.getOrNull(index)
+                    com.auradock.dock.photos.PhotosPage(
+                        album = album,
+                        fileOf = { entry -> dockData.photos.fileOf(album?.id.orEmpty(), entry) },
+                        timeMillis = time,
+                        use24Hour = use24Hour,
+                        showPlaces = showPlaces,
+                        onChoose = onChoosePhotos
+                    )
+                }
             ) { shown ->
             DockContent(
                 template = shown,
@@ -175,6 +199,7 @@ fun DockScreen(
                 ),
                 modifier = Modifier.fillMaxSize()
             )
+            }
             }
             }
         }
