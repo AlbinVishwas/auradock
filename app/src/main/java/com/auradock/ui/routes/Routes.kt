@@ -252,6 +252,7 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
     val apps by viewModel.apps.collectAsState()
     val picked by viewModel.pickedApps.collectAsState()
     val showText by viewModel.showMessageText.collectAsState()
+    val nowPlayingOpen by viewModel.nowPlayingAutoOpen.collectAsState()
     val dockFromAnywhere by viewModel.dockFromAnywhere.collectAsState()
     val overlayGranted by viewModel.overlayGranted.collectAsState()
     val vips by viewModel.vips.collectAsState()
@@ -267,6 +268,7 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             apps = apps,
             pickedApps = picked,
             showMessageText = showText,
+            nowPlayingAutoOpen = nowPlayingOpen,
             dockFromAnywhere = dockFromAnywhere,
             overlayGranted = overlayGranted,
             vip = VipUiState(vips = vips, ringThrough = ringThrough, onLoan = onLoan, confirming = vipConfirming),
@@ -278,6 +280,7 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             onOpenNotificationAccess = { viewModel.askPermission(SetupPermission.NOTIFICATION_ACCESS) },
             onToggleApp = { viewModel.toggleApp(it) },
             onToggleMessageText = { viewModel.setShowMessageText(it) },
+            onToggleNowPlayingAutoOpen = { viewModel.setNowPlayingAutoOpen(it) },
             onToggleDockFromAnywhere = { viewModel.setDockFromAnywhere(it) },
             onAllowOverlay = { viewModel.openOverlaySettings() },
             onNightMode = viewModel::setNightMode,
