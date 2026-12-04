@@ -35,9 +35,6 @@ val FredokaFamily = FontFamily(
 /** Display face for big numbers off the Bold clock: temperatures, the Classic day number, the Minimal and Productivity clocks (Host Grotesk, SIL OFL). Its heaviest weight is ExtraBold. */
 val DisplayGrotesk = FontFamily(Weights.map { weightOf(R.font.host_grotesk_variable, it) })
 
-/** Rounded display digits (Fredoka, SIL OFL): the timer's remaining time and the Analog face's numerals. Weight 700 (Bold) is available. */
-val FredokaFamily = FontFamily(Weights.map { weightOf(R.font.fredoka_variable, it) })
-
 /** The Focus template's giant, tall digits: a condensed display face (Oswald, SIL OFL). */
 val CondensedFamily = FontFamily(Weights.map { weightOf(R.font.oswald_variable, it) })
 
