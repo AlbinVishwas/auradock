@@ -157,7 +157,7 @@ fun DockEditOverlay(
                 .graphicsLayer {
                     val l = labels()
                     alpha = l
-                    translationY = (1f - l) * size.height // the row slides up from the bottom edge as it fades in (§6)
+                    translationY = (1f - l) * size.height // the row slides up from the bottom edge as it fades in, over PickerIn (§6)
                 },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd, Alignment.CenterHorizontally)
@@ -174,8 +174,11 @@ fun DockEditOverlay(
     }
 }
 
-/** Labels start fading in two thirds of the way through the entry (§5: "the labels fade in at the end"). */
-private const val LABELS_FROM = 2f / 3f
+/**
+ * Labels and the colour dots come in during the last [AuraDockMotion.PickerIn] of the entry (§5: "the labels fade in at the end";
+ * §6: the dots slide up with a fade in about 130 ms).
+ */
+private val LABELS_FROM = 1f - AuraDockMotion.PickerIn.toFloat() / AuraDockMotion.EditEnter
 
 internal fun DockMenuAction.label(): String = when (this) {
     DockMenuAction.EXIT -> "Exit dock"

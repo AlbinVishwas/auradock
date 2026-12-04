@@ -130,9 +130,6 @@ object AuraDockMotion {
     /** §2–3 The corners a moving page or face card rounds to. */
     val PageCornerMax: Dp = 24.dp
 
-    /** §3 The incoming page starts this share of the screen width away. */
-    const val PageEnterOffset = 0.15f
-
     /** §2 The dark gap between two faces in a vertical swipe, as a share of the screen height (the stack's §4 pitch). */
     const val FaceGap = 0.06f
 

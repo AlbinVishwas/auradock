@@ -135,13 +135,20 @@ fun DockContent(
             IntentionPrompt(prefill = state.intentionPrompt, onSave = actions.onSaveIntention, onSkip = actions.onSkipIntention)
         } else
         when (template) {
-            DockTemplate.BOLD -> BoldClock(
-                timeMillis = state.timeMillis,
-                use24Hour = DateFormat.is24HourFormat(LocalContext.current),
-                palette = state.boldPalette,
-                strip = lines,
-                caption = caption
-            )
+            // A new colourway (edit mode's dots) swaps in almost at once: a two-frame crossfade (MOTION_STUDY §6).
+            DockTemplate.BOLD -> androidx.compose.animation.Crossfade(
+                targetState = state.boldPalette,
+                animationSpec = AuraDockMotion.tween(AuraDockMotion.ColourSwap),
+                label = "bold_palette"
+            ) { palette ->
+                BoldClock(
+                    timeMillis = state.timeMillis,
+                    use24Hour = DateFormat.is24HourFormat(LocalContext.current),
+                    palette = palette,
+                    strip = lines,
+                    caption = caption
+                )
+            }
             DockTemplate.WORLD -> WorldClock(
                 timeMillis = state.timeMillis,
                 use24Hour = DateFormat.is24HourFormat(LocalContext.current),
