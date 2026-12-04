@@ -27,3 +27,6 @@ docs/design/reference/
 
 # Signed release bundles (built locally, uploaded by hand)
 dist/
+
+# Agent worktrees
+.claude/worktrees/

@@ -174,7 +174,7 @@ object AuraDockColors {
     val DockLabel = DockTextTertiaryDay
     val DockOverdue = AuraDockPalette.Coral
     /** The "6 held · 2 through" caption: one step quieter than the notification strip. */
-    val HeldCaption = AuraDockPalette.Outline
+    val HeldCaption = DockTextTertiaryDay // the "held · through" caption: dock text (0.3.6)
     val HeldCaptionDim = AuraDockPalette.Inactive
 
     /** The line that shows how long this focus session has gone on: quiet greys, never coral. */
