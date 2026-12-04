@@ -59,8 +59,11 @@ notification access, DND access, location, post notifications) → pick a templa
 → dashboard.
 
 ## Out of V1
-AI layout generation, voice, widget customization, recurring tasks,
-Quick Settings tile, Play Store release.
+AI layout generation, recurring tasks, Quick Settings tile.
+
+Moved into scope by the owner (December 2026, `docs/specs/STANDBY_BUILDS.md`): voice as a hand-off to the phone's assistant (Build 8a;
+"Ask AuraDock" with its own speech and AI stays out), other apps' widgets on the dock (Build 5), and the Play Store release (closed testing
+prep, Build 9).
 
 ## Testing
 Emulator plus a Samsung Galaxy A55 on the latest Android. Testers get a sideloaded APK.

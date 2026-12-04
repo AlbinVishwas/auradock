@@ -3,8 +3,8 @@
 
 ## V1 scope
 The locked V1 spec is in [docs/V1_SPEC.md](docs/V1_SPEC.md). Read it before starting feature work.
-Anything under its "Out of V1" heading (AI layouts, voice, widget customization, recurring tasks,
-Quick Settings tile, Play Store release) is not to be built or extended in V1.
+Anything under its "Out of V1" heading (AI layouts, recurring tasks, Quick Settings tile) is not to be built or extended in V1.
+`docs/specs/STANDBY_BUILDS.md` is the current build plan; it moved voice (assistant hand-off only), other apps' widgets and the Play Store release into scope.
 
 ## Implementing designs
 Any work that changes how a screen looks (including a Claude Design handoff) follows [docs/DESIGN.md](docs/DESIGN.md). In short:
