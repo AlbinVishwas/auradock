@@ -59,32 +59,32 @@ class SplitStackReleaseTest {
     @Test
     fun `a short fast flick changes the widget`() {
         host(tasksThenFocus)
-        rule.onNodeWithText("Today").assertExists()
+        rule.onNodeWithText("TODAY").assertExists()
         dragUp(pitchShare = 0.25f, millis = 60)
-        rule.onNodeWithText("Today").assertDoesNotExist()
-        rule.onNodeWithText("Focus").assertExists()
+        rule.onNodeWithText("TODAY").assertDoesNotExist()
+        rule.onNodeWithText("FOCUS").assertExists()
     }
 
     @Test
     fun `a slow short drag goes back`() {
         host(tasksThenFocus)
         dragUp(pitchShare = 0.25f, millis = 1500)
-        rule.onNodeWithText("Today").assertExists()
-        rule.onNodeWithText("Focus").assertDoesNotExist()
+        rule.onNodeWithText("TODAY").assertExists()
+        rule.onNodeWithText("FOCUS").assertDoesNotExist()
     }
 
     @Test
     fun `a slow long drag changes the widget`() {
         host(tasksThenFocus)
         dragUp(pitchShare = 0.5f, millis = 800)
-        rule.onNodeWithText("Today").assertDoesNotExist()
-        rule.onNodeWithText("Focus").assertExists()
+        rule.onNodeWithText("TODAY").assertDoesNotExist()
+        rule.onNodeWithText("FOCUS").assertExists()
     }
 
     @Test
     fun `a flick on a stack with one widget stays`() {
         host(listOf(WidgetKind.TASKS))
         dragUp(pitchShare = 0.8f, millis = 40)
-        rule.onNodeWithText("Today").assertExists()
+        rule.onNodeWithText("TODAY").assertExists()
     }
 }

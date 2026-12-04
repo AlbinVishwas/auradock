@@ -10,6 +10,7 @@ import com.auradock.dock.lines.IntentionPrompt
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.dockCaps
 import com.auradock.dock.split.MediaControls
 import com.auradock.dock.split.SplitDock
 import com.auradock.dock.split.SplitSide
@@ -330,7 +331,7 @@ private fun CondensedLine(text: String, style: androidx.compose.ui.text.TextStyl
 @Composable
 private fun FocusLine(label: String, text: String, labelColor: Color = AuraDockColors.DockLabel) {
     Column {
-        Text(text = label, color = labelColor, style = AuraDockTypography.DockLabel)
+        Text(text = dockCaps(label), color = labelColor, style = AuraDockTypography.DockLabel)
         Text(
             text = text,
             color = AuraDockColors.DockText,
@@ -348,7 +349,7 @@ private fun FocusLine(label: String, text: String, labelColor: Color = AuraDockC
 @Composable
 private fun FocusTaskLine(label: String, task: TaskEntity, text: String, overdue: Boolean, onToggle: ((TaskEntity) -> Unit)?) {
     Column {
-        Text(text = label, color = if (overdue) AuraDockColors.DockOverdue else AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
+        Text(text = dockCaps(label), color = if (overdue) AuraDockColors.DockOverdue else AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -466,7 +467,7 @@ private const val PRODUCTIVITY_EVENTS = 3
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text = text, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
+    Text(text = dockCaps(text), color = AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
 }
 
 @Composable

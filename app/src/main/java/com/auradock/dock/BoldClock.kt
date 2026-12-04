@@ -42,7 +42,6 @@ import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockDockLayout
 import com.auradock.ui.theme.AuraDockTypography
 import com.auradock.ui.theme.BoldPalette
-import com.auradock.ui.theme.NunitoFamily
 import java.time.Instant
 import java.time.ZoneId
 
@@ -95,7 +94,7 @@ private fun measureInks(typeface: Typeface): Map<Char, Ink> {
 }
 
 /**
- * Bold: nothing but the time, as big as the safe area allows. Nunito Black digits, each leaning a little, alternating coral and light coral,
+ * Bold: nothing but the time, as big as the safe area allows. Fredoka Bold digits (rounded, STANDBY_BUILDS), each leaning a little, alternating coral and light coral,
  * each placed by its ink so every pair overlaps by the same amount; the colon is two dots in the gap. The whole time is laid out
  * in landscape coordinates (the dock turns the finished layer when the window is portrait), its combined ink box centred in the
  * safe area, or in the area above the notification strip when there is one. Pure black behind.
@@ -105,7 +104,10 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
     val stripShown = strip.isNotEmpty() || caption != null
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val resolver = LocalFontFamilyResolver.current
-    val typeface = remember(resolver) { resolver.resolve(NunitoFamily, FontWeight.Black).value as Typeface }
+    val typeface = remember(resolver) {
+        val face = AuraDockTypography.BoldDigits
+        resolver.resolve(face.fontFamily, face.fontWeight ?: FontWeight.Normal).value as Typeface
+    }
     val inks = remember(typeface) { measureInks(typeface) }
 
     Column(modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {

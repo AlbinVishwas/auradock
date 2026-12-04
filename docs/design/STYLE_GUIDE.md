@@ -40,7 +40,7 @@ The dock's text is warm near-white, not grey (B10). Day is the lit dock; night s
 
 | Role | Face | Spec | Token (`AuraDockTypography`) |
 |---|---|---|---|
-| Bold clock digits | Nunito Black | Only the Bold clock. Upright, 80% opacity, screen blend, laid out by glyph ink (see below) | `NunitoFamily` (drawn in `BoldClock`) |
+| Bold clock digits | Fredoka Bold (700, its heaviest) | Only the Bold clock (StandBy Build 1: rounded display digits). Leaning, 80% opacity, screen blend, laid out by glyph ink (see below) | `AuraDockTypography.BoldDigits`, `FredokaFamily` (drawn in `BoldClock`) |
 | Display numbers | Host Grotesk ExtraBold / Bold | Everywhere else a big number or date shows on the dock: Classic's day number and weekday, temperatures, the Minimal and Productivity clocks and the clock widget | `DisplayGrotesk` (`DockDayNumber`, `DockTemperature`, `ClockDisplay`, ...) |
 | Title | Mona Sans ExtraBold | 32–36 / 1.1 | `ScreenTitle` (34), `StepTitle` (32), `Greeting` (40), `WelcomeTitle` (48) |
 | Section | Mona Sans Bold | 22 | `Section` |
@@ -49,7 +49,7 @@ The dock's text is warm near-white, not grey (B10). Day is the lit dock; night s
 | Secondary | Inter Regular | 15, `#A3A3A3` | `Secondary` |
 | Caption | Inter Medium | 13 | `Caption` |
 
-Sentence case everywhere. No Apple fonts. Few words, big type. Mona Sans, Host Grotesk (heaviest weight ExtraBold) and Nunito (SIL OFL) are bundled in `res/font/`; their licences are in `docs/licenses/`.
+Sentence case everywhere. No Apple fonts. Few words, big type. Mona Sans, Host Grotesk (heaviest weight ExtraBold), Fredoka and Nunito (SIL OFL; Nunito is no longer drawn) are bundled in `res/font/`; their licences are in `docs/licenses/`.
 
 ## Components
 

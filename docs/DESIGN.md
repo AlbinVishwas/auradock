@@ -22,7 +22,7 @@ Handoffs live in `docs/design/handoff/` (see its README).
 | What | Where |
 |---|---|
 | Colours | `ui/theme/Color.kt`: `AuraDockPalette` (the raw colours) and `AuraDockColors` (what each is used for) |
-| Type | `ui/theme/Type.kt`: `AuraDockTypography` (the scale), `NunitoFamily`, `InterFamily` |
+| Type | `ui/theme/Type.kt`: `AuraDockTypography` (the scale), `FredokaFamily` (Bold's digits), `InterFamily`; `dockCaps()` for dock labels |
 | Spacing, radii, sizes | `ui/theme/Dimens.kt`: `AuraDockSpacing`, `AuraDockRadii`, `AuraDockSizes`, plus layout numbers for the dock |
 | Motion | `ui/theme/Motion.kt`: `AuraDockMotion` (durations, easing, springs) |
 | Theme entry point | `ui/theme/AuraDockTheme.kt` (wires the tokens into Material) |
@@ -87,8 +87,12 @@ The dock moves between pages and faces, and edits in place. The model:
   World). World is listed only while its remote flag is on. The list does not wrap: past either end the face settles back.
 - **Vertical swipes on Widgets** still change the Split stacks, as before.
 - **Opening.** The dock opens on the last page and face used (defaults: Clocks, Bold). The Templates gallery's "Use this dock" sets the page and face.
-- **Edit mode.** A long press opens it (not a menu sheet): the face shrinks into a rounded card on a raised ground, with the template name
-  above and the actions below. It closes on Done, Back, a tap outside, or after 5 s with no touch.
+- **Edit mode** (StandBy Build 1). A long press opens it (not a menu sheet): the face shrinks into a 28 dp card on the lifted ground
+  (`EditSurface`, #121212), with Cancel and Done pills in the top corners, the face name in caps above the card, and under it Bold's eleven
+  colour dots (`AccentDots`) and the actions as small text buttons. Done, Back, a tap outside or 5 s with no touch close it and keep the
+  colour; Cancel puts back the colour in use when it opened. Tokens: `AuraDockEdit`, `AuraDockMotion.editSpring()`.
+- **Labels and page dots.** Dock section labels are `AuraDockTypography.DockLabel` (Inter SemiBold 13, tracked) with the text in `dockCaps()`.
+  Split's stack dots are 5 dp on the outer edge, near-white and 35%, shown while touching and for `PageDotsHold` (1 s) after.
 - **Minute roll.** On Bold, only the digits that change roll up. On the other clocks the roll stays inside each clock's own line.
 
 All motion tokens live in `ui/theme/Motion.kt`, in the "StandBy motion" block. [design/MOTION_STUDY.md](design/MOTION_STUDY.md) is the source for

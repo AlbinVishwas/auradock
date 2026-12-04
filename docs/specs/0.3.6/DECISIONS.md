@@ -76,3 +76,18 @@ One line each, for review. "Main" is the principal session; agents' decisions ar
 - Store screenshots were taken by day (time zone set to New York for the capture, then put back) so they show the warmer day text.
 - "A focus session" is shown as the Focus face during a docked session. The session line appears only after two minutes, so it is not in the shot.
 - The feature graphic uses the mark from `docs/brand/`, Mona Sans ExtraBold and Inter from `res/font/`, on black, with the style guide's #A3A3A3 for the line.
+
+## StandBy Build 1 (docs/specs/STANDBY_BUILDS.md; agent)
+- Four accents added, two tones each like the others: Red #EB2D3A / #FF6B73, Yellow #FFD60A / #FFE566, Green #5BD13D / #9BE57F, Cyan #22C6E8 / #7ADDF2.
+  Fixed order, warm to cool with Mono last: Red, Coral, Amber, Yellow, Green, Mint, Cyan, Blue, Violet, Pink, Mono. Saved by name, so every old choice still reads back; Coral stays the default.
+- `editSpring()` is damping 1, stiffness 600: a critically damped spring is within 1% of rest at ωt ≈ 6.6, so 600 settles in about 270 ms (a unit test checks 240–300 ms and no overshoot).
+- The name, pills and actions fade in over the last 30% of the entry's travel (position, not time). The dot row starts when they do and rises 16 dp over `PickerIn`.
+- Edit mode's rows under the card sit just below it, or higher on a short screen so the actions are never cut off: dots (32 dp row, the ring's size) then the actions (24 dp row). A tap anywhere under the card stays there and does not close.
+- Cancel is the only control that reverts: it puts back the colour in use when edit mode opened (through the same `setBoldPalette`, so the digits crossfade back) and closes like Done. The controller is unchanged: Cancel and Done both close through `dismiss()`.
+- The colour dots stay on Bold only, as before; every face gets them in Build 2.
+- Exit dock is now a plain text action like the others (no accent pill); `DockMenuPill` is replaced by edit mode's own pill and action.
+- The gallery's dots show all eleven, smaller (20 dp, 8 dp apart, 28 x 44 dp touch targets), so they fit a 412 dp portrait phone; a narrower phone scrolls the row.
+- Face swipes dim to `FaceDimMin` (0.4); pages keep `PageDimMin` (0.3). `PageEnterOffset` (0.15) is back: the incoming page slides in from 15% of the width, underneath, with square corners; only the outgoing page shrinks and rounds.
+- Bold's digits are Fredoka Bold. The ink-centred layout, overlap, colon and lean constants are unchanged (the layout measures each glyph's ink, so it follows the new shapes); to be checked on the A55. The onboarding illustration's clock uses the same face.
+- Dock labels in caps: Focus and Productivity's "NEXT", "TODAY", "UP NEXT"; Split's "UP NEXT", "TODAY" (now a label in the tertiary tone instead of a 26 sp title) and "FOCUS". `SplitUpNextLabel` and `SplitTasksTitle` were removed.
+- Split's page dots show while a finger drags the stack (not for a settle on its own) and fade out 1 s after it lifts. `IndicatorDot` and `IndicatorHoldMillis` moved to `AuraDockStackDots.Dot` and `AuraDockMotion.PageDotsHold`.

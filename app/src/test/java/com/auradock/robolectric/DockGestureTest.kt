@@ -143,13 +143,13 @@ class DockGestureTest {
     @Test
     fun `a vertical swipe on Split changes the half and opens no menu`() {
         host(DockTemplate.SPLIT, splitTasksThenFocus)
-        rule.onNodeWithText("Today").assertExists()
+        rule.onNodeWithText("TODAY").assertExists()
         rule.onRoot().performTouchInput {
             swipe(start = Offset(width * 0.25f, height * 0.75f), end = Offset(width * 0.25f, height * 0.2f), durationMillis = 300)
         }
         rule.waitForIdle()
-        rule.onNodeWithText("Today").assertDoesNotExist()
-        rule.onNodeWithText("Focus").assertExists()
+        rule.onNodeWithText("TODAY").assertDoesNotExist()
+        rule.onNodeWithText("FOCUS").assertExists()
         assertFalse(menu.menu.value.open)
         assertTrue(toggled.isEmpty())
     }

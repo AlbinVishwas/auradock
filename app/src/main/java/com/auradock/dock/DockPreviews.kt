@@ -150,18 +150,18 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
         com.auradock.dock.menu.DockEditFrame(open = { true }, startSettled = true) { DockContent(template, PreviewData.dockFull) }
         com.auradock.dock.menu.DockEditOverlay(
             state = menu, onAction = {}, onDone = {}, onTouched = {}, onGone = {},
-            palette = com.auradock.ui.theme.BoldPalette.entries.first(), startSettled = true
+            palette = com.auradock.ui.theme.BoldPalette.default, startSettled = true
         )
     }
 }
 
-/** Edit mode on the Widgets page with Focus on: Exit dock, Undo focus, Edit widgets and Done. */
+/** Edit mode on the Widgets page with Focus on: Cancel and Done above, "SPLIT", and the actions Exit dock, Undo focus and Edit widgets. */
 @PreviewLandscape @Composable private fun DockMenuThreeActions() = AuraDockTheme { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 
-/** Edit mode on Bold with Focus off: the colour dots, Exit dock and Done. */
+/** Edit mode on Bold with Focus off: Cancel and Done, "BOLD", the eleven colour dots with Coral ringed, and Exit dock. */
 @PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
 
-/** The menu in the screensaver when the phone is held upright: the whole dock and the sheet turned together. */
+/** Edit mode in the screensaver when the phone is held upright: the whole dock and its controls turned together. */
 @PreviewPortrait @Composable private fun DockMenuRotated() = AuraDockTheme {
     RotatedContent(90) { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 }

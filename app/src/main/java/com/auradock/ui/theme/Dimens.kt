@@ -32,6 +32,8 @@ object AuraDockRadii {
     val card: Dp = 24.dp
     val cardLarge: Dp = 24.dp
     val widget: Dp = 28.dp
+    /** StandBy shared rule: cards and widgets on the dock (edit mode's face card) round to 28 dp. Moving pages use [AuraDockMotion.PageCornerMax]. */
+    val dockCard: Dp = 28.dp
     /** The top corners of a bottom sheet: 28 dp. */
     val sheet: Dp = 28.dp
     /** An app icon's rounded tile: 28 dp across, with this corner. */
@@ -299,10 +301,14 @@ object AuraDockBold {
     val SafeSide = AuraDockDockLayout.screenPadding
     val SafeVertical = AuraDockDockLayout.safeVertical
 
-    /** The colour dots under the Bold card in the gallery: a 28 dp dot in a 44 dp touch target (the row starts that far in, so the dots line up with the text). */
-    val PaletteDot = 28.dp
+    /**
+     * The colour dots under the Bold card in the gallery: eleven 20 dp dots 8 dp apart, each in a 28 x 44 dp touch target (the row starts half
+     * a gap in, so the dots line up with the text). Smaller than edit mode's so all eleven fit a portrait phone.
+     */
+    val PaletteDot = 20.dp
+    val PaletteDotGap = 8.dp
     val PaletteHit = 44.dp
-    val PaletteDotRoom = (44 - 28).dp / 2
+    val PaletteDotRoom = PaletteDotGap / 2
 
     /** The notification strip sits this far under the clock's area. */
     val StripGap = 22.dp
@@ -310,6 +316,36 @@ object AuraDockBold {
     val StripIconGap = 10.dp
     /** Space between the notification line and the held-for-you caption under it. */
     val StripLineGap = 6.dp
+}
+
+/**
+ * StandBy edit mode (STANDBY_BUILDS Build 1): the face card, the Cancel and Done pills in the top corners, the face name above the card,
+ * and under it the row of colour dots and the small text actions.
+ */
+object AuraDockEdit {
+    /** The face card's corners on screen. */
+    val CardCorner: Dp = AuraDockRadii.dockCard
+    /** The pills sit this far in from the left and right edges, centred in the band above the card. */
+    val CornerInset: Dp = AuraDockSpacing.lg
+    /** Colour dots: 22 dp, 14 dp apart; the picked one has a 2 dp ring with a 3 dp gap. */
+    val Dot: Dp = 22.dp
+    val DotGap: Dp = 14.dp
+    val RingStroke: Dp = 2.dp
+    val RingGap: Dp = 3.dp
+    /** The ring's outer size, which is also the dots row's height (and each dot's touch height). */
+    val RingSize: Dp = Dot + (RingGap + RingStroke) * 2
+    /** The small text actions under the dots: their row's height (each action is a touch target this high). */
+    val ActionHeight: Dp = 24.dp
+    /** Space between the actions. */
+    val ActionGap: Dp = AuraDockSpacing.lg
+    /** The rows under the card start this far below it (or higher, so they always fit on the screen). */
+    val RowsGap: Dp = AuraDockSpacing.xxs
+}
+
+/** Page dots (STANDBY_BUILDS shared rules): vertical on the outer edge, 5 dp; the current one near-white, the others at 35%. */
+object AuraDockStackDots {
+    val Dot: Dp = 5.dp
+    const val OtherAlpha = 0.35f
 }
 
 /** The Split dock (frames SplitDock-*): each half is 405 x 364, laid out in the frames' 915 x 412. */
@@ -326,11 +362,9 @@ object AuraDockSplit {
     const val IncomingSlope = 1.5f
     val BlurMax = 10.dp
 
-    /** The dots that show where you are in a stack: 6 dp, 8 apart, 16 from the screen edge. */
-    val IndicatorDot = 6.dp
+    /** The dots that show where you are in a stack: [AuraDockStackDots.Dot], 8 apart, 16 from the screen edge (the outer edge of each half). */
     val IndicatorGap = 8.dp
     val IndicatorInset = 16.dp
-    const val IndicatorHoldMillis = 1400
 
     /** With a notification the halves scale to 85% and rise 14 dp. */
     const val NotificationScale = 0.85f

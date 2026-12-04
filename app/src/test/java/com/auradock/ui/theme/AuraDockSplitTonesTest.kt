@@ -38,6 +38,6 @@ class AuraDockSplitTonesTest {
         assertEquals(Color(0xFFFF8F86), AuraDockColors.CoralLight)
         assertEquals(listOf(Color(0xFFFF5A4E), Color(0xFFFF8F86)), BoldPalette.Coral.tones)
         assertEquals(listOf(Color(0xFFEDEDED), Color(0xFFBDBDBD)), BoldPalette.Mono.tones)
-        assertEquals(7, BoldPalette.entries.size)
+        assertEquals(11, BoldPalette.entries.size) // StandBy Build 1: eleven accents, the seven before unchanged
     }
 }
