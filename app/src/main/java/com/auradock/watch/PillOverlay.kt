@@ -14,7 +14,6 @@ import android.util.Log
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -115,7 +114,7 @@ class PillOverlay(
 
     private companion object {
         const val TAG = "DockWatcher"
-        const val EXIT_MS = 400L
+        val EXIT_MS = AuraDockMotion.Slow.toLong()
     }
 }
 
@@ -128,8 +127,8 @@ internal fun PillContent(pill: Pill?, visible: Boolean, onTap: () -> Unit, onCan
 
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically(AuraDockMotion.softSpring()) { it } + fadeIn(tween(AuraDockMotion.Fast)),
-        exit = slideOutVertically(tween(AuraDockMotion.Standard)) { it } + fadeOut(tween(AuraDockMotion.Standard))
+        enter = slideInVertically(AuraDockMotion.softSpring()) { it } + fadeIn(AuraDockMotion.tween(AuraDockMotion.Fast)),
+        exit = slideOutVertically(AuraDockMotion.tween(AuraDockMotion.Standard)) { it } + fadeOut(AuraDockMotion.tween(AuraDockMotion.Standard))
     ) {
         Surface(
             color = AuraDockColors.PillBackground,

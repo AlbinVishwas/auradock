@@ -6,8 +6,6 @@ import com.auradock.ui.theme.AuraDockSpacing
 import com.auradock.ui.theme.AuraDockMotion
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,21 +46,21 @@ fun DockAnimation(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         while (true) {
             ring.snapTo(0f)
-            if (frame == 1) ring.animateTo(1f, tween(AuraDockMotion.IllustrationFrame, easing = LinearEasing))
+            if (frame == 1) ring.animateTo(1f, AuraDockMotion.tween(AuraDockMotion.IllustrationFrame, AuraDockMotion.EasingLinear))
             else delay(AuraDockMotion.IllustrationFrame.toLong())
             frame = (frame + 1) % 3
         }
     }
     Column(modifier = modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
         Box(Modifier.fillMaxWidth().height(AuraDockIllustration.height), contentAlignment = Alignment.Center) {
-            Crossfade(targetState = frame, animationSpec = tween(AuraDockMotion.Slow), label = "dockFrame") { shown ->
+            Crossfade(targetState = frame, animationSpec = AuraDockMotion.tween(AuraDockMotion.Slow), label = "dockFrame") { shown ->
                 Box(Modifier.fillMaxWidth().height(AuraDockIllustration.height), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxWidth().height(AuraDockIllustration.height)) { drawFrame(shown, ring.value) }
                     if (shown == 2) Text("10:42", color = AuraDockColors.OnBackground, style = AuraDockTypography.IllustrationClock)
                 }
             }
         }
-        Crossfade(targetState = frame, animationSpec = tween(AuraDockMotion.Slow), label = "dockCaption") {
+        Crossfade(targetState = frame, animationSpec = AuraDockMotion.tween(AuraDockMotion.Slow), label = "dockCaption") {
             Text(CAPTIONS[it], style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
         }
     }

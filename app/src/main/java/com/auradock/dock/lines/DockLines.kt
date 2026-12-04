@@ -128,7 +128,7 @@ fun MeetingDockLine(meeting: MeetingCountdown, dimmed: Boolean, modifier: Modifi
         initialValue = 1f,
         targetValue = AuraDockDockLayout.MeetingPulseLow,
         animationSpec = infiniteRepeatable(
-            animation = tween(AuraDockMotion.MeetingPulse / 2, easing = FastOutSlowInEasing),
+            animation = AuraDockMotion.tween(AuraDockMotion.MeetingPulse / 2),
             repeatMode = RepeatMode.Reverse
         ),
         label = "meetingAlpha"

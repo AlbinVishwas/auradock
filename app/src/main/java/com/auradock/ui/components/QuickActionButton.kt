@@ -4,7 +4,6 @@ import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockRadii
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -51,8 +50,8 @@ fun QuickActionButton(
     val resolvedContentColor = if (isActive) AuraDockColors.OnAccent else contentColor
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
-        animationSpec = tween(durationMillis = AuraDockMotion.Press),
+        targetValue = if (isPressed) AuraDockMotion.PressScale else 1f,
+        animationSpec = AuraDockMotion.tween(AuraDockMotion.Press),
         label = "buttonScale"
     )
 

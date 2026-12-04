@@ -77,6 +77,24 @@ object AuraDockMotion {
     /** The scrim behind a sheet fades to this much black. */
     const val ScrimAlpha = 0.6f
 
+    /** The scrim behind a sheet fades in and out over this long (the sheet itself moves on [pageSpring]). */
+    const val ScrimFade = 260
+
+    /** An app screen that is replaced recedes to this scale while it fades out (the dock's own morph is separate). */
+    const val ScreenRecedeScale = 0.96f
+
+    /** An app screen that arrives rises in from this far below, in dp, while it fades in. */
+    const val ScreenRiseDp = 16
+
+    /** A pressed button shrinks to this scale. */
+    const val PressScale = 0.97f
+
+    /** Burn-in protection: one full drift cycle takes ten minutes. */
+    const val BurnInPeriod = 600_000
+
+    /** Burn-in protection: the vertical drift's cycle is this share of the horizontal one's, so the path never repeats exactly. */
+    const val BurnInYShare = 0.75f
+
     val Easing = FastOutSlowInEasing
     val EasingLinear = LinearEasing
     val EasingEmphasized = CubicBezierEasing(0.2f, 0f, 0f, 1f)
