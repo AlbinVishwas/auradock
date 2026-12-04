@@ -21,3 +21,9 @@ sentry.properties
 posthog.properties
 *.pem
 .env
+
+# Reference footage and frames from other people's videos: study only, never commit
+docs/design/reference/
+
+# Signed release bundles (built locally, uploaded by hand)
+dist/
