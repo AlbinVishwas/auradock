@@ -79,6 +79,7 @@ class StandbyViewModel @Inject constructor(
     private val sessions: SessionTracker,
     private val intentions: IntentionRepository,
     private val dockHints: DockHintStore,
+    private val night: com.auradock.dock.night.NightRepository,
     focusStats: FocusStats,
     minuteClock: MinuteClock
 ) : ViewModel() {
@@ -579,6 +580,8 @@ class StandbyViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setTemplate(template: DockTemplate) {
+        // The gallery choice belongs to the charger the phone is on now, which is the one the dock will open on.
+        templateRepository.setChargerType(com.auradock.dock.currentChargerType(context))
         templateRepository.select(template)
         events.log(AnalyticsEvents.TEMPLATE_CHANGED, com.auradock.analytics.templateChangeDetail(template, com.auradock.analytics.TemplateChangeSource.GALLERY))
     }
@@ -604,6 +607,10 @@ class StandbyViewModel @Inject constructor(
         interestJob?.cancel()
         _interestMessage.value = null
     }
+
+    /** "Red night mode" (Focus settings): Auto, Always or Off; saved on the phone. */
+    val nightMode: StateFlow<com.auradock.dock.night.NightMode> = night.mode
+    fun setNightMode(mode: com.auradock.dock.night.NightMode) = night.setMode(mode)
 
     /** "Share crash reports" (Setup): on by default; turning it off stops all Sentry sending at once. */
     private val _shareCrashReports = MutableStateFlow(com.auradock.monitoring.Monitoring.isSharing(context))

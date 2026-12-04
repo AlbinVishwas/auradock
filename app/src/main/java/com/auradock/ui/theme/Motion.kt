@@ -151,4 +151,7 @@ object AuraDockMotion {
 
     /** §6 Picking a colour swaps it almost at once. */
     const val ColourSwap = 80
+
+    /** Red night mode: the whole screen fades through the red colour filter, in and out, over two seconds. Slow on purpose, so it never startles. */
+    const val NightFade = 2000
 }

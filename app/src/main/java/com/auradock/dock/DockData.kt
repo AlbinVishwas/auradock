@@ -52,7 +52,8 @@ class DockData @Inject constructor(
     private val splitRepository: com.auradock.dock.split.SplitRepository,
     private val nowPlayingRepository: com.auradock.dock.split.NowPlayingRepository,
     private val tasks: TaskRepository,
-    private val events: com.auradock.analytics.EventLog
+    private val events: com.auradock.analytics.EventLog,
+    private val night: com.auradock.dock.night.NightRepository
 ) {
     /** The focus session going on now, for the dock's ring and its "held for you" line. */
     val session: StateFlow<LiveSession?> = sessionTracker.live
@@ -68,6 +69,18 @@ class DockData @Inject constructor(
 
     /** Where the dock is (the page, and the face on the Clocks page). The dock opens here. */
     val nav: StateFlow<com.auradock.dock.nav.DockNavState> = templateRepository.nav
+
+    /**
+     * The dock just opened: remember its page and face for the charger the phone is on (wired, wireless; not charging counts as wired).
+     * Called before the dock draws, so it opens on that charger's place.
+     */
+    fun dockOpened(): ChargerType = currentChargerType(context).also(templateRepository::setChargerType)
+
+    /** True while the dock is drawn in red night mode. The Photos page (Build 3) reads this to hide itself and show Clocks instead. */
+    val nightRed: StateFlow<Boolean> = night.nightRed
+
+    /** A dock is on screen: the light sensor is listened to until the returned function is called. */
+    fun nightDockShown(): () -> Unit = night.dockShown()
 
     /** A page swipe on the dock: saved, and logged as `template_changed` from `dock_swipe` (Split, or the face swiped back to). */
     fun setDockPage(page: com.auradock.dock.nav.DockPage) {

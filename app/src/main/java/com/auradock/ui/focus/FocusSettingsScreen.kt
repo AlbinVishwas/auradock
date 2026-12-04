@@ -55,6 +55,8 @@ import com.auradock.ui.onboarding.PermissionCard
 import com.auradock.ui.onboarding.SetupPermission
 import androidx.compose.material3.Surface
 import com.auradock.ui.components.AuraSwitch
+import androidx.compose.foundation.selection.selectable
+import com.auradock.dock.night.NightMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -90,7 +92,9 @@ data class FocusSettingsUiState(
     val showMessageText: Boolean,
     val dockFromAnywhere: Boolean,
     val overlayGranted: Boolean,
-    val vip: VipUiState = VipUiState()
+    val vip: VipUiState = VipUiState(),
+    /** "Red night mode" (Build 7): Auto, Always or Off. */
+    val nightMode: NightMode = NightMode.default
 )
 
 /** What the user can do in Focus settings. */
@@ -102,6 +106,7 @@ data class FocusSettingsActions(
     val onToggleMessageText: (Boolean) -> Unit = {},
     val onToggleDockFromAnywhere: (Boolean) -> Unit = {},
     val onAllowOverlay: () -> Unit = {},
+    val onNightMode: (NightMode) -> Unit = {},
     val vip: VipActions = VipActions(),
     /** Loads an app's icon; null (no icon) is fine, the row then shows a blank. */
     val loadIcon: suspend (String) -> ImageBitmap? = { null }
@@ -202,6 +207,8 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
 
         // Not in the handoff's Focus page: the switch for the pill that starts the dock from any app.
         DockFromAnywhereCard(state.dockFromAnywhere, state.overlayGranted, actions.onToggleDockFromAnywhere, actions.onAllowOverlay)
+
+        NightModeCard(state.nightMode, actions.onNightMode)
 
         if (onOpenSetup != null) {
             val shape = RoundedCornerShape(AuraDockRadii.row)
@@ -404,6 +411,40 @@ private fun AppRow(app: AppEntry, picked: Boolean, enabled: Boolean, loadIcon: s
 internal fun SettingsCard(content: @Composable () -> Unit) {
     Surface(shape = RoundedCornerShape(AuraDockRadii.card), color = AuraDockColors.Surface, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)) { content() }
+    }
+}
+
+/** "Red night mode": the dock turns deep red and dims in a dark room. Auto follows the light sensor; Always and Off ignore it. */
+@Composable
+fun NightModeCard(mode: NightMode, onMode: (NightMode) -> Unit) {
+    SettingsCard {
+        Text(text = "Red night mode", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
+        Text(
+            text = "In a dark room the dock turns deep red and the screen drops to its lowest brightness, so it does not light the room. " +
+                "Auto uses the light sensor.",
+            style = AuraDockTypography.Meta,
+            color = AuraDockColors.OnSurfaceVariant,
+            modifier = Modifier.padding(top = AuraDockSpacing.xs)
+        )
+        Row(
+            modifier = Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs),
+            horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
+        ) {
+            NightMode.entries.forEach { option ->
+                val selected = option == mode
+                Box(
+                    modifier = Modifier
+                        .height(AuraDockSizes.appChip)
+                        .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
+                        .background(if (selected) AuraDockColors.Accent else AuraDockColors.Field)
+                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onMode(option) })
+                        .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(text = option.label, style = AuraDockTypography.ChipLabel, color = if (selected) AuraDockColors.OnAccent else AuraDockColors.OnBackground)
+                }
+            }
+        }
     }
 }
 
