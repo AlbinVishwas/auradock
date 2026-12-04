@@ -580,7 +580,7 @@ class StandbyViewModel @Inject constructor(
 
     fun setTemplate(template: DockTemplate) {
         templateRepository.select(template)
-        events.log(AnalyticsEvents.TEMPLATE_CHANGED, template.name)
+        events.log(AnalyticsEvents.TEMPLATE_CHANGED, com.auradock.analytics.templateChangeDetail(template, com.auradock.analytics.TemplateChangeSource.GALLERY))
     }
 
     private val _interestMessage = MutableStateFlow<ComingSoonTemplate?>(null)

@@ -44,14 +44,15 @@ class DockData @Inject constructor(
     notificationRepository: NotificationRepository,
     focusSettings: FocusSettings,
     private val minuteClock: MinuteClock,
-    templateRepository: TemplateRepository,
+    private val templateRepository: TemplateRepository,
     private val weatherRepository: WeatherRepository,
     taskRepository: TaskRepository,
     sessionTracker: SessionTracker,
     private val intentions: IntentionRepository,
     private val splitRepository: com.auradock.dock.split.SplitRepository,
     private val nowPlayingRepository: com.auradock.dock.split.NowPlayingRepository,
-    private val tasks: TaskRepository
+    private val tasks: TaskRepository,
+    private val events: com.auradock.analytics.EventLog
 ) {
     /** The focus session going on now, for the dock's ring and its "held for you" line. */
     val session: StateFlow<LiveSession?> = sessionTracker.live
@@ -64,6 +65,27 @@ class DockData @Inject constructor(
     fun setIntentionDone(done: Boolean) { intentions.setDone(done) }
 
     val selectedTemplate: StateFlow<DockTemplate> = templateRepository.selected
+
+    /** Where the dock is (the page, and the face on the Clocks page). The dock opens here. */
+    val nav: StateFlow<com.auradock.dock.nav.DockNavState> = templateRepository.nav
+
+    /** A page swipe on the dock: saved, and logged as `template_changed` from `dock_swipe` (Split, or the face swiped back to). */
+    fun setDockPage(page: com.auradock.dock.nav.DockPage) {
+        templateRepository.setPage(page)
+        logTemplateChange(templateRepository.selected.value, com.auradock.analytics.TemplateChangeSource.DOCK_SWIPE)
+    }
+
+    /** A face swipe on the dock's Clocks page. */
+    fun setDockFace(face: DockTemplate) {
+        templateRepository.setFace(face)
+        logTemplateChange(face, com.auradock.analytics.TemplateChangeSource.DOCK_SWIPE)
+    }
+
+    /** A colour dot in edit mode: the same saved choice as the dots under the Bold card in Templates. */
+    fun setBoldPalette(palette: com.auradock.ui.theme.BoldPalette) = templateRepository.selectBoldPalette(palette)
+
+    private fun logTemplateChange(template: DockTemplate, source: com.auradock.analytics.TemplateChangeSource) =
+        events.log(com.auradock.analytics.AnalyticsEvents.TEMPLATE_CHANGED, com.auradock.analytics.templateChangeDetail(template, source))
 
     /** The Split dock's two stacks, and the days of this month with events (read every 15 minutes). */
     val splitStacks = splitRepository.stacks

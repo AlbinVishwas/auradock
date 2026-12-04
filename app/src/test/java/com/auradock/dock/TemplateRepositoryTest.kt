@@ -74,4 +74,33 @@ class TemplateRepositoryTest {
         verify(editor).putString("dock_template", "MINIMAL")
         verify(editor).apply()
     }
+
+    // ── 0.3.6: pages and faces ────────────────────────────────────────────────
+
+    @Test
+    fun `a saved Split from 0_3_5 opens the Widgets page with Bold as the face`() {
+        val repo = repoWithStored("SPLIT")
+        assertEquals(com.auradock.dock.nav.DockPage.WIDGETS, repo.nav.value.page)
+        assertEquals(DockTemplate.BOLD, repo.nav.value.face)
+        assertEquals(DockTemplate.SPLIT, repo.selected.value)
+    }
+
+    @Test
+    fun `choosing Split in the gallery keeps the face for when you swipe back to the clocks`() {
+        val repo = repoWithStored("WORLD")
+        repo.select(DockTemplate.SPLIT)
+        assertEquals(DockTemplate.SPLIT, repo.selected.value)
+        assertEquals(DockTemplate.WORLD, repo.nav.value.face)
+        repo.setPage(com.auradock.dock.nav.DockPage.CLOCKS)
+        assertEquals(DockTemplate.WORLD, repo.selected.value)
+    }
+
+    @Test
+    fun `a face swipe saves the face and the page`() {
+        val repo = repoWithStored(null)
+        repo.setFace(DockTemplate.CLASSIC)
+        assertEquals(DockTemplate.CLASSIC, repo.selected.value)
+        verify(editor).putString("dock_face", "CLASSIC")
+        verify(editor).putString("dock_page", "CLOCKS")
+    }
 }

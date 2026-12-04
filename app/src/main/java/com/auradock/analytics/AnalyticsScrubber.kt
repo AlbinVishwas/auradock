@@ -44,7 +44,8 @@ object AnalyticsScrubber {
      * valid for `template_interest` and never for `template_changed`.
      */
     val EVENT_CODES: Map<String, Map<String, Set<String>>> = mapOf(
-        AnalyticsEvents.TEMPLATE_INTEREST to mapOf("template" to setOf("github", "claude_usage"))
+        AnalyticsEvents.TEMPLATE_INTEREST to mapOf("template" to setOf("github", "claude_usage")),
+        AnalyticsEvents.TEMPLATE_CHANGED to mapOf("source" to TemplateChangeSource.entries.map { it.code }.toSet())
     )
 
     /** Keys whose value is a count. */
@@ -60,7 +61,7 @@ object AnalyticsScrubber {
         AnalyticsEvents.PERMISSION_SKIPPED to setOf("permission"),
         AnalyticsEvents.SCREENSAVER_SET to emptySet(),
         AnalyticsEvents.FIRST_DOCK to setOf("source"),
-        AnalyticsEvents.TEMPLATE_CHANGED to setOf("template"),
+        AnalyticsEvents.TEMPLATE_CHANGED to setOf("template", "source"),
         AnalyticsEvents.TEMPLATE_INTEREST to setOf("template"),
         AnalyticsEvents.SESSION_START to setOf("source"),
         AnalyticsEvents.SESSION_END to setOf("duration"),
@@ -110,7 +111,12 @@ object AnalyticsScrubber {
         AnalyticsEvents.ONBOARDING_STEP -> mapOf("step" to detail?.lowercase())
         AnalyticsEvents.PERMISSION_GRANTED, AnalyticsEvents.PERMISSION_SKIPPED -> mapOf("permission" to detail?.lowercase())
         AnalyticsEvents.FIRST_DOCK, AnalyticsEvents.SESSION_START -> mapOf("source" to detail?.lowercase())
-        AnalyticsEvents.TEMPLATE_CHANGED, AnalyticsEvents.TEMPLATE_INTEREST -> mapOf("template" to detail?.lowercase())
+        AnalyticsEvents.TEMPLATE_INTEREST -> mapOf("template" to detail?.lowercase())
+        AnalyticsEvents.TEMPLATE_CHANGED -> {
+            // "BOLD:dock_swipe" since 0.3.6; a bare "BOLD" (older rows) has no source.
+            val parts = detail?.split(":").orEmpty()
+            mapOf("template" to parts.getOrNull(0)?.lowercase(), "source" to parts.getOrNull(1)?.lowercase())
+        }
         AnalyticsEvents.SESSION_END -> mapOf("duration" to detail?.toLongOrNull()?.let { DurationBucket.of(it).code })
         AnalyticsEvents.WIDGET_ADDED, AnalyticsEvents.WIDGET_REMOVED -> {
             val parts = detail?.split(":").orEmpty()
@@ -121,3 +127,9 @@ object AnalyticsScrubber {
         else -> emptyMap()
     }
 }
+
+/** Where a `template_changed` came from (0.3.6): a swipe on the dock, or the Templates gallery. */
+enum class TemplateChangeSource(val code: String) { DOCK_SWIPE("dock_swipe"), GALLERY("gallery") }
+
+/** The local event log's detail for `template_changed`: the template and where the change came from, as `BOLD:dock_swipe`. */
+fun templateChangeDetail(template: com.auradock.dock.DockTemplate, source: TemplateChangeSource): String = "${template.name}:${source.code}"

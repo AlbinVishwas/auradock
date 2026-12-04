@@ -31,6 +31,7 @@ import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import com.auradock.weather.usableAt
 import com.auradock.dock.menu.DockMenuController
+import com.auradock.dock.nav.DockPager
 import com.auradock.ui.components.rememberTick
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -116,6 +117,10 @@ fun DockScreen(
     val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
     val focusOffNotice by (menu?.focusOffNotice ?: remember { MutableStateFlow(false) }).collectAsState()
     val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
+    val menuOpen = (menu?.menu ?: remember { MutableStateFlow(com.auradock.dock.menu.DockMenuState()) }).collectAsState().value.open
+    val nav by dockData.nav.collectAsState()
+    // The faces on offer are read once per dock: the World flag does not change under a dock that is showing.
+    val faces = remember { com.auradock.dock.nav.clockFaces() }
     val stripShowing = notifications.isNotEmpty()
     LaunchedEffect(menu, visible, prompt, stripShowing) {
         menu?.onDockConditions(showing = visible, promptShowing = prompt != null, stripShowing = stripShowing)
@@ -123,8 +128,17 @@ fun DockScreen(
 
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
+            // StandBy navigation (Widgets ⟷ Clocks, faces up and down), inside the burn-in drift.
+            DockPager(
+                nav = nav,
+                faces = faces,
+                enabled = !menuOpen && splitEditing == null && prompt == null,
+                onPage = dockData::setDockPage,
+                onFace = dockData::setDockFace,
+                modifier = drift.fillMaxSize()
+            ) { shown ->
             DockContent(
-                template = template,
+                template = shown,
                 state = DockUiState(timeMillis = time, weather = weather.usableAt(time), events = events, tasks = tasks,
                     notifications = notifications, showMessageText = showText,
                     session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
@@ -141,8 +155,9 @@ fun DockScreen(
                     onSaveIntention = { prompt = null; dockData.saveIntention(it) },
                     onSkipIntention = { prompt = null; dockData.skipIntention() }
                 ),
-                modifier = drift.fillMaxSize()
+                modifier = Modifier.fillMaxSize()
             )
+            }
         }
     }
 }

@@ -12,7 +12,7 @@ package com.auradock.analytics
  * | permission_skipped   | permission                                  |
  * | screensaver_set      | (none)                                      |
  * | first_dock           | source: DOCK_NOW, SCREENSAVER, WATCHER      |
- * | template_changed     | template: BOLD, CLASSIC, ...                |
+ * | template_changed     | template:source, e.g. BOLD:dock_swipe (0.3.6; older rows are just the template) |
  * | template_interest    | template: github, claude_usage              |
  * | session_start        | source                                      |
  * | session_end          | duration_s: whole seconds                   |
