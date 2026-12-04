@@ -65,7 +65,7 @@ fun DockScreen(
     remember(dockData) { dockData.dockOpened() }
     val template by dockData.selectedTemplate.collectAsState()
     val nightRed by dockData.nightRed.collectAsState()
-    val boldPalette by dockData.boldPalette.collectAsState()
+    val accents by dockData.accents.collectAsState()
     val worldHome by dockData.worldHome.collectAsState()
     val worldCities by dockData.worldCities.collectAsState()
     val splitStacks by dockData.splitStacks.collectAsState()
@@ -73,6 +73,8 @@ fun DockScreen(
     val nowPlaying by dockData.nowPlaying.collectAsState()
     val time by dockData.timeMillis.collectAsState(initial = dockData.currentTimeMillis())
     val weather by dockData.weather.collectAsState()
+    // The next alarm (Digital's column, Float on Bold): read while the dock shows, each minute and when the system says it changed.
+    val nextAlarm = rememberNextAlarm(time, dockData::nextAlarm)
     val events by dockData.todayEvents.collectAsState(initial = emptyList())
     val tasks by dockData.todayTasks.collectAsState(initial = emptyList())
     val notifications by dockData.stripNotifications.collectAsState(initial = emptyList())
@@ -161,7 +163,7 @@ fun DockScreen(
                     notifications = notifications, showMessageText = showText,
                     session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
                     lines = DockLines(resume = resume, meeting = meetingCountdown(events, time), intention = intentionNow),
-                    intentionPrompt = prompt, boldPalette = boldPalette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint,
+                    intentionPrompt = prompt, accents = accents, nextAlarmMillis = nextAlarm, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing), hint = hint,
                     focusOffNotice = focusOffNotice),
                 actions = DockActions(
                     touch = touch,

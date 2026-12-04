@@ -187,9 +187,27 @@ class DockEditModeTest {
     }
 
     @Test
-    fun `other faces have no colour dots`() {
-        host(template = DockTemplate.MINIMAL)
+    fun `Split has no colour dots`() {
+        host(template = DockTemplate.SPLIT)
         rule.onNodeWithContentDescription("${BoldPalette.Blue.label} colour").assertDoesNotExist()
+    }
+
+    @Test
+    fun `every clock face shows the dots (StandBy Build 2)`() {
+        host(template = DockTemplate.MINIMAL, focusOn = false)
+        rule.onNodeWithContentDescription("${BoldPalette.Blue.label} colour").assertExists()
+    }
+
+    @Test
+    fun `on Digital a dot picks Digital's accent and Cancel puts Digital's back`() {
+        palette = BoldPalette.Green
+        host(template = DockTemplate.DIGITAL, focusOn = false)
+        rule.onNodeWithContentDescription("Pink colour").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(BoldPalette.Pink), picked)
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(BoldPalette.Pink, BoldPalette.Green), picked)
     }
 
     @Test

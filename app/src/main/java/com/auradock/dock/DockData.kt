@@ -94,8 +94,11 @@ class DockData @Inject constructor(
         logTemplateChange(face, com.auradock.analytics.TemplateChangeSource.DOCK_SWIPE)
     }
 
-    /** A colour dot in edit mode: the same saved choice as the dots under the Bold card in Templates. */
-    fun setBoldPalette(palette: com.auradock.ui.theme.BoldPalette) = templateRepository.selectBoldPalette(palette)
+    /** A colour dot in edit mode, for the face being edited: the same saved choice as the dots under that face's card in Templates. */
+    fun setAccent(template: DockTemplate, accent: BoldPalette) = templateRepository.selectAccent(template, accent)
+
+    /** When the next alarm on the phone rings, or null (read from the system; see [NextAlarm]). */
+    fun nextAlarm(): Long? = readNextAlarm(context)
 
     private fun logTemplateChange(template: DockTemplate, source: com.auradock.analytics.TemplateChangeSource) =
         events.log(com.auradock.analytics.AnalyticsEvents.TEMPLATE_CHANGED, com.auradock.analytics.templateChangeDetail(template, source))
@@ -124,8 +127,8 @@ class DockData @Inject constructor(
     val worldHome = weatherRepository.place
     val worldCities = templateRepository.worldCities
 
-    /** The Bold clock's colourway. */
-    val boldPalette: StateFlow<BoldPalette> = templateRepository.boldPalette
+    /** Each face's accent. */
+    val accents: StateFlow<FaceAccents> = templateRepository.accents
 
     /** The latest weather (may be old: use usableAt before showing it). */
     val weather: StateFlow<Weather?> = weatherRepository.weather

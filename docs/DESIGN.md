@@ -83,17 +83,21 @@ slide in, like the docking pill) and `calmSpring()` (no overshoot).
 The dock moves between pages and faces, and edits in place. The model:
 
 - **Two pages, side by side.** Widgets (the Split dock) is on the left, Clocks on the right. Swipe left or right to move between them.
-- **Clock faces on the Clocks page.** Swipe up or down through the faces in gallery order (Bold, Classic, Focus, Minimal, Productivity,
-  World). World is listed only while its remote flag is on. The list does not wrap: past either end the face settles back.
+- **Clock faces on the Clocks page.** Swipe up or down through the faces in gallery order (Bold, Digital, Analog, Solar, Classic, Focus,
+  Minimal, Productivity, World). World is listed only while its remote flag is on. The list does not wrap: past either end the face settles back.
 - **Vertical swipes on Widgets** still change the Split stacks, as before.
 - **Opening.** The dock opens on the last page and face used (defaults: Clocks, Bold). The Templates gallery's "Use this dock" sets the page and face.
 - **Edit mode** (StandBy Build 1). A long press opens it (not a menu sheet): the face shrinks into a 28 dp card on the lifted ground
-  (`EditSurface`, #121212), with Cancel and Done pills in the top corners, the face name in caps above the card, and under it Bold's eleven
-  colour dots (`AccentDots`) and the actions as small text buttons. Done, Back, a tap outside or 5 s with no touch close it and keep the
+  (`EditSurface`, #121212), with Cancel and Done pills in the top corners, the face name in caps above the card, and under it the face's eleven
+  accent dots (`AccentDots`; every face but Split, StandBy Build 2) and the actions as small text buttons. Done, Back, a tap outside or 5 s with no touch close it and keep the
   colour; Cancel puts back the colour in use when it opened. Tokens: `AuraDockEdit`, `AuraDockMotion.editSpring()`.
 - **Labels and page dots.** Dock section labels are `AuraDockTypography.DockLabel` (Inter SemiBold 13, tracked) with the text in `dockCaps()`.
   Split's stack dots are 5 dp on the outer edge, near-white and 35%, shown while touching and for `PageDotsHold` (1 s) after.
 - **Minute roll.** On Bold, only the digits that change roll up. On the other clocks the roll stays inside each clock's own line.
+- **Accents and the Build 2 faces.** Each face keeps its own accent (`FaceAccents`, saved as `accent_<TEMPLATE>`; Bold's old `bold_palette` reads as
+  Bold's). Digital (`AuraDockDigital`), Analog (`AuraDockAnalog`) and Solar (`AuraDockSolar`) have their own token blocks in `Dimens.kt`; their
+  colours are `AuraDockColors.Analog*` and `Solar*`, their type `Digital*`, `AnalogNumeral`, `SolarTime` and `FloatAlarm`, and their motion
+  `AnalogStep` (200 ms) and `SolarFadeIn` (600 ms).
 
 All motion tokens live in `ui/theme/Motion.kt`, in the "StandBy motion" block. [design/MOTION_STUDY.md](design/MOTION_STUDY.md) is the source for
 the values. Swipes share one commit rule in `motion/SwipeCommit.kt`: a release past 30% of a page, or a flick of at least 600 dp/s, switches,

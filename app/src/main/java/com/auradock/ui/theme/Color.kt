@@ -90,6 +90,15 @@ object AuraDockPalette {
     val OldGold = Color(0xFFB8892D)
     val AppBlue = Color(0xFF3A4A5A)
     val NightBlue = Color(0xFF151A20)
+
+    // The Solar face's sky (StandBy Build 2): one soft top-to-bottom pair per time of day.
+    val SolarPeach = Color(0xFFFFB48C)
+    val SolarLilac = Color(0xFFA48BD6)
+    val SolarLime = Color(0xFFA6D64B)
+    val SolarCyan = Color(0xFF2EB3CF)
+    val SolarCoral = Color(0xFFFF7A5C)
+    val SolarViolet = Color(0xFF5B3FA8)
+    val SolarDeepBlue = Color(0xFF0C1838)
 }
 
 object AuraDockColors {
@@ -202,6 +211,8 @@ object AuraDockColors {
     val DimDigits = AuraDockPalette.Outline
     val DimColon = AuraDockPalette.Inactive
     val DimLabel = AuraDockPalette.Inactive
+    /** Minimal's colon in a picked accent: the accent at this opacity, about as quiet as [DimColon]. */
+    const val DimAccentAlpha = 0.3f
     /** The notification strip: grey, quieter than anything else. */
     val StripText = DockTextTertiaryDay
     val StripTextDim = AuraDockPalette.Inactive
@@ -219,6 +230,28 @@ object AuraDockColors {
     /** Page dots: the current one near-white, the others the same at [AuraDockStackDots.OtherAlpha]. */
     val PageDotCurrent = DockTextPrimaryDay
     val PageDotOther = DockTextPrimaryDay.copy(alpha = AuraDockStackDots.OtherAlpha)
+
+    // StandBy Build 2 faces. Each face's accent comes from [BoldPalette] (the edit-mode dots); these are the rest.
+    /** Analog: the hour and minute hands, the hour ticks and the numerals; by day and at night. */
+    val AnalogHand = DockTextPrimaryDay
+    val AnalogHandNight = DockTextPrimaryNight
+    val AnalogNumeral = DockTextSecondaryDay
+    val AnalogNumeralNight = DockTextSecondaryNight
+    val AnalogTick = DockTextTertiaryDay
+    val AnalogTickNight = DockTextTertiaryNight
+    /** Solar: the sky's top and bottom colour at dawn, by day, at dusk and at night (blended by the sun's height in between). */
+    val SolarDawnTop = AuraDockPalette.SolarPeach
+    val SolarDawnBottom = AuraDockPalette.SolarLilac
+    val SolarDayTop = AuraDockPalette.SolarLime
+    val SolarDayBottom = AuraDockPalette.SolarCyan
+    val SolarDuskTop = AuraDockPalette.SolarCoral
+    val SolarDuskBottom = AuraDockPalette.SolarViolet
+    val SolarNightTop = AuraDockPalette.SolarDeepBlue
+    val SolarNightBottom = AuraDockPalette.Black
+    /** Solar: the time and the sun or moon glyph, near-white at [AuraDockSolar.TimeAlpha]. */
+    val SolarTime = DockTextPrimaryDay
+    /** Solar: the black the sky fades in from when the face opens. */
+    val SolarFadeFrom = AuraDockPalette.Black
 
     // The docking pill and the onboarding animation
     val PillBackground = AuraDockPalette.Black

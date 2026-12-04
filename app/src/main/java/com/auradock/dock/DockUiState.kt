@@ -32,8 +32,10 @@ data class DockUiState(
     val lines: DockLines = DockLines(),
     /** Set while the morning question is showing: the text to start the field with ("" when there is none). */
     val intentionPrompt: String? = null,
-    /** The Bold clock's colourway. */
-    val boldPalette: BoldPalette = BoldPalette.default,
+    /** Each face's accent (Bold's is its two-tone colourway). */
+    val accents: FaceAccents = FaceAccents(),
+    /** When the next alarm set on the phone rings (epoch millis), or null when none is set. Read only while a dock shows. */
+    val nextAlarmMillis: Long? = null,
     /** The World dock: where home is (null: no location) and the extra cities. */
     val world: WorldUiState = WorldUiState(),
     /** The Split dock: its two stacks and the days of this month with events. */
@@ -42,7 +44,10 @@ data class DockUiState(
     val hint: Boolean = false,
     /** "Focus off for this session" is showing, for a few seconds after Undo focus. */
     val focusOffNotice: Boolean = false
-)
+) {
+    /** The Bold clock's colourway: Bold's accent. */
+    val boldPalette: BoldPalette get() = accents.of(DockTemplate.BOLD)
+}
 
 /** What the Split dock needs besides the time. */
 data class SplitUiState(

@@ -3,6 +3,9 @@ package com.auradock.dock
 /** The dock looks V1 offers. No customization: the user just picks one. */
 enum class DockTemplate(val label: String, val description: String, val shows: String, val bestFor: String) {
     BOLD("Bold", "A giant two-tone clock. Nothing else.", "Time, one message line", "Reading across the room"),
+    DIGITAL("Digital", "Tall, thin digits with the date, weather and next alarm.", "Time, date, temperature, next alarm", "The bedside"),
+    ANALOG("Analog", "A full-height dial with a sweeping second hand.", "Time on a dial", "A calm desk"),
+    SOLAR("Solar", "A soft gradient that follows the sun where you are.", "Time, sun or moon", "Feeling the time of day"),
     CLASSIC("Classic", "Big date, city and temperature.", "Date, city, temperature", "A glance at the day"),
     FOCUS("Focus", "Giant digits, your next event and top task.", "Time, next event, top task", "Working at a desk"),
     MINIMAL("Minimal", "Just the time, dimmed for OLED.", "Time, dimmed", "The bedside at night"),
@@ -13,8 +16,8 @@ enum class DockTemplate(val label: String, val description: String, val shows: S
     companion object {
         val default = BOLD
 
-        /** Templates the gallery offers, Bold first. */
-        private val all = listOf(BOLD, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
+        /** Templates the gallery offers, Bold first, then the StandBy faces (Build 2), then the older ones; Split last. */
+        private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
 
         /** The templates on offer. World can be switched off remotely (feature flag `world_template`; on whenever the flag cannot be read). */
         val available: List<DockTemplate>

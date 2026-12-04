@@ -68,7 +68,6 @@ import androidx.compose.ui.unit.dp
 import com.auradock.intention.IntentionLine
 import com.auradock.screensaver.ScreensaverBanner
 import com.auradock.sessions.SessionSummary
-import com.auradock.ui.theme.BoldPalette
 import com.auradock.sessions.WeeklyFocus
 import com.auradock.sessions.summaryIsFresh
 import com.auradock.ui.viewmodel.CalendarPermissionUiState
@@ -77,7 +76,7 @@ import com.auradock.ui.viewmodel.CalendarPermissionUiState
 data class DashboardUiState(
     val template: DockTemplate,
     val timeMillis: Long,
-    val boldPalette: BoldPalette = BoldPalette.default,
+    val accents: com.auradock.dock.FaceAccents = com.auradock.dock.FaceAccents(),
     val world: com.auradock.dock.world.WorldUiState = com.auradock.dock.world.WorldUiState(),
     val split: com.auradock.dock.SplitUiState = com.auradock.dock.SplitUiState(),
     val weather: Weather? = null,
@@ -188,7 +187,7 @@ fun DashboardScreen(
         BlurIn(index = 3) {
             DockCard(
                 template = state.template,
-                dockState = DockUiState(timeMillis, state.weather, state.events.orEmpty(), tasks.orEmpty(), boldPalette = state.boldPalette, world = state.world, split = state.split),
+                dockState = DockUiState(timeMillis, state.weather, state.events.orEmpty(), tasks.orEmpty(), accents = state.accents, world = state.world, split = state.split),
                 onChange = actions.onOpenTemplates,
                 onDockNow = actions.onDockNow,
                 showLabel = !emptyDay

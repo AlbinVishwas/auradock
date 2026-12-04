@@ -36,12 +36,28 @@ The dock's text is warm near-white, not grey (B10). Day is the lit dock; night s
 | Dock text secondary, night | `#AEADA6` | `DockTextSecondaryNight` | Second line at night |
 | Dock text tertiary, night | `#9A9993` | `DockTextTertiaryNight` | Labels at night |
 
+### Face accents and the Solar sky (StandBy Build 2)
+
+Every clock face has its own accent, one of the eleven edit-mode colours (`BoldPalette`), Coral until the user picks one. Bold uses its two-tone
+colourway; Digital its digits, weekday and alarm icon; Analog its second hand; Classic its weekday; Focus its digits; World its home dot and label;
+Minimal and Productivity their colon, only once an accent has been picked. Split keeps its own tones.
+
+| Sky | Top | Bottom | Token |
+|---|---|---|---|
+| Dawn | peach `#FFB48C` | lilac `#A48BD6` | `SolarDawnTop`, `SolarDawnBottom` |
+| Day | lime `#A6D64B` | cyan `#2EB3CF` | `SolarDayTop`, `SolarDayBottom` |
+| Dusk | coral `#FF7A5C` | violet `#5B3FA8` | `SolarDuskTop`, `SolarDuskBottom` |
+| Night | deep blue `#0C1838` | black | `SolarNightTop`, `SolarNightBottom` |
+
 ## Type
 
 | Role | Face | Spec | Token (`AuraDockTypography`) |
 |---|---|---|---|
 | Bold clock digits | Fredoka Bold (700, its heaviest) | Only the Bold clock (StandBy Build 1: rounded display digits). Leaning, 80% opacity, screen blend, laid out by glyph ink (see below) | `AuraDockTypography.BoldDigits`, `FredokaFamily` (drawn in `BoldClock`) |
 | Display numbers | Host Grotesk ExtraBold / Bold | Everywhere else a big number or date shows on the dock: Classic's day number and weekday, temperatures, the Minimal and Productivity clocks and the clock widget | `DisplayGrotesk` (`DockDayNumber`, `DockTemperature`, `ClockDisplay`, ...) |
+| Digital digits | Oswald Light | StandBy Build 2's Digital face: tall, thin, condensed, about 75% of the height, in the face's accent (Barlow Condensed is not bundled) | `DigitalDigits`; column `DigitalDate`, `DigitalTemperature`, `DigitalAlarm` |
+| Analog numerals | Fredoka Medium | 1 to 12 on the Analog dial, sized from the dial | `AnalogNumeral` |
+| Solar time | Host Grotesk Light | Huge, thin, centred, near-white at 70% | `SolarTime` |
 | Title | Mona Sans ExtraBold | 32–36 / 1.1 | `ScreenTitle` (34), `StepTitle` (32), `Greeting` (40), `WelcomeTitle` (48) |
 | Section | Mona Sans Bold | 22 | `Section` |
 | Button and numbers | Mona Sans Bold | 18 | `Button` |

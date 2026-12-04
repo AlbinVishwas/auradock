@@ -50,15 +50,29 @@ class TemplateRepository @Inject constructor(
     /** The template in use: Split on the Widgets page, otherwise the clock face. What the gallery, brightness and analytics read. */
     val selected: StateFlow<DockTemplate> = _selected.asStateFlow()
 
-    private val _boldPalette = MutableStateFlow(BoldPalette.parse(prefs.getString(KEY_BOLD_PALETTE, null)))
+    private val _accents = MutableStateFlow(loadAccents())
 
-    /** The Bold clock's colourway, saved on the phone. */
-    val boldPalette: StateFlow<BoldPalette> = _boldPalette.asStateFlow()
+    /**
+     * Each face's accent (StandBy Build 2), saved on the phone as `accent_<TEMPLATE>` = the colour's name. Bold's was saved as `bold_palette`
+     * before; that is read as Bold's accent until Bold's own key is written, and is still written beside it so a downgrade keeps the colour.
+     */
+    val accents: StateFlow<FaceAccents> = _accents.asStateFlow()
 
-    fun selectBoldPalette(palette: BoldPalette) {
-        _boldPalette.value = palette
-        prefs.edit().putString(KEY_BOLD_PALETTE, palette.name).apply()
+    /** A colour dot (edit mode, or the gallery) picked [accent] for [template]. Split takes no accent: ignored. */
+    fun selectAccent(template: DockTemplate, accent: BoldPalette) {
+        if (!FaceAccents.takesAccent(template)) return
+        _accents.value = _accents.value.with(template, accent)
+        val edit = prefs.edit().putString(accentKey(template), accent.name)
+        if (template == DockTemplate.BOLD) edit.putString(KEY_BOLD_PALETTE, accent.name)
+        edit.apply()
     }
+
+    private fun loadAccents(): FaceAccents =
+        DockTemplate.entries.filter(FaceAccents::takesAccent).fold(FaceAccents()) { acc, template ->
+            val stored = prefs.getString(accentKey(template), null)
+                ?: if (template == DockTemplate.BOLD) prefs.getString(KEY_BOLD_PALETTE, null) else null
+            if (stored == null) acc else acc.with(template, BoldPalette.parse(stored))
+        }
 
     private val _worldCities = MutableStateFlow(parseWorldCities(prefs.getString(KEY_WORLD_CITIES, null)))
 
@@ -130,6 +144,7 @@ class TemplateRepository @Inject constructor(
         fun pageKey(type: ChargerType) = "${KEY_PAGE}_${type.code}"
         fun faceKey(type: ChargerType) = "${KEY_FACE}_${type.code}"
         const val KEY_BOLD_PALETTE = "bold_palette"
+        fun accentKey(template: DockTemplate) = "accent_${template.name}"
         const val KEY_WORLD_CITIES = "world_cities"
 
         fun parseWorldCities(stored: String?): List<WorldCity> =

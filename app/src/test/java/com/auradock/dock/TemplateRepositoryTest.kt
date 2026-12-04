@@ -9,6 +9,8 @@ import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import com.auradock.ui.theme.BoldPalette
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -50,9 +52,9 @@ class TemplateRepositoryTest {
     }
 
     @Test
-    fun `the gallery offers all seven templates`() =
+    fun `the gallery offers all ten templates, the StandBy faces after Bold`() =
         assertEquals(
-            listOf(DockTemplate.BOLD, DockTemplate.CLASSIC, DockTemplate.FOCUS, DockTemplate.MINIMAL, DockTemplate.PRODUCTIVITY, DockTemplate.WORLD, DockTemplate.SPLIT),
+            listOf(DockTemplate.BOLD, DockTemplate.DIGITAL, DockTemplate.ANALOG, DockTemplate.SOLAR, DockTemplate.CLASSIC, DockTemplate.FOCUS, DockTemplate.MINIMAL, DockTemplate.PRODUCTIVITY, DockTemplate.WORLD, DockTemplate.SPLIT),
             DockTemplate.available
         )
 
@@ -93,6 +95,59 @@ class TemplateRepositoryTest {
         assertEquals(DockTemplate.WORLD, repo.nav.value.face)
         repo.setPage(com.auradock.dock.nav.DockPage.CLOCKS)
         assertEquals(DockTemplate.WORLD, repo.selected.value)
+    }
+
+    // ── StandBy Build 2: each face's accent ───────────────────────────────────
+
+    @Test
+    fun `with nothing saved every face is Coral`() {
+        val repo = repoWithStored(null)
+        DockTemplate.entries.forEach { assertEquals(BoldPalette.Coral, repo.accents.value.of(it)) }
+    }
+
+    @Test
+    fun `Bold's old colourway migrates as Bold's accent and nothing else's`() {
+        whenever(prefs.getString(eq("bold_palette"), anyOrNull())).thenReturn("Violet")
+        val repo = repoWithStored(null)
+        assertEquals(BoldPalette.Violet, repo.accents.value.of(DockTemplate.BOLD))
+        assertEquals(BoldPalette.Coral, repo.accents.value.of(DockTemplate.DIGITAL))
+    }
+
+    @Test
+    fun `Bold's own accent key wins over the old one`() {
+        whenever(prefs.getString(eq("bold_palette"), anyOrNull())).thenReturn("Violet")
+        whenever(prefs.getString(eq("accent_BOLD"), anyOrNull())).thenReturn("Mint")
+        assertEquals(BoldPalette.Mint, repoWithStored(null).accents.value.of(DockTemplate.BOLD))
+    }
+
+    @Test
+    fun `each face remembers its own accent`() {
+        whenever(prefs.getString(eq("accent_ANALOG"), anyOrNull())).thenReturn("Cyan")
+        val repo = repoWithStored(null)
+        assertEquals(BoldPalette.Cyan, repo.accents.value.of(DockTemplate.ANALOG))
+        repo.selectAccent(DockTemplate.DIGITAL, BoldPalette.Pink)
+        assertEquals(BoldPalette.Pink, repo.accents.value.of(DockTemplate.DIGITAL))
+        assertEquals(BoldPalette.Cyan, repo.accents.value.of(DockTemplate.ANALOG))
+        assertEquals(BoldPalette.Coral, repo.accents.value.of(DockTemplate.BOLD))
+        verify(editor).putString("accent_DIGITAL", "Pink")
+        verify(editor, never()).putString(eq("bold_palette"), any())
+    }
+
+    @Test
+    fun `picking Bold's accent also writes the old key, so a downgrade keeps it`() {
+        val repo = repoWithStored(null)
+        repo.selectAccent(DockTemplate.BOLD, BoldPalette.Amber)
+        assertEquals(BoldPalette.Amber, repo.accents.value.of(DockTemplate.BOLD))
+        verify(editor).putString("accent_BOLD", "Amber")
+        verify(editor).putString("bold_palette", "Amber")
+    }
+
+    @Test
+    fun `Split takes no accent`() {
+        val repo = repoWithStored(null)
+        repo.selectAccent(DockTemplate.SPLIT, BoldPalette.Blue)
+        assertEquals(null, repo.accents.value.picked(DockTemplate.SPLIT))
+        verify(editor, never()).putString(eq("accent_SPLIT"), any())
     }
 
     @Test

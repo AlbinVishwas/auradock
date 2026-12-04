@@ -179,4 +179,10 @@ object AuraDockMotion {
 
     /** Red night mode: the whole screen fades through the red colour filter, in and out, over two seconds. Slow on purpose, so it never startles. */
     const val NightFade = 2000
+
+    /** Analog (StandBy Build 2): the hour and minute hands step to the new minute over this, on [EasingStandBy]. The second hand sweeps. */
+    const val AnalogStep = 200
+
+    /** Solar (StandBy Build 2): on opening, the sky fades in from black over this, on [EasingStandBy]. */
+    const val SolarFadeIn = 600
 }

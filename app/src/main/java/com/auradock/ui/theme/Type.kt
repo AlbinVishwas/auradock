@@ -324,6 +324,39 @@ object AuraDockTypography {
     /** The Bold clock's digits: Fredoka at its heaviest weight, Bold (700). The size is worked out from the screen; this sets the face. */
     val BoldDigits = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold)
 
+    // ---- StandBy Build 2 faces ----
+    /**
+     * Digital: tall, thin, condensed digits. Oswald Light (the spec's Barlow Condensed is not bundled; Oswald is the condensed family that
+     * is). The size is worked out from the screen; this sets the face.
+     */
+    val DigitalDigits = TextStyle(
+        fontFamily = CondensedFamily,
+        fontWeight = FontWeight.Light,
+        fontSize = 200.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
+
+    /** Digital's right column: the weekday and day ("THU 8", caps, tracked), the temperature, and the next alarm (bold). */
+    val DigitalDate = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = 2.sp)
+    val DigitalTemperature = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Medium, fontSize = 44.sp)
+    val DigitalAlarm = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+
+    /** Analog's numerals 1 to 12: Fredoka Medium. The size is worked out from the dial; this sets the face. */
+    val AnalogNumeral = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Medium, fontSize = 32.sp)
+
+    /** Solar's huge, thin time: Host Grotesk Light. The size is worked out from the screen; this sets the face. */
+    val SolarTime = TextStyle(
+        fontFamily = DisplayGrotesk,
+        fontWeight = FontWeight.Light,
+        fontSize = 200.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
+
+    /** Float (Bold): the next alarm under the last digit, in the accent: Mona Sans Bold 18. */
+    val FloatAlarm = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+
     /** The clock drawn in the screensaver illustration: the Bold clock's face (the size is set where it is drawn). */
     val IllustrationBoldClock = BoldDigits
 

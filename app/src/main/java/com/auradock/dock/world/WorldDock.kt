@@ -67,7 +67,9 @@ fun WorldClock(
     modifier: Modifier = Modifier,
     strip: List<String> = emptyList(),
     caption: String? = null,
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
+    /** The face's accent (StandBy Build 2): the home dot and label. */
+    accent: androidx.compose.ui.graphics.Color = AuraDockColors.Coral
 ) {
     val stripShown = strip.isNotEmpty() || caption != null
     val fallback = remember(zone, timeMillis / 3_600_000L) { WorldCities.forZone(zone, timeMillis) }
@@ -122,7 +124,7 @@ fun WorldClock(
         val dayColor = AuraDockColors.WorldDay
         val nightColor = AuraDockColors.WorldNight
         val lineColor = AuraDockColors.WorldLine
-        val homeColor = AuraDockColors.Coral
+        val homeColor = accent
         val stage = AuraDockColors.Background
         val showHomeDot = state.home != null
 
@@ -157,7 +159,7 @@ fun WorldClock(
             verticalArrangement = Arrangement.spacedBy(if (stripShown) AuraDockWorld.LabelGapNotification else AuraDockWorld.LabelGap)
         ) {
             Text(
-                text = homeLabel, style = cityStyle, color = AuraDockColors.Coral, maxLines = 1,
+                text = homeLabel, style = cityStyle, color = accent, maxLines = 1,
                 modifier = if (night) Modifier.alpha(AuraDockWorld.NightCityAlpha) else Modifier
             )
             // The digits that change roll up one slot inside the time's own line (MOTION_STUDY §1), clear of the city above.

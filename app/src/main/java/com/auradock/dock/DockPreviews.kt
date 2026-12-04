@@ -15,6 +15,18 @@ import com.auradock.ui.theme.AuraDockTheme
 @PreviewLandscape @Composable private fun BoldEmpty() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockEmpty) }
 @PreviewPortrait @Composable private fun BoldPortrait() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull) }
 
+// StandBy Build 2 faces. "Full" has weather and an alarm 8 hours on; "Empty" has neither (no temperature, no alarm line).
+private val withAlarm = PreviewData.dockFull.copy(nextAlarmMillis = PreviewData.dockFull.timeMillis + 8 * 3_600_000L)
+@PreviewLandscape @Composable private fun BoldFloatAlarm() = AuraDockTheme { DockContent(DockTemplate.BOLD, withAlarm) }
+@PreviewLandscape @Composable private fun DigitalFull() = AuraDockTheme { DockContent(DockTemplate.DIGITAL, withAlarm) }
+@PreviewLandscape @Composable private fun DigitalEmpty() = AuraDockTheme { DockContent(DockTemplate.DIGITAL, PreviewData.dockEmpty) }
+@PreviewLandscape @Composable private fun DigitalMint() =
+    AuraDockTheme { DockContent(DockTemplate.DIGITAL, withAlarm.copy(accents = FaceAccents.all(com.auradock.ui.theme.BoldPalette.Mint))) }
+@PreviewLandscape @Composable private fun AnalogFull() = AuraDockTheme { DockContent(DockTemplate.ANALOG, withAlarm) }
+@PreviewLandscape @Composable private fun AnalogEmpty() = AuraDockTheme { DockContent(DockTemplate.ANALOG, PreviewData.dockEmpty) }
+@PreviewLandscape @Composable private fun SolarFull() = AuraDockTheme { DockContent(DockTemplate.SOLAR, withAlarm) }
+@PreviewLandscape @Composable private fun SolarEmpty() = AuraDockTheme { DockContent(DockTemplate.SOLAR, PreviewData.dockEmpty) }
+
 @PreviewLandscape @Composable private fun ClassicFull() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, PreviewData.dockFull) }
 @PreviewLandscape @Composable private fun ClassicEmpty() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, PreviewData.dockEmpty) }
 
@@ -160,6 +172,11 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
 
 /** Edit mode on Bold with Focus off: Cancel and Done, "BOLD", the eleven colour dots with Coral ringed, and Exit dock. */
 @PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
+
+/** Edit mode on Analog (StandBy Build 2): the same eleven dots, here for Analog's own accent (its second hand). */
+@PreviewLandscape @Composable private fun DockMenuAnalog() = AuraDockTheme {
+    MenuOver(DockTemplate.ANALOG, boldMenu.copy(actions = com.auradock.dock.menu.dockMenuActions(focusOn = false, template = DockTemplate.ANALOG, splitEditing = false), template = DockTemplate.ANALOG))
+}
 
 /** Edit mode in the screensaver when the phone is held upright: the whole dock and its controls turned together. */
 @PreviewPortrait @Composable private fun DockMenuRotated() = AuraDockTheme {

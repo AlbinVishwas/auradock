@@ -138,9 +138,9 @@ class StandbyViewModel @Inject constructor(
     val worldCities: StateFlow<List<com.auradock.dock.world.WorldCity>> = templateRepository.worldCities
     fun setWorldCities(cities: List<com.auradock.dock.world.WorldCity>) = templateRepository.setWorldCities(cities)
 
-    /** The Bold clock's colourway (saved; the gallery previews it live as each dot is tapped). */
-    val boldPalette: StateFlow<BoldPalette> = templateRepository.boldPalette
-    fun setBoldPalette(palette: BoldPalette) = templateRepository.selectBoldPalette(palette)
+    /** Each face's accent (saved; the gallery previews it live as each dot is tapped). */
+    val accents: StateFlow<com.auradock.dock.FaceAccents> = templateRepository.accents
+    fun setAccent(template: DockTemplate, accent: BoldPalette) = templateRepository.selectAccent(template, accent)
 
     // Owned by the ViewModel (not the Activity) so a rotation, which destroys and recreates the
     // Activity, does not stop and restart it. It is stopped in onCleared().

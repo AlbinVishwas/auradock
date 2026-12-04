@@ -125,6 +125,13 @@ fun DockContent(
         // The quiet lines (intention, ...) sit just above the strip and the session line; the template leaves room for them too.
         val lineRoom = if (state.lines.count == 0 || template == DockTemplate.SPLIT) AuraDockSizes.none else AuraDockDockLayout.lineRow * state.lines.count
         val linesBottom = if (stripRoom > AuraDockSizes.none) stripRoom else AuraDockDockLayout.stripBase
+        // The face's accent. A new pick (edit mode's dots) swaps in over ColourSwap, as Bold's digits crossfade (MOTION_STUDY §6).
+        val accentColor by androidx.compose.animation.animateColorAsState(
+            state.accents.of(template).tone(0), AuraDockMotion.tween(AuraDockMotion.ColourSwap), label = "face_accent"
+        )
+        val zone = remember { java.time.ZoneId.systemDefault() }
+        // Solar's sky fills the whole face (under the strip too), inside the burn-in drift like everything here.
+        if (template == DockTemplate.SOLAR) SolarSky(state.timeMillis, solarPoint(state.timeMillis, state.world.home, zone))
         // Make room under the template for the strip and the lines so they never overlap (the clock moves up a little).
         Box(
             modifier = Modifier
@@ -142,21 +149,45 @@ fun DockContent(
                 animationSpec = AuraDockMotion.tween(AuraDockMotion.ColourSwap),
                 label = "bold_palette"
             ) { palette ->
+                val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
                 BoldClock(
                     timeMillis = state.timeMillis,
-                    use24Hour = DateFormat.is24HourFormat(LocalContext.current),
+                    use24Hour = use24Hour,
                     palette = palette,
                     strip = lines,
-                    caption = caption
+                    caption = caption,
+                    // Float: the next alarm under the last digit, only when it rings within 12 hours.
+                    alarm = state.nextAlarmMillis?.takeIf { floatShowsAlarm(it, state.timeMillis) }?.let { alarmTimeLabel(it, use24Hour, zone) }
                 )
             }
+            DockTemplate.DIGITAL -> {
+                val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+                DigitalClock(
+                    timeMillis = state.timeMillis,
+                    use24Hour = use24Hour,
+                    accent = accentColor,
+                    column = digitalColumn(state.timeMillis, state.weather?.temperatureC, state.nextAlarmMillis, use24Hour, zone)
+                )
+            }
+            DockTemplate.ANALOG -> AnalogClock(
+                timeMillis = state.timeMillis,
+                accent = accentColor,
+                night = com.auradock.dock.world.dockIsNight(state.timeMillis, state.world.home, zone),
+                zone = zone
+            )
+            DockTemplate.SOLAR -> SolarTime(
+                timeMillis = state.timeMillis,
+                use24Hour = DateFormat.is24HourFormat(LocalContext.current),
+                sunUp = sunElevation(state.timeMillis, solarPoint(state.timeMillis, state.world.home, zone)) > 0.0
+            )
             DockTemplate.WORLD -> WorldClock(
                 timeMillis = state.timeMillis,
                 use24Hour = DateFormat.is24HourFormat(LocalContext.current),
                 homeName = state.weather?.city,
                 state = state.world,
                 strip = lines,
-                caption = caption
+                caption = caption,
+                accent = accentColor
             )
             DockTemplate.SPLIT -> SplitDock(
                 state = state,
@@ -167,10 +198,10 @@ fun DockContent(
                 settling = settling,
                 onToggle = onToggle
             )
-            DockTemplate.MINIMAL -> ClockWidget(timeMillis = state.timeMillis, dimmed = true, showDate = false)
-            DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle) }
-            DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state, settling, onToggle) }
-            DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state) }
+            DockTemplate.MINIMAL -> ClockWidget(timeMillis = state.timeMillis, dimmed = true, showDate = false, accent = state.accents.picked(template)?.tone(0))
+            DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle, accentColor) }
+            DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state, settling, onToggle, state.accents.picked(template)?.tone(0)) }
+            DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state, accentColor) }
         }
         }
         if (state.intentionPrompt == null && !splitEditing) {
@@ -259,7 +290,7 @@ private fun SafeZone(content: @Composable () -> Unit) {
  * temperature, the next event and the top task. Pure black behind.
  */
 @Composable
-private fun FocusLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?) {
+private fun FocusLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?, accent: Color) {
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     val use24Hour = DateFormat.is24HourFormat(context)
@@ -272,7 +303,7 @@ private fun FocusLayout(state: DockUiState, settling: Set<Long>, onToggle: ((Tas
         BoxWithConstraints(modifier = Modifier.weight(AuraDockDockLayout.FocusLeftShare).fillMaxHeight(), contentAlignment = Alignment.Center) {
             val fixed = Density(LocalDensity.current.density, fontScale = 1f)
             val em = constraints.maxHeight / (2f * AuraDockDockLayout.FocusCapEm + AuraDockDockLayout.FocusGapEm)
-            val style = AuraDockTypography.DockCondensed.copy(fontSize = with(fixed) { em.toSp() }, color = AuraDockColors.Coral)
+            val style = AuraDockTypography.DockCondensed.copy(fontSize = with(fixed) { em.toSp() }, color = accent)
             Column(horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.spacedBy(with(fixed) { (em * AuraDockDockLayout.FocusGapEm).toDp() })) {
                 parts.forEach { CondensedLine(it, style, capPx = em * AuraDockDockLayout.FocusCapEm) }
             }
@@ -409,7 +440,7 @@ private data class DockDate(val weekday: String, val month: String, val day: Str
  * rest) and up to three upcoming events. Only text and one hairline on black, so nothing stays lit as a big block on an OLED.
  */
 @Composable
-private fun ProductivityLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?) {
+private fun ProductivityLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?, accent: Color?) {
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     val shownTasks = dockTaskOrder(state.tasks, state.timeMillis, settling).take(PRODUCTIVITY_TASKS)
@@ -422,7 +453,7 @@ private fun ProductivityLayout(state: DockUiState, settling: Set<Long>, onToggle
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(AuraDockDockLayout.listGap, Alignment.CenterVertically)
         ) {
-            ClockWidget(timeMillis = state.timeMillis)
+            ClockWidget(timeMillis = state.timeMillis, accent = accent)
             WeatherBlock(state.weather)
         }
 
@@ -552,7 +583,7 @@ private fun WeatherBlock(weather: Weather?) {
  * city, a large temperature, the condition and an icon.
  */
 @Composable
-private fun ClassicLayout(state: DockUiState) {
+private fun ClassicLayout(state: DockUiState, accent: Color) {
     val date = remember(state.timeMillis) { DockDate.of(state.timeMillis) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // The day number is as big as fits under the weekday and month: smaller when a notification strip takes a row of the screen.
@@ -562,7 +593,7 @@ private fun ClassicLayout(state: DockUiState) {
     val daySize = with(fixed) { fitted.dp.toSp() }
     Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(text = date.weekday, color = AuraDockColors.Coral, style = AuraDockTypography.DockWeekday)
+            Text(text = date.weekday, color = accent, style = AuraDockTypography.DockWeekday)
             Text(text = date.month, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockMonth)
             Text(
                 text = date.day,
