@@ -52,7 +52,8 @@ import kotlin.math.min
 fun DockPager(
     nav: DockNavState,
     faces: List<DockTemplate>,
-    enabled: Boolean,
+    /** Read at the start of each gesture (not in composition), so edit mode opening never recomposes the pages. */
+    enabled: () -> Boolean,
     onPage: (DockPage) -> Unit,
     onFace: (DockTemplate) -> Unit,
     modifier: Modifier = Modifier,
@@ -88,7 +89,7 @@ fun DockPager(
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    if (!latestEnabled) return@awaitEachGesture
+                    if (!latestEnabled()) return@awaitEachGesture
                     val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
                     var total = Offset.Zero
                     var axis: DragAxis? = null

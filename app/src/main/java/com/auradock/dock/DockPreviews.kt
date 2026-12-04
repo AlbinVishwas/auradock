@@ -147,7 +147,7 @@ private val boldMenu = com.auradock.dock.menu.DockMenuState(
 @Composable
 private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMenuState) {
     androidx.compose.foundation.layout.Box {
-        com.auradock.dock.menu.DockEditFrame(open = true, startSettled = true) { DockContent(template, PreviewData.dockFull) }
+        com.auradock.dock.menu.DockEditFrame(open = { true }, startSettled = true) { DockContent(template, PreviewData.dockFull) }
         com.auradock.dock.menu.DockEditOverlay(
             state = menu, onAction = {}, onDone = {}, onTouched = {}, onGone = {},
             palette = com.auradock.ui.theme.BoldPalette.entries.first(), startSettled = true

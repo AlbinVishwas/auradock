@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import com.auradock.dock.world.WorldUiState
 import androidx.compose.runtime.collectAsState
@@ -118,7 +119,10 @@ fun DockScreen(
     val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
     val focusOffNotice by (menu?.focusOffNotice ?: remember { MutableStateFlow(false) }).collectAsState()
     val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
-    val menuOpen = (menu?.menu ?: remember { MutableStateFlow(com.auradock.dock.menu.DockMenuState()) }).collectAsState().value.open
+    // Edit mode's state is read only by the frame and by the pager's gesture check, never here, so opening it does not recompose the dock.
+    val menuState = (menu?.menu ?: remember { MutableStateFlow(com.auradock.dock.menu.DockMenuState()) }).collectAsState()
+    val promptState = rememberUpdatedState(prompt)
+    val splitEditingState = rememberUpdatedState(splitEditing)
     val nav by dockData.nav.collectAsState()
     // The faces on offer are read once per dock: the World flag does not change under a dock that is showing.
     val faces = remember { com.auradock.dock.nav.clockFaces() }
@@ -130,11 +134,11 @@ fun DockScreen(
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
-            DockEditFrame(open = menuOpen, modifier = drift.fillMaxSize()) {
+            DockEditFrame(open = { menuState.value.open }, modifier = drift.fillMaxSize()) {
             DockPager(
                 nav = nav,
                 faces = faces,
-                enabled = !menuOpen && splitEditing == null && prompt == null,
+                enabled = { !menuState.value.open && splitEditingState.value == null && promptState.value == null },
                 onPage = dockData::setDockPage,
                 onFace = dockData::setDockFace
             ) { shown ->

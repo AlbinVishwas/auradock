@@ -51,7 +51,7 @@ class DockPagerTest {
             AuraDockTheme {
                 val pager = @androidx.compose.runtime.Composable {
                     DockPager(
-                        nav = nav, faces = faces, enabled = enabled,
+                        nav = nav, faces = faces, enabled = { enabled },
                         onPage = { nav = nav.copy(page = it) },
                         onFace = { nav = DockNavState(DockPage.CLOCKS, it) }
                     ) { t -> Box(Modifier.fillMaxSize()) { Text(t.label) } }

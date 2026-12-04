@@ -72,8 +72,9 @@ private fun rememberEditProgress(open: Boolean, startSettled: Boolean = false, o
  * the raised surface. Leaving reverses it, faster. Scale, corners and the ground are `graphicsLayer` and draw-phase reads: no recomposition.
  */
 @Composable
-fun DockEditFrame(open: Boolean, modifier: Modifier = Modifier, startSettled: Boolean = false, content: @Composable () -> Unit) {
-    val progress = rememberEditProgress(open, startSettled)
+fun DockEditFrame(open: () -> Boolean, modifier: Modifier = Modifier, startSettled: Boolean = false, content: @Composable () -> Unit) {
+    // [open] is read here, in the frame's own scope, so opening edit mode recomposes the frame and not the dock inside it.
+    val progress = rememberEditProgress(open(), startSettled)
     Box(modifier.drawBehind { drawRect(AuraDockColors.SurfaceRaised, alpha = progress.value) }) {
         Box(
             Modifier
