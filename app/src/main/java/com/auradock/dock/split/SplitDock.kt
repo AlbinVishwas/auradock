@@ -50,6 +50,7 @@ import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSplit
 import com.auradock.ui.theme.AuraDockSplitTones
+import com.auradock.ui.theme.AuraDockStackDots
 import com.auradock.ui.theme.AuraDockTypography
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -57,13 +58,14 @@ import java.time.ZoneId
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Where one half's stack is: the widget showing, how far a swipe has got (-1..1), and whether the dots are showing. */
+/** Where one half's stack is: the widget showing, how far a swipe has got (-1..1), whether a finger is on it, and whether the dots are showing. */
 @Stable
 class StackState {
     var index by mutableIntStateOf(0)
     /** Held to one page either way so a spring started with a flick's speed can never carry the card past the next widget. */
     val progress = Animatable(0f).apply { updateBounds(-1f, 1f) }
-    var indicatorKick by mutableIntStateOf(0)
+    /** A finger is dragging this stack: its page dots show. */
+    var touching by mutableStateOf(false)
     var indicatorOn by mutableStateOf(false)
 }
 
@@ -135,7 +137,6 @@ fun SplitDock(
                 side.progress.animateTo(target.toFloat(), AuraDockMotion.pageSpring(), initialVelocity = towardNext / pitchPx)
                 if (target != 0) side.index = cycleIndex(side.index, size, forward = target > 0)
                 side.progress.snapTo(0f)
-                side.indicatorKick++
             }
         }
 
@@ -151,7 +152,7 @@ fun SplitDock(
                         dragging = if (isLeft) left else right
                         draggingSize = if (isLeft) leftKinds.size else rightKinds.size
                         tracker.resetTracking()
-                        dragging?.let { s -> scope.launch { s.progress.stop() }; s.indicatorKick++ }
+                        dragging?.let { s -> scope.launch { s.progress.stop() }; s.touching = true }
                     },
                     onVerticalDrag = { change, dy ->
                         val s = dragging
@@ -161,8 +162,8 @@ fun SplitDock(
                             scope.launch { s.progress.snapTo((s.progress.value - dy / pitchPx).coerceIn(-1f, 1f)) }
                         }
                     },
-                    onDragEnd = { dragging?.let { settle(it, draggingSize, tracker.calculateVelocity().y) }; dragging = null },
-                    onDragCancel = { dragging?.let { settle(it, draggingSize, 0f) }; dragging = null }
+                    onDragEnd = { dragging?.let { it.touching = false; settle(it, draggingSize, tracker.calculateVelocity().y) }; dragging = null },
+                    onDragCancel = { dragging?.let { it.touching = false; settle(it, draggingSize, 0f) }; dragging = null }
                 )
             }
 
@@ -181,8 +182,8 @@ fun SplitDock(
                 StackHalf(rightKinds, right, env, halfW, halfH, fit, alignEnd = true, screenW = screenW, pitch = AuraDockSplit.Pitch, dimmed = editing == SplitSide.LEFT)
             }
 
-            StackDots(leftKinds.size, left, Alignment.CenterStart, env)
-            StackDots(rightKinds.size, right, Alignment.CenterEnd, env)
+            StackDots(leftKinds.size, left, Alignment.CenterStart)
+            StackDots(rightKinds.size, right, Alignment.CenterEnd)
 
             // Neither half shows the time: a small one in the top margin, so the time is never missing.
             val shownLeft = leftKinds.getOrNull(left.index)
@@ -285,18 +286,22 @@ private fun Slot(kind: WidgetKind, env: WidgetEnv, x: Dp, y: Dp, alpha: Float, b
     }
 }
 
-/** The column of dots at the screen edge: the current widget white, the rest dim. Shows while swiping and briefly after. */
+/**
+ * The page dots (STANDBY_BUILDS shared rules): a vertical column on the outer edge of the half, [AuraDockStackDots.Dot] each, the current
+ * widget near-white and the others at [AuraDockStackDots.OtherAlpha]. They show only while a finger is on the stack and fade out
+ * [AuraDockMotion.PageDotsHold] after it lifts.
+ */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.StackDots(count: Int, stack: StackState, side: Alignment, env: WidgetEnv) {
-    LaunchedEffect(stack.indicatorKick) {
-        if (stack.indicatorKick > 0) {
+private fun androidx.compose.foundation.layout.BoxScope.StackDots(count: Int, stack: StackState, side: Alignment) {
+    LaunchedEffect(stack.touching) {
+        if (stack.touching) {
             stack.indicatorOn = true
-            delay(AuraDockSplit.IndicatorHoldMillis.toLong())
+        } else if (stack.indicatorOn) {
+            delay(AuraDockMotion.PageDotsHold.toLong())
             stack.indicatorOn = false
         }
     }
-    val dragging = stack.progress.value != 0f
-    val visible by animateFloatAsState(if (count > 1 && (stack.indicatorOn || dragging)) 1f else 0f, AuraDockMotion.tween(), label = "stackDots")
+    val visible by animateFloatAsState(if (count > 1 && stack.indicatorOn) 1f else 0f, AuraDockMotion.tween(), label = "stackDots")
     if (visible <= 0f) return
     val current = if (stack.progress.value > 0f) cycleIndex(stack.index, count, true) else if (stack.progress.value < 0f) cycleIndex(stack.index, count, false) else stack.index
     Column(
@@ -304,7 +309,7 @@ private fun androidx.compose.foundation.layout.BoxScope.StackDots(count: Int, st
         verticalArrangement = Arrangement.spacedBy(AuraDockSplit.IndicatorGap)
     ) {
         repeat(count) { i ->
-            Box(Modifier.size(AuraDockSplit.IndicatorDot).clip(CircleShape).background(if (i == current) AuraDockColors.DockText else AuraDockColors.Inactive))
+            Box(Modifier.size(AuraDockStackDots.Dot).clip(CircleShape).background(if (i == current) AuraDockColors.PageDotCurrent else AuraDockColors.PageDotOther))
         }
     }
 }

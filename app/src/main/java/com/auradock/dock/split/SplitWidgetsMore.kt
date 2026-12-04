@@ -61,6 +61,7 @@ import com.auradock.tasks.priorityOrder
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockSplit
 import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.dockCaps
 import com.auradock.ui.weather.WeatherIcon
 import com.auradock.weather.temperatureLabel
 import kotlinx.coroutines.delay
@@ -147,7 +148,7 @@ fun UpNextWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
     val next = nextEvent(env.state.events, now)
     val then = upcomingEvents(env.state.events, now).drop(1).firstOrNull()
     Column(modifier.fillMaxSize().padding(start = 8.dp), verticalArrangement = Arrangement.Center) {
-        Text("Up next", style = AuraDockTypography.SplitUpNextLabel, color = env.tones.tertiary)
+        Text(dockCaps("Up next"), style = AuraDockTypography.DockLabel, color = env.tones.tertiary)
         if (next == null) {
             Text("Nothing else today", style = AuraDockTypography.SplitUpNextTitle, color = env.tones.primary, modifier = Modifier.padding(top = 14.dp))
         } else {
@@ -201,7 +202,7 @@ fun TasksWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
     val rows = dockTaskOrder(env.state.tasks, now, env.settling)
     Column(modifier.fillMaxSize().padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center) {
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Text("Today", style = AuraDockTypography.SplitTasksTitle, color = env.tones.primary)
+            Text(dockCaps("Today"), style = AuraDockTypography.DockLabel, color = env.tones.tertiary)
             Text(if (open.isEmpty()) "All done" else "${open.size} left", style = AuraDockTypography.SplitTasksCount, color = env.tones.tertiary)
         }
         rows.take(AuraDockSplit.TaskRows).forEachIndexed { i, task ->
@@ -263,7 +264,7 @@ fun FocusWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
                 drawArc(arc, -90f, 360f * progress, false, Offset(c.x - r, c.y - r), Size(2 * r, 2 * r), style = Stroke(stroke, cap = StrokeCap.Round))
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("Focus", style = AuraDockTypography.SplitFocusLabel, color = env.tones.secondary)
+                Text(dockCaps("Focus"), style = AuraDockTypography.DockLabel, color = env.tones.secondary)
                 Text(focusClock(elapsed), style = AuraDockTypography.SplitFocusTime, color = env.tones.primary, modifier = Modifier.padding(top = 8.dp).dockLine(AuraDockTypography.SplitFocusTime.fontSize, lineEm = 0.9f, baselineEm = 0.1f))
                 Text("${session?.held ?: 0} held", style = AuraDockTypography.SplitFocusLabel, color = env.tones.secondary, modifier = Modifier.padding(top = 10.dp))
             }

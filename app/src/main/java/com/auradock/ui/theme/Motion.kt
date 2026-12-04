@@ -121,8 +121,14 @@ object AuraDockMotion {
     const val PageStiffness = 400f
     fun <T> pageSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = 1f, stiffness = PageStiffness)
 
-    /** §2–3 A page or face in motion is never dimmer than this; it is fully bright only at rest. */
+    /** §2–3 A page in motion is never dimmer than this; it is fully bright only at rest. */
     const val PageDimMin = 0.3f
+
+    /** §2 A clock face in motion is never dimmer than this: the incoming face starts at 40% brightness (STANDBY_BUILDS Build 1). */
+    const val FaceDimMin = 0.4f
+
+    /** §3 The incoming page starts this share of the width away from its place and slides in underneath the outgoing one. */
+    const val PageEnterOffset = 0.15f
 
     /** §3 The page that leaves shrinks to this scale. */
     const val PageScaleAway = 0.8f
@@ -140,14 +146,33 @@ object AuraDockMotion {
     /** §5 Edit mode: the face scales to this, into a centred rounded card. */
     const val EditScale = 0.72f
 
-    /** §5 Entering edit mode (after the hold): ~8 frames. */
+    /** §5 Entering edit mode (after the hold): ~8 frames. [editSpring] is tuned to settle in about this long. */
     const val EditEnter = 270
+
+    /**
+     * §5 Entering edit mode is a critically damped spring (no overshoot). A critically damped spring is within 1% of rest after
+     * ωt ≈ 6.6, with ω = √stiffness: stiffness 600 gives ω ≈ 24.5, so about 270 ms ([EditEnter]).
+     */
+    const val EditStiffness = 600f
+    fun <T> editSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = 1f, stiffness = EditStiffness)
+
+    /** §5 Edit mode's labels (the name, the pills, the actions) fade in over the last 30% of the entry's travel. */
+    const val EditLabelsFrom = 0.7f
 
     /** §5 Leaving edit mode: the reverse, faster. */
     const val EditExit = 130
 
     /** §6 The colour dots slide up with a fade. */
     const val PickerIn = 130
+
+    /** §6 How far the colour dots rise while they fade in. */
+    val PickerRise: Dp = 16.dp
+
+    /** §6 The ring on the picked colour dot scales from this to 1 over [PickerIn]. */
+    const val RingFrom = 0.8f
+
+    /** §4 Page dots show while touching and fade out this long after the finger lifts (STANDBY_BUILDS shared rules). */
+    const val PageDotsHold = 1000
 
     /** §6 Picking a colour swaps it almost at once. */
     const val ColourSwap = 80

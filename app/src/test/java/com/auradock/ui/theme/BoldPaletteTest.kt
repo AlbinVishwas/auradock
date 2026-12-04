@@ -18,6 +18,14 @@ class BoldPaletteTest {
         assertEquals(blue.tones[0], blue.tone(0))
         assertEquals(blue.tones[2], blue.tone(2))
         assertEquals(blue.tones[0], blue.tone(3))
-        assertEquals(7, BoldPalette.entries.size)
+    }
+
+    @Test fun `eleven accents in a fixed order, and every name saved before still reads back`() {
+        assertEquals(
+            listOf("Red", "Coral", "Amber", "Yellow", "Green", "Mint", "Cyan", "Blue", "Violet", "Pink", "Mono"),
+            BoldPalette.entries.map { it.name }
+        )
+        listOf("Coral", "Blue", "Pink", "Violet", "Amber", "Mint", "Mono").forEach { assertEquals(it, BoldPalette.parse(it).name) }
+        assertEquals(11, BoldPalette.entries.map { it.tone(0) }.toSet().size) // every dot a different colour
     }
 }

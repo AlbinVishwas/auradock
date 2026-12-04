@@ -40,6 +40,9 @@ import com.auradock.dock.DockTemplate
 import com.auradock.dock.DockUiState
 import com.auradock.dock.world.WorldCity
 import com.auradock.ui.components.AuraSheet
+import com.auradock.ui.components.AccentDots
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -359,24 +362,15 @@ private fun ComingSoonCard(card: ComingSoonTemplate, modifier: Modifier = Modifi
 /** The Bold card's colourways as a row of dots; the one in use has a ring. Kept in place (just hidden) on the other cards so nothing jumps. */
 @Composable
 internal fun PaletteDots(current: BoldPalette, visible: Boolean, onPick: (BoldPalette) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.alpha(if (visible) 1f else 0f), verticalAlignment = Alignment.CenterVertically) {
-        BoldPalette.entries.forEach { palette ->
-            val chosen = palette == current
-            Box(
-                modifier = Modifier
-                    .size(AuraDockBold.PaletteHit)
-                    .clickable(enabled = visible, role = Role.RadioButton, onClickLabel = palette.label) { onPick(palette) }
-                    .semantics { contentDescription = "${palette.label} colour"; selected = chosen },
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(AuraDockBold.PaletteDot)
-                        .clip(CircleShape)
-                        .background(palette.tone(0))
-                        .border(if (chosen) AuraDockSizes.lineThick else AuraDockSizes.none, AuraDockColors.OnBackground, CircleShape)
-                )
-            }
-        }
-    }
+    // The same eleven accents as edit mode, smaller so they fit a portrait phone; a narrow phone scrolls the row.
+    AccentDots(
+        current = current,
+        onPick = onPick,
+        dot = AuraDockBold.PaletteDot,
+        gap = AuraDockBold.PaletteDotGap,
+        hitHeight = AuraDockBold.PaletteHit,
+        ringColor = AuraDockColors.OnBackground,
+        enabled = visible,
+        modifier = modifier.alpha(if (visible) 1f else 0f).horizontalScroll(rememberScrollState())
+    )
 }

@@ -24,8 +24,13 @@ private val Weights = listOf(
     FontWeight.ExtraBold, FontWeight.Black
 )
 
-/** Nunito: used only for the Bold clock's digits (and its illustration). Everything else big uses [DisplayGrotesk]. */
+/** Nunito: the Bold clock's face before 0.3.7 (StandBy Build 1 moved it to [FredokaFamily]). Kept bundled; nothing on screen uses it now. */
 val NunitoFamily = FontFamily(Weights.map { weightOf(R.font.nunito_variable, it) })
+
+/** Fredoka (SIL OFL): the rounded display digits (STANDBY_BUILDS shared rules). One variable file, weights 300 to 700. */
+val FredokaFamily = FontFamily(
+    listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weightOf(R.font.fredoka_variable, it) }
+)
 
 /** Display face for big numbers off the Bold clock: temperatures, the Classic day number, the Minimal and Productivity clocks (Host Grotesk, SIL OFL). Its heaviest weight is ExtraBold. */
 val DisplayGrotesk = FontFamily(Weights.map { weightOf(R.font.host_grotesk_variable, it) })
@@ -189,8 +194,20 @@ object AuraDockTypography {
     /** A task title on the dock: Inter Medium 24. */
     val DockTask = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 24.sp)
 
-    /** A section label on the dock ("Next", "Today"): Inter Medium 14, sentence case. */
-    val DockLabel = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+    /**
+     * A section label on the dock ("NEXT", "TODAY", "UP NEXT"): Inter SemiBold 13 in caps with wide tracking (STANDBY_BUILDS shared rules:
+     * labels in small caps). Set the text with [dockCaps]; a style cannot change the case.
+     */
+    val DockLabel = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 1.6.sp)
+
+    /** Edit mode: the face's name above the card ("BOLD"), the caps label one size up, tracked wider. */
+    val EditFaceName = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, letterSpacing = 2.4.sp)
+
+    /** Edit mode: the text on the Cancel and Done pills. */
+    val EditPill = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+
+    /** Edit mode: the small text actions under the colour dots (Exit dock, Undo focus, Edit widgets). */
+    val EditAction = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 16.sp)
 
     /** The quiet lines under the clock (intention, next meeting, pick up): Inter Medium 18. */
     val DockLine = DockCondition
@@ -252,8 +269,7 @@ object AuraDockTypography {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
     )
 
-    /** Up next. */
-    val SplitUpNextLabel = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+    /** Up next (its "UP NEXT" label is [DockLabel]). */
     val SplitUpNextTime = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
     val SplitUpNextTitle = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 41.8.sp)
     val SplitUpNextSub = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 17.sp)
@@ -274,8 +290,7 @@ object AuraDockTypography {
     val SplitTrack = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.ExtraBold, fontSize = 31.sp, lineHeight = 34.1.sp)
     val SplitArtist = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 26.4.sp)
 
-    /** Tasks. */
-    val SplitTasksTitle = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+    /** Tasks (the "TODAY" label is [DockLabel]). */
     val SplitTasksCount = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp)
     val SplitTask = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 20.sp)
     val SplitTaskSub = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp)
@@ -306,9 +321,15 @@ object AuraDockTypography {
     /** The date under a clock: Inter Medium 14. */
     val ClockCaption = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
 
-    /** The clock drawn in the screensaver illustration: Nunito Black (the size is set where it is drawn). */
-    val IllustrationBoldClock = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.Black)
+    /** The Bold clock's digits: Fredoka at its heaviest weight, Bold (700). The size is worked out from the screen; this sets the face. */
+    val BoldDigits = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold)
+
+    /** The clock drawn in the screensaver illustration: the Bold clock's face (the size is set where it is drawn). */
+    val IllustrationBoldClock = BoldDigits
 
     /** 28 sp, light: the clock in the onboarding illustration. */
     val IllustrationClock = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Light, fontSize = 28.sp)
 }
+
+/** Dock labels are set in caps (STANDBY_BUILDS shared rules); the dock's text is English, so the case follows the device's locale. */
+fun dockCaps(text: String): String = text.uppercase(java.util.Locale.getDefault())

@@ -24,6 +24,7 @@ import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.util.lerp
+import androidx.compose.ui.zIndex
 import com.auradock.dock.DockTemplate
 import com.auradock.motion.swipeCommit
 import com.auradock.ui.theme.AuraDockColors
@@ -33,6 +34,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.sign
 
 /**
  * The live dock's StandBy navigation: the Widgets page and the Clocks page side by side (horizontal swipes), and on the Clocks page the
@@ -45,8 +47,9 @@ import kotlin.math.min
  * Vertical drags on the Widgets page are never taken: they belong to the Split stacks. [enabled] false (edit mode, Split's widget
  * editor) turns all of it off.
  *
- * Motion (MOTION_STUDY §2–3): 1:1 with the finger, settled with [AuraDockMotion.pageSpring] from the release velocity; every scale, dim
- * and corner is a function of position, applied in `graphicsLayer` lambdas so a drag or a settle never recomposes the pages.
+ * Motion (MOTION_STUDY §2–3, STANDBY_BUILDS Build 1): 1:1 with the finger, settled with [AuraDockMotion.pageSpring] from the release
+ * velocity; every offset, scale, dim and corner is a function of position ([pageLook], [faceBrightness]), applied in `graphicsLayer`
+ * lambdas so a drag or a settle never recomposes the pages.
  */
 @Composable
 fun DockPager(
@@ -144,13 +147,15 @@ fun DockPager(
                 }
             }
     ) {
+        // The page the gesture started from is drawn over the one coming in (zIndex keyed on the settled page).
+        val settled = nav.page
         if (showWidgets) {
-            Box(Modifier.fillMaxSize().graphicsLayer { pageLayer(index = DockPage.WIDGETS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
+            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.WIDGETS) 1f else 0f).graphicsLayer { pageLayer(index = DockPage.WIDGETS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
                 content(DockTemplate.SPLIT)
             }
         }
         if (showClocks) {
-            Box(Modifier.fillMaxSize().graphicsLayer { pageLayer(index = DockPage.CLOCKS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
+            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.CLOCKS) 1f else 0f).graphicsLayer { pageLayer(index = DockPage.CLOCKS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
                 for (i in faceLow.coerceAtLeast(0)..faceHigh.coerceAtMost(faces.lastIndex)) {
                     key(faces[i]) {
                         Box(Modifier.fillMaxSize().graphicsLayer { faceLayer(index = i, pos = facePos.value) }) {
@@ -169,35 +174,52 @@ const val PAGER_TAG = "dock_pager"
 private const val VISIBLE_EPS = 0.001f
 
 /**
- * A horizontal page at [index] while the pager is at [pos], having started from page [settled] (MOTION_STUDY §3). The pages sit side
- * by side and follow the finger 1:1. The page being left shrinks toward [AuraDockMotion.PageScaleAway], rounds its corners to
- * [AuraDockMotion.PageCornerMax] and dims to [AuraDockMotion.PageDimMin]; the page coming in brightens from [AuraDockMotion.PageDimMin]
- * and squares its corners as it lands. All of it follows position: fully bright and square only at rest.
+ * How a horizontal page looks at one moment (MOTION_STUDY §3, STANDBY_BUILDS Build 1): [translation] in widths, [scale], [alpha],
+ * [corner] as a share of [AuraDockMotion.PageCornerMax], and whether it is drawn [onTop].
  */
-private fun androidx.compose.ui.graphics.GraphicsLayerScope.pageLayer(index: Int, pos: Float, settled: Int) {
+data class PageLook(val translation: Float, val scale: Float, val alpha: Float, val corner: Float, val onTop: Boolean)
+
+/**
+ * A horizontal page at [index] while the pager is at [pos], having started from page [settled]. The page being left follows the finger
+ * 1:1, shrinks toward [AuraDockMotion.PageScaleAway], rounds its corners to [AuraDockMotion.PageCornerMax], dims to
+ * [AuraDockMotion.PageDimMin] and is drawn on top. The page coming in sits underneath: it starts [AuraDockMotion.PageEnterOffset] of the
+ * width away and slides into place, brightening from [AuraDockMotion.PageDimMin] to 1 as it lands. All of it follows position.
+ */
+fun pageLook(index: Int, pos: Float, settled: Int): PageLook {
     val d = index - pos // 0 at rest; +1 one page to the right
     val t = min(abs(d), 1f)
-    translationX = d * size.width
-    val leaving = index == settled
-    val scale = if (leaving) lerp(1f, AuraDockMotion.PageScaleAway, t) else 1f
-    scaleX = scale
-    scaleY = scale
-    alpha = lerp(1f, AuraDockMotion.PageDimMin, t)
-    val corner = AuraDockMotion.PageCornerMax.toPx() * min(1f, t * CORNER_RAMP)
-    shape = RoundedCornerShape(corner)
-    clip = t > 0f
+    val alpha = lerp(1f, AuraDockMotion.PageDimMin, t)
+    return if (index == settled) {
+        PageLook(translation = d, scale = lerp(1f, AuraDockMotion.PageScaleAway, t), alpha = alpha, corner = min(1f, t * CORNER_RAMP), onTop = true)
+    } else {
+        PageLook(translation = sign(d) * t * AuraDockMotion.PageEnterOffset, scale = 1f, alpha = alpha, corner = 0f, onTop = false)
+    }
+}
+
+private fun androidx.compose.ui.graphics.GraphicsLayerScope.pageLayer(index: Int, pos: Float, settled: Int) {
+    val look = pageLook(index, pos, settled)
+    translationX = look.translation * size.width
+    scaleX = look.scale
+    scaleY = look.scale
+    alpha = look.alpha
+    shape = RoundedCornerShape(AuraDockMotion.PageCornerMax.toPx() * look.corner)
+    clip = look.corner > 0f
 }
 
 /**
+ * A clock face's brightness at [index] while the face stack is at [pos] (MOTION_STUDY §2, STANDBY_BUILDS Build 1): 1 at rest, down to
+ * [AuraDockMotion.FaceDimMin] one face away, so the incoming face starts at 40% and reaches 100% only when it stops.
+ */
+fun faceBrightness(index: Int, pos: Float): Float = lerp(1f, AuraDockMotion.FaceDimMin, min(abs(index - pos), 1f))
+
+/**
  * A clock face at [index] while the face stack is at [pos] (MOTION_STUDY §2): cards one screen high with a [AuraDockMotion.FaceGap]
- * dark gap, 1:1 with the finger. A card is at full brightness only at rest; the incoming one starts at [AuraDockMotion.PageDimMin].
- * Corners round while the stack moves and are square at rest.
+ * dark gap, 1:1 with the finger, dimmed by [faceBrightness]. Corners round while the stack moves and are square at rest.
  */
 private fun androidx.compose.ui.graphics.GraphicsLayerScope.faceLayer(index: Int, pos: Float) {
     val d = index - pos
-    val t = min(abs(d), 1f)
     translationY = d * size.height * (1f + AuraDockMotion.FaceGap)
-    alpha = lerp(1f, AuraDockMotion.PageDimMin, t)
+    alpha = faceBrightness(index, pos)
     val moving = min(abs(pos - floor(pos)), abs(ceil(pos) - pos)) // 0 at rest, 0.5 half way
     val corner = AuraDockMotion.PageCornerMax.toPx() * min(1f, moving * CORNER_RAMP)
     shape = RoundedCornerShape(corner)

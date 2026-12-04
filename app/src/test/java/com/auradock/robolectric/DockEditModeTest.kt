@@ -1,9 +1,20 @@
 package com.auradock.robolectric
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -13,10 +24,13 @@ import com.auradock.dock.DockTemplate
 import com.auradock.dock.menu.DockEditOverlay
 import com.auradock.dock.menu.DockMenuAction
 import com.auradock.dock.menu.DockMenuState
+import com.auradock.dock.menu.colourToRestore
 import com.auradock.dock.menu.dockMenuActions
+import com.auradock.ui.components.ACCENT_RING_TAG
 import com.auradock.ui.theme.AuraDockTheme
 import com.auradock.ui.theme.BoldPalette
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,9 +38,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Edit mode's controls (0.3.6; they replace the menu sheet, and keep its rules): the actions row in order with Done last, an action pill
- * reports its action, a tap between controls is a touch but not a close, a tap anywhere else (the card included) is Done, the template's
- * name shows above the card, and Bold gets its colour dots.
+ * Edit mode's controls (StandBy Build 1; they replace the menu sheet and keep its rules): Cancel and Done in the top corners, the face's name
+ * in caps above the card, Bold's eleven colour dots with the picked one ringed, and the actions as small text buttons under them. An
+ * action reports itself, a tap between controls is a touch but not a close, a tap anywhere else (the card included) is Done. Done keeps a
+ * colour picked in this session; Cancel puts back the one in use when edit mode opened.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35], qualifiers = "w915dp-h412dp-land-xhdpi")
@@ -35,6 +50,7 @@ class DockEditModeTest {
 
     private val chosen = mutableListOf<DockMenuAction>()
     private val picked = mutableListOf<BoldPalette>()
+    private var palette by mutableStateOf(BoldPalette.default)
     private var done = 0
     private var touched = 0
     private var gone = 0
@@ -45,7 +61,7 @@ class DockEditModeTest {
             AuraDockTheme {
                 DockEditOverlay(
                     state, onAction = { chosen += it }, onDone = { done++ }, onTouched = { touched++ }, onGone = { gone++ },
-                    palette = BoldPalette.entries.first(), onPickPalette = { picked += it }
+                    palette = palette, onPickPalette = { picked += it; palette = it }
                 )
             }
         }
@@ -53,9 +69,9 @@ class DockEditModeTest {
     }
 
     @Test
-    fun `on the Widgets page with focus on, Exit, Undo focus, Edit widgets and Done show and a pill reports its action`() {
+    fun `on the Widgets page with focus on, Cancel, Done, Exit, Undo focus and Edit widgets show and an action reports itself`() {
         host()
-        listOf("Exit dock", "Undo focus", "Edit widgets", "Done").forEach { rule.onNodeWithText(it).assertExists() }
+        listOf("Cancel", "Done", "Exit dock", "Undo focus", "Edit widgets").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("Undo focus").performClick()
         assertEquals(listOf(DockMenuAction.UNDO_FOCUS), chosen)
         assertEquals(0, done)
@@ -63,7 +79,7 @@ class DockEditModeTest {
     }
 
     @Test
-    fun `Undo focus is hidden while focus is off, Exit and Done stay`() {
+    fun `Undo focus is hidden while focus is off, Exit stays`() {
         host(template = DockTemplate.CLASSIC, focusOn = false)
         rule.onNodeWithText("Undo focus").assertDoesNotExist()
         rule.onNodeWithText("Edit widgets").assertDoesNotExist()
@@ -85,13 +101,13 @@ class DockEditModeTest {
         rule.onRoot().performTouchInput { click(center) } // the card
         rule.waitForIdle()
         assertEquals(1, done)
-        rule.onRoot().performTouchInput { click(Offset(20f, 20f)) } // the ground above it
+        rule.onRoot().performTouchInput { click(Offset(20f, 20f)) } // the ground above it, left of Cancel
         rule.waitForIdle()
         assertEquals(2, done)
     }
 
     @Test
-    fun `a tap in the actions row between pills is a touch but not a close`() {
+    fun `a tap in the actions row between buttons is a touch but not a close`() {
         host(template = DockTemplate.CLASSIC, focusOn = false)
         rule.onRoot().performTouchInput { click(Offset(30f, height - 30f)) }
         rule.waitForIdle()
@@ -101,24 +117,79 @@ class DockEditModeTest {
     }
 
     @Test
-    fun `the template's name shows above the card`() {
+    fun `the face's name shows above the card in caps`() {
         host(template = DockTemplate.WORLD)
-        rule.onNodeWithText("World").assertExists()
+        rule.onNodeWithText("WORLD").assertExists()
+        rule.onNodeWithText("World").assertDoesNotExist()
     }
 
     @Test
-    fun `Bold shows its colour dots and picking one keeps edit mode open`() {
+    fun `Bold shows eleven colour dots with the ring on the selected one`() {
+        palette = BoldPalette.Blue
         host(template = DockTemplate.BOLD, focusOn = false)
-        val second = BoldPalette.entries[1]
-        rule.onNodeWithContentDescription("${second.label} colour").performClick()
-        assertEquals(listOf(second), picked)
+        rule.onAllNodes(SemanticsMatcher("a colour dot") { node ->
+            node.config.getOrElse(SemanticsProperties.ContentDescription) { emptyList() }.any { it.endsWith(" colour") }
+        }).assertCountEquals(11)
+        BoldPalette.entries.forEach { rule.onNodeWithContentDescription("${it.label} colour").assertExists() }
+        rule.onNodeWithContentDescription("Blue colour").assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        rule.onAllNodesWithTag(ACCENT_RING_TAG, useUnmergedTree = true).assertCountEquals(1)
+        rule.onNode(hasTestTag(ACCENT_RING_TAG) and hasAnyAncestor(hasContentDescription("Blue colour")), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `picking a colour keeps edit mode open and moves the ring`() {
+        host(template = DockTemplate.BOLD, focusOn = false)
+        rule.onNodeWithContentDescription("Mint colour").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(BoldPalette.Mint), picked)
         assertEquals(0, done)
+        rule.onNode(hasTestTag(ACCENT_RING_TAG) and hasAnyAncestor(hasContentDescription("Mint colour")), useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `Done keeps the colour picked in this edit session`() {
+        host(template = DockTemplate.BOLD, focusOn = false)
+        rule.onNodeWithContentDescription("Cyan colour").performClick()
+        rule.onNodeWithText("Done").performClick()
+        rule.waitForIdle()
+        assertEquals(1, done)
+        assertEquals(listOf(BoldPalette.Cyan), picked)
+        assertEquals(BoldPalette.Cyan, palette)
+    }
+
+    @Test
+    fun `Cancel closes and puts back the colour in use when edit mode opened`() {
+        host(template = DockTemplate.BOLD, focusOn = false)
+        rule.onNodeWithContentDescription("Red colour").performClick()
+        rule.onNodeWithContentDescription("Violet colour").performClick()
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        assertEquals(1, done)
+        assertEquals(listOf(BoldPalette.Red, BoldPalette.Violet, BoldPalette.default), picked)
+        assertEquals(BoldPalette.default, palette)
+        assertEquals(emptyList<DockMenuAction>(), chosen)
+    }
+
+    @Test
+    fun `Cancel with no colour picked just closes`() {
+        host(template = DockTemplate.BOLD, focusOn = false)
+        rule.onNodeWithText("Cancel").performClick()
+        rule.waitForIdle()
+        assertEquals(1, done)
+        assertEquals(emptyList<BoldPalette>(), picked)
+    }
+
+    @Test
+    fun `the colour to restore is the one at opening, only if it changed`() {
+        assertEquals(BoldPalette.Coral, colourToRestore(BoldPalette.Coral, BoldPalette.Mint))
+        assertNull(colourToRestore(BoldPalette.Coral, BoldPalette.Coral))
+        assertNull(colourToRestore(null, BoldPalette.Mint))
     }
 
     @Test
     fun `other faces have no colour dots`() {
         host(template = DockTemplate.MINIMAL)
-        rule.onNodeWithContentDescription("${BoldPalette.entries[1].label} colour").assertDoesNotExist()
+        rule.onNodeWithContentDescription("${BoldPalette.Blue.label} colour").assertDoesNotExist()
     }
 
     @Test

@@ -30,6 +30,8 @@ object AuraDockPalette {
     val Card = Color(0xFF161616)
     val Sheet = Color(0xFF1C1C1E)
     val Field = Color(0xFF262626)
+    /** StandBy edit mode: the lifted ground behind the face card (#121212, STANDBY_BUILDS Build 1). */
+    val Lifted = Color(0xFF121212)
     val QuietPill = Color(0xFF2E2E2E)
     val Inactive = Color(0xFF3A3A3A)
     /** The World dock's lit land dots (a new value from the World frames: #D9D9D9). */
@@ -203,6 +205,20 @@ object AuraDockColors {
     /** The notification strip: grey, quieter than anything else. */
     val StripText = DockTextTertiaryDay
     val StripTextDim = AuraDockPalette.Inactive
+
+    // StandBy edit mode and page dots (STANDBY_BUILDS shared rules and Build 1). After the dock text tones, which they use.
+    /** Edit mode: the ground lifts from black to this behind the face card. */
+    val EditSurface = AuraDockPalette.Lifted
+    /** Edit mode: the fill of the Cancel and Done pills (#2A2A2A). */
+    val EditPill = AuraDockPalette.Grey850
+    /** Edit mode: the text on the pills, the face name and the actions; the ring around the picked colour dot. Near-white. */
+    val EditText = DockTextPrimaryDay
+    val EditRing = DockTextPrimaryDay
+    /** Edit mode: the small text buttons under the dots (Exit dock, Undo focus, Edit widgets), one step quieter. */
+    val EditAction = DockTextSecondaryDay
+    /** Page dots: the current one near-white, the others the same at [AuraDockStackDots.OtherAlpha]. */
+    val PageDotCurrent = DockTextPrimaryDay
+    val PageDotOther = DockTextPrimaryDay.copy(alpha = AuraDockStackDots.OtherAlpha)
 
     // The docking pill and the onboarding animation
     val PillBackground = AuraDockPalette.Black
