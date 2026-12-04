@@ -83,7 +83,7 @@ class DockPagerTest {
         host()
         swipe(0f, -1f, 0.45f, 800)
         rule.waitForIdle()
-        assertEquals(DockTemplate.CLASSIC, nav.face)
+        assertEquals(DockTemplate.DIGITAL, nav.face)
     }
 
     @Test fun `a swipe down from the first face stays on it`() {
@@ -97,7 +97,7 @@ class DockPagerTest {
         host()
         swipe(0f, -1f, 0.15f, 40)
         rule.waitForIdle()
-        assertEquals(DockTemplate.CLASSIC, nav.face)
+        assertEquals(DockTemplate.DIGITAL, nav.face)
     }
 
     @Test fun `a slow short drag goes back`() {
@@ -203,7 +203,7 @@ class DockPagerTest {
             rule.waitForIdle()
             swipe(up.first, up.second, 0.45f, 400)
             rule.waitForIdle()
-            assertEquals("at $deg degrees", DockTemplate.CLASSIC, nav.face)
+            assertEquals("at $deg degrees", DockTemplate.DIGITAL, nav.face)
         }
     }
 

@@ -36,7 +36,7 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.util.lerp
-import com.auradock.dock.DockTemplate
+import com.auradock.dock.FaceAccents
 import com.auradock.ui.components.AccentDots
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockEdit
@@ -108,7 +108,7 @@ fun colourToRestore(atOpen: BoldPalette?, now: BoldPalette?): BoldPalette? = if 
 /**
  * Edit mode's controls (stateless), drawn by the dock's owner on top of the dock and outside its burn-in drift (STANDBY_BUILDS Build 1):
  * - **Cancel** and **Done** pills in the top corners, and the face's name in caps between them, above the card;
- * - under the card, Bold's row of eleven colour dots (the picked one ringed), then the actions as small text buttons: Exit dock, Undo
+ * - under the card, the face's row of eleven accent dots (the picked one ringed; every face but Split, Build 2), then the actions as small text buttons: Exit dock, Undo
  *   focus (only while Focus is on and not yet undone) and Edit widgets (on the Widgets page).
  *
  * Motion: the name, pills and actions fade in over the last 30% of the entry ([AuraDockMotion.EditLabelsFrom]); the dot row then slides
@@ -138,8 +138,8 @@ fun DockEditOverlay(
     val open by rememberUpdatedState(state.open)
     val latestTouched by rememberUpdatedState(onTouched)
     val latestPalette by rememberUpdatedState(palette)
-    // The colour in use when this edit session opened: Cancel puts it back.
-    val paletteAtOpen = remember(state.open) { palette }
+    // The colour the edited face had when this edit session opened: Cancel puts it back (for that face).
+    val paletteAtOpen = remember(state.open, state.template) { palette }
     // The labels come in last: 0 until EditLabelsFrom of the way, then up to 1 (they follow the card's position, not time).
     val labels = { ((progress.value - AuraDockMotion.EditLabelsFrom) / (1f - AuraDockMotion.EditLabelsFrom)).coerceIn(0f, 1f) }
     // The dot row: once the labels start, it rises and fades in over PickerIn.
@@ -174,7 +174,8 @@ fun DockEditOverlay(
     ) {
         // The card is EditScale of the height, centred: a band of this height above and below it.
         val band = maxHeight * ((1f - AuraDockMotion.EditScale) / 2f)
-        val showDots = palette != null && state.template == DockTemplate.BOLD
+        // Every clock face takes an accent (StandBy Build 2); Split keeps its own tones.
+        val showDots = palette != null && FaceAccents.takesAccent(state.template)
         val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight
         // Just under the card, or higher on a short screen so the actions are never cut off.
         val rowsTop = minOf(maxHeight - band + AuraDockEdit.RowsGap, maxHeight - rowsHeight)

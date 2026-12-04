@@ -50,10 +50,12 @@ fun ClockWidget(
     /** Low-contrast look for OLED night use: soft gray digits, no glow, nothing pure white. */
     dimmed     : Boolean = false,
     showDate   : Boolean = true,
-    modifier   : Modifier = Modifier
+    modifier   : Modifier = Modifier,
+    /** The face's accent for the colon (StandBy Build 2), once the user has picked one; null keeps the grey colon. */
+    accent     : Color? = null
 ) {
     val digitColor = if (dimmed) AuraDockColors.DimDigits else AuraDockColors.DockText
-    val colonColor = if (dimmed) AuraDockColors.DimColon else AuraDockColors.DockLabel
+    val colonColor = accent?.let { if (dimmed) it.copy(alpha = AuraDockColors.DimAccentAlpha) else it } ?: if (dimmed) AuraDockColors.DimColon else AuraDockColors.DockLabel
     val labelColor = if (dimmed) AuraDockColors.DimLabel else AuraDockColors.DockSecondary
     // ── Time components (recomputed only when millis cross a minute boundary) ─
     val calendar = remember(timeMillis) {

@@ -27,7 +27,7 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | `permission_skipped` | `permission` | "Skip" on a permission sheet |
 | `screensaver_set` | none | the first time AuraDock is the selected screensaver (once ever) |
 | `first_dock` | `source`: dock_now, screensaver, watcher | the first dock ever (once ever) |
-| `template_changed` | `template`: bold, classic, focus, minimal, productivity, world, split; `source`: dock_swipe, gallery (0.3.6) | a template chosen in the gallery, or a face or page swiped to on the dock |
+| `template_changed` | `template`: bold, digital, analog, solar, classic, focus, minimal, productivity, world, split (digital, analog, solar: StandBy Build 2); `source`: dock_swipe, gallery (0.3.6) | a template chosen in the gallery, or a face or page swiped to on the dock |
 | `template_interest` | `template`: github, claude_usage | a tap on a "Coming soon" card in Templates (every tap) |
 | `session_start` | `source` | a dock opens |
 | `session_end` | `duration` (bucket) | a dock session ends (all sessions, including ones under two minutes that are not saved) |

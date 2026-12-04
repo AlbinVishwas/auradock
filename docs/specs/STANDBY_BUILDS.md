@@ -92,7 +92,7 @@ Already written as one prompt: Play prep (A1–A5), then B0–B11. Part C (store
   - weekday in the accent + day number ("THU 8")
   - temperature, near-white
   - alarm icon in the accent + next alarm, bold ("8:00 AM")
-- Font: a condensed open-source family (Barlow Condensed or Oswald). Choose by matching the reel and record the choice.
+- Font: a condensed open-source family (Barlow Condensed or Oswald). Chosen: Oswald Light (bundled; see 0.3.6 DECISIONS, Build 2).
 
 **Analog (new face)**
 - A full-height dial, centred.

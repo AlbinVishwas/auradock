@@ -511,3 +511,74 @@ object AuraDockEmptyDay {
     /** The frame's calendar card is this much shorter underneath its one line. */
     val CalendarBottom = 11.5.dp
 }
+
+/** StandBy Build 2, Digital: tall thin condensed digits on the left, a column of date, temperature and next alarm on the right. */
+object AuraDockDigital {
+    /** The digits' ink is this share of the safe height (smaller when the time would not fit beside the right column). */
+    const val DigitsHeightShare = 0.75f
+    /** An Oswald digit is this fraction of the font size tall. */
+    const val CapEm = 0.81f
+    /** Space between the digits and the right column, and between the column's lines. */
+    val ColumnGap: Dp = 32.dp
+    val LineGap: Dp = 18.dp
+    /** The alarm icon beside the next alarm, and the gap after it. */
+    val AlarmIcon: Dp = 26.dp
+    val AlarmIconGap: Dp = 8.dp
+    /** Float (Bold): the next alarm shows only when it rings within this (12 hours). */
+    const val FloatAlarmWindowMillis: Long = 12L * 60 * 60 * 1000
+    /** Float (Bold): the alarm line's icon, and how far it sits in from the bottom right of the safe area. */
+    val FloatAlarmIcon: Dp = 18.dp
+    val FloatAlarmInset: Dp = AuraDockSpacing.xs
+}
+
+/**
+ * StandBy Build 2, Analog: a full-height dial. Every length is a share of the dial's radius, so it draws the same at any size, including
+ * the gallery's thumbnail.
+ */
+object AuraDockAnalog {
+    /** Minute ticks: from the rim in, this long and this thick; hour ticks longer and thicker. */
+    const val MinuteTickLength = 0.035f
+    const val MinuteTickStroke = 0.006f
+    const val HourTickLength = 0.08f
+    const val HourTickStroke = 0.014f
+    /** The numerals' centres sit at this radius; their size. */
+    const val NumeralRadius = 0.76f
+    const val NumeralSize = 0.15f
+    /** Hour hand and minute hand: length and width (rounded ends). */
+    const val HourHandLength = 0.48f
+    const val HourHandStroke = 0.045f
+    const val MinuteHandLength = 0.74f
+    const val MinuteHandStroke = 0.03f
+    /** Second hand: thin, reaching nearly to the ticks, with a short tail and a small hub. */
+    const val SecondHandLength = 0.86f
+    const val SecondHandTail = 0.14f
+    const val SecondHandStroke = 0.01f
+    const val HubRadius = 0.035f
+}
+
+/** StandBy Build 2, Solar: the sky that follows the sun, the time and the sun or moon glyph. */
+object AuraDockSolar {
+    /** The time's near-white opacity. */
+    const val TimeAlpha = 0.7f
+    /** The time's ink is this share of the safe height, at most [TimeWidthShare] of the safe width. */
+    const val TimeHeightShare = 0.5f
+    const val TimeWidthShare = 0.8f
+    /** A Host Grotesk digit is this fraction of the font size tall. */
+    const val CapEm = 0.72f
+    /** The sun or moon glyph at the top centre: its size and its distance from the top. */
+    val Glyph: Dp = 28.dp
+    val GlyphTop: Dp = AuraDockDockLayout.safeVertical
+    /** The sun: a disc of this share of the glyph's radius, and eight rays from [RayFrom] of it out to the edge, [RayStroke] thick. */
+    const val SunCore = 0.5f
+    const val RayFrom = 0.7f
+    val RayStroke: Dp = 2.dp
+    /** The moon's crescent: the disc minus the same disc moved this share of its radius toward the top right. */
+    const val MoonCut = 0.55f
+    /**
+     * The sky's stops by the sun's height (degrees): at or below [NightBelow] it is night; at [TwilightAt] dawn (sun rising) or dusk (sun
+     * setting); at or above [DayAbove] day. In between, the two neighbouring stops blend, so the sky changes continuously.
+     */
+    const val NightBelow = -12.0
+    const val TwilightAt = 0.0
+    const val DayAbove = 15.0
+}

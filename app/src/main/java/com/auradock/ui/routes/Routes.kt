@@ -76,7 +76,7 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
     val shutdownOffer by viewModel.shutdownOffer.collectAsState()
     val screensaverBanner by viewModel.screensaverBanner.collectAsState()
     val focusOn by viewModel.focusWhileDocked.collectAsState()
-    val boldPalette by viewModel.boldPalette.collectAsState()
+    val accents by viewModel.accents.collectAsState()
     val dashWorldHome by viewModel.worldHome.collectAsState()
     val dashWorldCities by viewModel.worldCities.collectAsState()
     val dashSplitStacks by viewModel.splitStacks.collectAsState()
@@ -84,7 +84,7 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
     DashboardScreen(
         state = DashboardUiState(
             template = template,
-            boldPalette = boldPalette,
+            accents = accents,
             world = WorldUiState(dashWorldHome, dashWorldCities),
             split = SplitUiState(dashSplitStacks),
             timeMillis = time,
@@ -133,13 +133,13 @@ private fun rememberGalleryState(viewModel: StandbyViewModel): TemplateGalleryUi
     val weather by viewModel.weather.collectAsState()
     val events by viewModel.todayEvents.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
-    val palette by viewModel.boldPalette.collectAsState()
+    val accents by viewModel.accents.collectAsState()
     val worldHome by viewModel.worldHome.collectAsState()
     val worldCities by viewModel.worldCities.collectAsState()
     val splitStacks by viewModel.splitStacks.collectAsState()
     return TemplateGalleryUiState(
         selected = template,
-        dockState = DockUiState(time, weather.usableAt(time), events.orEmpty(), tasks.orEmpty(), boldPalette = palette, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks))
+        dockState = DockUiState(time, weather.usableAt(time), events.orEmpty(), tasks.orEmpty(), accents = accents, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks))
     )
 }
 
@@ -154,7 +154,7 @@ fun TemplateGalleryRoute(viewModel: StandbyViewModel, navigation: Navigation, mo
             viewModel.setTemplate(it)
             navigation.backToDashboard()
         },
-        onPickPalette = viewModel::setBoldPalette,
+        onPickPalette = viewModel::setAccent,
         onPickCities = viewModel::setWorldCities,
         onInterest = viewModel::templateInterest,
         modifier = modifier

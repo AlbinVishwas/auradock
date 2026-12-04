@@ -1,7 +1,10 @@
 package com.auradock.dock.nav
 
 import com.auradock.dock.DockTemplate
+import com.auradock.dock.DockTemplate.ANALOG
 import com.auradock.dock.DockTemplate.BOLD
+import com.auradock.dock.DockTemplate.DIGITAL
+import com.auradock.dock.DockTemplate.SOLAR
 import com.auradock.dock.DockTemplate.CLASSIC
 import com.auradock.dock.DockTemplate.FOCUS
 import com.auradock.dock.DockTemplate.MINIMAL
@@ -12,20 +15,20 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DockNavTest {
-    private val all = listOf(BOLD, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
+    private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
     private val withoutWorld = all - WORLD
 
     // ── Page and face order ───────────────────────────────────────────────────
 
     @Test fun `faces are the gallery's templates in order, without Split`() =
-        assertEquals(listOf(BOLD, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD), clockFaces(all))
+        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD), clockFaces(all))
 
     @Test fun `World is not a face while its flag is off`() =
-        assertEquals(listOf(BOLD, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY), clockFaces(withoutWorld))
+        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY), clockFaces(withoutWorld))
 
     @Test fun `Coming soon cards are never faces`() {
-        // They are not DockTemplates at all: every face is a real, built template, and there are exactly six.
-        assertEquals(6, clockFaces(all).size)
+        // They are not DockTemplates at all: every face is a real, built template, and there are exactly nine (StandBy Build 2 added Digital, Analog and Solar).
+        assertEquals(9, clockFaces(all).size)
         assertEquals(clockFaces(all).toSet(), DockTemplate.entries.toSet() - SPLIT)
     }
 
@@ -74,7 +77,7 @@ class DockNavTest {
 
     @Test fun `faces step without wrapping`() {
         val faces = clockFaces(all)
-        assertEquals(CLASSIC, faceAfter(BOLD, 1, faces))
+        assertEquals(DIGITAL, faceAfter(BOLD, 1, faces))
         assertEquals(BOLD, faceAfter(BOLD, -1, faces))
         assertEquals(WORLD, faceAfter(WORLD, 1, faces))
         assertEquals(PRODUCTIVITY, faceAfter(WORLD, -1, faces))

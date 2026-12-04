@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import com.auradock.dock.DockData
+import com.auradock.dock.FaceAccents
 
 /**
  * Edit mode's controls as the dock's owner draws them, above the dock and outside its burn-in drift: the overlay fed from [menu], Back
@@ -17,7 +18,9 @@ import com.auradock.dock.DockData
 @Composable
 fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockData: DockData? = null) {
     val state by menu.menu.collectAsState()
-    val palette = dockData?.boldPalette?.collectAsState()?.value
+    // The dots show the accent of the face being edited, and a pick is saved for that face (StandBy Build 2). Split takes none: no dots.
+    val accents = dockData?.accents?.collectAsState()?.value
+    val palette = accents?.takeIf { FaceAccents.takesAccent(state.template) }?.of(state.template)
     val focusManager = LocalFocusManager.current
     LaunchedEffect(state.open) { if (state.open) focusManager.clearFocus() }
     BackHandler(enabled = state.open) { menu.dismiss() }
@@ -28,7 +31,7 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
         onTouched = menu::onSheetTouched,
         onGone = menu::onSheetGone,
         palette = palette,
-        onPickPalette = { dockData?.setBoldPalette(it) },
+        onPickPalette = { dockData?.setAccent(state.template, it) },
         modifier = modifier
     )
 }
