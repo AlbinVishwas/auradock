@@ -144,8 +144,8 @@ fun WorldClock(
                 horizontalArrangement = Arrangement.spacedBy(AuraDockWorld.PillGap),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(texts.first, color = AuraDockColors.DockSecondary, style = AuraDockTypography.DockWorldPillLabel, maxLines = 1)
-                Text(texts.second, color = AuraDockColors.DockText, style = AuraDockTypography.DockWorldPillTime, maxLines = 1)
+                Text(texts.first, color = if (night) AuraDockColors.DockTextSecondaryNight else AuraDockColors.DockSecondary, style = AuraDockTypography.DockWorldPillLabel, maxLines = 1)
+                Text(texts.second, color = if (night) AuraDockColors.DockTextPrimaryNight else AuraDockColors.DockText, style = AuraDockTypography.DockWorldPillTime, maxLines = 1)
             }
         }
 
@@ -160,7 +160,7 @@ fun WorldClock(
                 modifier = if (night) Modifier.alpha(AuraDockWorld.NightCityAlpha) else Modifier
             )
             Text(
-                text = homeTime, style = timeStyle, color = if (night) AuraDockColors.DockSecondary else AuraDockColors.DockText, maxLines = 1,
+                text = homeTime, style = timeStyle, color = if (night) AuraDockColors.DockTextSecondaryNight else AuraDockColors.DockText, maxLines = 1,
                 modifier = Modifier.layout { measurable, c ->
                     val placeable = measurable.measure(c)
                     val fontPx = timeStyle.fontSize.toPx()
