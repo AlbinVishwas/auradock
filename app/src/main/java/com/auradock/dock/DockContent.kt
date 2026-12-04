@@ -306,7 +306,8 @@ private fun FocusLayout(state: DockUiState, settling: Set<Long>, onToggle: ((Tas
 /** One line of the Focus digits, cut to the height of the digit itself (the font's own line is much taller). */
 @Composable
 private fun CondensedLine(text: String, style: androidx.compose.ui.text.TextStyle, capPx: Float) {
-    Text(
+    // The digits that change roll up one slot inside their own line (MOTION_STUDY §1), so they never cross the other line.
+    RollingText(
         text = text,
         style = style,
         softWrap = false,

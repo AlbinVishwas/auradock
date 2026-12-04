@@ -24,7 +24,6 @@ object AuraDockMotion {
     /** The next-meeting line breathes: one slow fade out and back, in this many ms (opacity only, no movement). */
     const val MeetingPulse = 2400
     const val DockFade = 320
-    const val MinuteSwap = 300
     const val Slow = 400
     const val ColonBlink = 500
     const val IllustrationFrame = 2200
@@ -88,4 +87,13 @@ object AuraDockMotion {
 
     /** A calm spring without overshoot: things that settle into place. */
     fun <T> calmSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+
+    // ── StandBy motion (docs/design/MOTION_STUDY.md, "Tokens for Motion.kt") ─────────────────────────────────────────
+    // Nothing bounces, 130–330 ms, depth not flat slides, opacity follows position, gestures 1:1 and settled with the release velocity.
+
+    /** §1 The minute roll: the digits that change move up one slot, as one strip, clipped by the dock's edge. No fade or scale. */
+    const val MinuteRoll = 320
+
+    /** §1 The roll's curve: the standard ease-in-out, cubic-bezier(0.42, 0, 0.58, 1). */
+    val EasingStandBy = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 }

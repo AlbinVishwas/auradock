@@ -2,8 +2,8 @@ package com.auradock.ui.widgets
 
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSizes
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.*
+import com.auradock.dock.RollingText
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -30,7 +30,7 @@ import java.util.*
  * |-------|-----------|---------|
  * | Ghost glow | `Modifier.blur(AuraDockSizes.blurGlow)` on a duplicate `Text` | Soft ambient halo around digits |
  * | Colon blink | `infiniteRepeatable` step-function alpha | Rhythmic clock feel, 1 s period |
- * | Minute crossfade | `animateFloatAsState` 0→1 on minute change | Smooth digit swap without jitter |
+ * | Minute roll | `RollingText`: changed digits roll up one slot | Only the digits that change move |
  *
  * ## Typography
  * 96 sp · ExtraLight · letterSpacing −4 sp — maximises glanceability at 2 m.
@@ -99,8 +99,8 @@ fun ClockWidget(
                 // Sharp foreground clock row
                 Row(verticalAlignment = Alignment.CenterVertically) {
 
-                    // Hour
-                    Text(
+                    // Hour — its changed digits roll on the hour, as the minute's do
+                    RollingText(
                         text  = hourStr,
                         style = AuraDockTypography.ClockDisplay.copy(color = digitColor)
                     )
@@ -114,13 +114,11 @@ fun ClockWidget(
                         modifier = Modifier.padding(horizontal = AuraDockSpacing.xxs)
                     )
 
-                    // Minute — crossfades (300 ms) when it changes
-                    Crossfade(targetState = minuteStr, animationSpec = tween(AuraDockMotion.MinuteSwap), label = "minuteCrossfade") { shown ->
-                        Text(
-                            text  = shown,
-                            style = AuraDockTypography.ClockDisplay.copy(color = digitColor)
-                        )
-                    }
+                    // Minute — the digits that change roll up one slot (MOTION_STUDY §1), inside the clock's line
+                    RollingText(
+                        text  = minuteStr,
+                        style = AuraDockTypography.ClockDisplay.copy(color = digitColor)
+                    )
 
                     // AM / PM suffix — visible only in 12h mode
                     if (!use24Hour) {

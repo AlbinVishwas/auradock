@@ -27,6 +27,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.auradock.dock.BoldStripLine
+import com.auradock.dock.RollingText
 import com.auradock.dock.boldTimeString
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockTypography
@@ -159,7 +160,8 @@ fun WorldClock(
                 text = homeLabel, style = cityStyle, color = AuraDockColors.Coral, maxLines = 1,
                 modifier = if (night) Modifier.alpha(AuraDockWorld.NightCityAlpha) else Modifier
             )
-            Text(
+            // The digits that change roll up one slot inside the time's own line (MOTION_STUDY §1), clear of the city above.
+            RollingText(
                 text = homeTime, style = timeStyle, color = if (night) AuraDockColors.DockSecondary else AuraDockColors.DockText, maxLines = 1,
                 modifier = Modifier.layout { measurable, c ->
                     val placeable = measurable.measure(c)

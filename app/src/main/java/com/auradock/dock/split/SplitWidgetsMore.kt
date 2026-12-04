@@ -55,6 +55,7 @@ import com.auradock.data.nextEvent
 import com.auradock.data.upcomingEvents
 import com.auradock.dock.boldTimeString
 import com.auradock.dock.BoldClock
+import com.auradock.dock.RollingText
 import com.auradock.tasks.isOverdue
 import com.auradock.tasks.priorityOrder
 import com.auradock.ui.theme.AuraDockColors
@@ -107,7 +108,8 @@ fun DigitalWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
         val base = AuraDockTypography.SplitDigital
         val fitted = base.copy(fontSize = base.fontSize * k, lineHeight = base.lineHeight * k, letterSpacing = base.letterSpacing * k)
         Column(Modifier.fillMaxSize().padding(start = 8.dp), verticalArrangement = Arrangement.Center) {
-            Text(time, style = fitted, color = env.tones.primary, maxLines = 1, softWrap = false, modifier = Modifier.dockLine(fitted.fontSize))
+            // The digits that change roll up one slot inside the time's own line (MOTION_STUDY §1), clear of the date below.
+            RollingText(time, style = fitted, color = env.tones.primary, maxLines = 1, softWrap = false, modifier = Modifier.dockLine(fitted.fontSize))
             Text(date, style = AuraDockTypography.SplitDigitalDate, color = env.tones.secondary, modifier = Modifier.padding(top = 22.dp))
         }
     }
