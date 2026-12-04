@@ -37,9 +37,10 @@ import kotlin.math.min
 import kotlin.math.sign
 
 /**
- * The live dock's StandBy navigation: the Widgets page and the Clocks page side by side (horizontal swipes), and on the Clocks page the
- * clock faces stacked as cards (vertical swipes). [content] draws one template full size; it is called for Split on the Widgets page and
- * for each face that is on screen.
+ * The live dock's StandBy navigation: the Widgets, Photos and Clocks pages side by side (horizontal swipes), on the Clocks page the clock
+ * faces stacked as cards (vertical swipes) and, the same way, the albums on the Photos page. [content] draws one template full size; it is
+ * called for Split on the Widgets page and for each face that is on screen. [photos] draws the Photos page's album at an index.
+ * [pages] are the pages on offer ([pagesOnOffer]): in red night mode Photos is not among them, and a dock saved on Photos shows Clocks.
  *
  * Gestures (see docs/specs/0.3.6/REDESIGN_PLAN.md, section 2): this detector runs on the Main pass at this level, so the controls inside
  * see every event first. A child that took the movement (a Split stack's vertical drag, Now playing's scrubber) or a long press (which
@@ -60,29 +61,48 @@ fun DockPager(
     onPage: (DockPage) -> Unit,
     onFace: (DockTemplate) -> Unit,
     modifier: Modifier = Modifier,
+    pages: List<DockPage> = DockPage.entries.toList(),
+    albumCount: Int = 0,
+    albumIndex: Int = 0,
+    onAlbum: (Int) -> Unit = {},
+    photos: @Composable (albumIndex: Int) -> Unit = {},
     content: @Composable (DockTemplate) -> Unit
 ) {
     val face = faceOrFirst(nav.face, faces)
     val faceIndex = faces.indexOf(face)
-    // Continuous positions: 0 = Widgets, 1 = Clocks; faces 0..n-1. At rest they sit on whole numbers.
-    val pagePos = remember { Animatable(nav.page.index.toFloat()) }
+    val shown = shownPage(nav.page, pages)
+    // Continuous positions: the place in [pages] (the full set: 0 = Widgets, 1 = Photos, 2 = Clocks); faces and albums 0..n-1. At rest they sit on whole numbers.
+    val pagePos = remember { Animatable(pages.indexOf(shown).toFloat()) }
     val facePos = remember { Animatable(faceIndex.toFloat()) }
+    val albumPos = remember { Animatable(albumIndex.toFloat()) }
     val scope = rememberCoroutineScope()
     val latestNav by rememberUpdatedState(nav)
+    val latestPages by rememberUpdatedState(pages)
+    val latestAlbums by rememberUpdatedState(albumCount)
+    val latestAlbumIndex by rememberUpdatedState(albumIndex)
+    val latestOnAlbum by rememberUpdatedState(onAlbum)
     val latestFaces by rememberUpdatedState(faces)
     val latestEnabled by rememberUpdatedState(enabled)
     val latestOnPage by rememberUpdatedState(onPage)
     val latestOnFace by rememberUpdatedState(onFace)
 
     // A change from elsewhere (the gallery, the other dock) moves the pager at once, unless a gesture or settle is in flight.
-    LaunchedEffect(nav.page) { if (!pagePos.isRunning) pagePos.snapTo(nav.page.index.toFloat()) }
+    LaunchedEffect(shown, pages) { if (!pagePos.isRunning) pagePos.snapTo(pages.indexOf(shown).toFloat()) }
     LaunchedEffect(faceIndex) { if (!facePos.isRunning) facePos.snapTo(faceIndex.toFloat()) }
+    LaunchedEffect(albumIndex) { if (!albumPos.isRunning) albumPos.snapTo(albumIndex.toFloat()) }
 
     // Which pages and faces need composing: only what is on screen (recomposes when that set changes, not every frame).
-    val showWidgets by remember { derivedStateOf { pagePos.value < 1f - VISIBLE_EPS } }
-    val showClocks by remember { derivedStateOf { pagePos.value > VISIBLE_EPS } }
+    fun pageVisible(page: DockPage): Boolean {
+        val at = latestPages.indexOf(page)
+        return at >= 0 && abs(pagePos.value - at) < 1f - VISIBLE_EPS
+    }
+    val showWidgets by remember { derivedStateOf { pageVisible(DockPage.WIDGETS) } }
+    val showPhotos by remember { derivedStateOf { pageVisible(DockPage.PHOTOS) } }
+    val showClocks by remember { derivedStateOf { pageVisible(DockPage.CLOCKS) } }
     val faceLow by remember { derivedStateOf { floor(facePos.value + VISIBLE_EPS).toInt() } }
     val faceHigh by remember { derivedStateOf { ceil(facePos.value - VISIBLE_EPS).toInt() } }
+    val albumLow by remember { derivedStateOf { floor(albumPos.value + VISIBLE_EPS).toInt() } }
+    val albumHigh by remember { derivedStateOf { ceil(albumPos.value - VISIBLE_EPS).toInt() } }
 
     Box(
         modifier
@@ -96,6 +116,7 @@ fun DockPager(
                     val tracker = VelocityTracker().apply { addPosition(down.uptimeMillis, down.position) }
                     var total = Offset.Zero
                     var axis: DragAxis? = null
+                    val current = shownPage(latestNav.page, latestPages)
                     while (axis == null) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
@@ -104,18 +125,20 @@ fun DockPager(
                         tracker.addPosition(change.uptimeMillis, change.position)
                         if (total.getDistance() > viewConfiguration.touchSlop) {
                             val locked = dragAxis(total.x, total.y)
-                            // Vertical on the Widgets page belongs to the Split stacks.
-                            if (locked == DragAxis.VERTICAL && latestNav.page == DockPage.WIDGETS) return@awaitEachGesture
-                            if (locked == DragAxis.VERTICAL && latestFaces.size < 2) return@awaitEachGesture
+                            // Vertical on the Widgets page belongs to the Split stacks; on Photos it moves albums (needs two), on Clocks faces.
+                            if (locked == DragAxis.VERTICAL && current == DockPage.WIDGETS) return@awaitEachGesture
+                            if (locked == DragAxis.VERTICAL && current == DockPage.PHOTOS && latestAlbums < 2) return@awaitEachGesture
+                            if (locked == DragAxis.VERTICAL && current == DockPage.CLOCKS && latestFaces.size < 2) return@awaitEachGesture
                             axis = locked
                             change.consume()
                         }
                     }
                     val horizontal = axis == DragAxis.HORIZONTAL
                     val extent = if (horizontal) size.width.toFloat() else size.height * (1f + AuraDockMotion.FaceGap)
-                    val anim = if (horizontal) pagePos else facePos
-                    val max = if (horizontal) 1f else (latestFaces.size - 1).toFloat()
-                    val start = (if (horizontal) latestNav.page.index else latestFaces.indexOf(faceOrFirst(latestNav.face, latestFaces))).toFloat()
+                    val onPhotos = current == DockPage.PHOTOS
+                    val anim = if (horizontal) pagePos else if (onPhotos) albumPos else facePos
+                    val max = if (horizontal) (latestPages.size - 1).toFloat() else if (onPhotos) (latestAlbums - 1).toFloat() else (latestFaces.size - 1).toFloat()
+                    val start = (if (horizontal) latestPages.indexOf(current) else if (onPhotos) latestAlbumIndex else latestFaces.indexOf(faceOrFirst(latestNav.face, latestFaces))).toFloat()
                     // The position is tracked here, not read back from the Animatable, so a snap still queued never loses a delta.
                     var pos = anim.value
                     scope.launch { anim.stop() }
@@ -140,7 +163,8 @@ fun DockPager(
                     scope.launch {
                         anim.animateTo(target, AuraDockMotion.pageSpring(), initialVelocity = towardNextPx / extent)
                         if (step != 0) {
-                            if (horizontal) latestOnPage(DockPage.at(target.toInt()))
+                            if (horizontal) latestOnPage(latestPages[target.toInt()])
+                            else if (onPhotos) latestOnAlbum(target.toInt())
                             else latestOnFace(latestFaces[target.toInt()])
                         }
                     }
@@ -148,14 +172,27 @@ fun DockPager(
             }
     ) {
         // The page the gesture started from is drawn over the one coming in (zIndex keyed on the settled page).
-        val settled = nav.page
+        val settled = shown
+        // The place of the settled page in the pages on offer (read in the layer, so the pages themselves are not recomposed for it).
+        fun settledAt() = latestPages.indexOf(shownPage(latestNav.page, latestPages))
         if (showWidgets) {
-            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.WIDGETS) 1f else 0f).graphicsLayer { pageLayer(index = DockPage.WIDGETS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
+            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.WIDGETS) 1f else 0f).graphicsLayer { pageLayer(index = latestPages.indexOf(DockPage.WIDGETS), pos = pagePos.value, settled = settledAt()) }) {
                 content(DockTemplate.SPLIT)
             }
         }
+        if (showPhotos) {
+            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.PHOTOS) 1f else 0f).graphicsLayer { pageLayer(index = latestPages.indexOf(DockPage.PHOTOS), pos = pagePos.value, settled = settledAt()) }) {
+                for (i in albumLow.coerceAtLeast(0)..albumHigh.coerceAtMost((albumCount - 1).coerceAtLeast(0))) {
+                    key(i) {
+                        Box(Modifier.fillMaxSize().graphicsLayer { faceLayer(index = i, pos = albumPos.value) }) {
+                            photos(i)
+                        }
+                    }
+                }
+            }
+        }
         if (showClocks) {
-            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.CLOCKS) 1f else 0f).graphicsLayer { pageLayer(index = DockPage.CLOCKS.index, pos = pagePos.value, settled = latestNav.page.index) }) {
+            Box(Modifier.fillMaxSize().zIndex(if (settled == DockPage.CLOCKS) 1f else 0f).graphicsLayer { pageLayer(index = latestPages.indexOf(DockPage.CLOCKS), pos = pagePos.value, settled = settledAt()) }) {
                 for (i in faceLow.coerceAtLeast(0)..faceHigh.coerceAtMost(faces.lastIndex)) {
                     key(faces[i]) {
                         Box(Modifier.fillMaxSize().graphicsLayer { faceLayer(index = i, pos = facePos.value) }) {

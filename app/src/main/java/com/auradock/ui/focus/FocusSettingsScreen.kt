@@ -6,6 +6,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
@@ -125,20 +126,22 @@ fun FocusSettingsScreen(
     actions: FocusSettingsActions,
     modifier: Modifier = Modifier,
     /** Null where nothing is wired to open Setup yet (the Focus route): the row is then left out. */
-    onOpenSetup: (() -> Unit)? = null
+    onOpenSetup: (() -> Unit)? = null,
+    /** Null where nothing is wired to open the photo albums: the row is then left out. */
+    onOpenPhotos: (() -> Unit)? = null
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     BackHandler(enabled = picking) { picking = false }
     Box(modifier = modifier.fillMaxSize()) {
         if (picking) AppPicker(state, actions, onDone = { picking = false }, modifier = Modifier)
-        else FocusPage(state, actions, onChooseApps = { picking = true }, onOpenSetup = onOpenSetup, modifier = Modifier)
+        else FocusPage(state, actions, onChooseApps = { picking = true }, onOpenSetup = onOpenSetup, onOpenPhotos = onOpenPhotos, modifier = Modifier)
         if (state.vip.confirming) VipConfirmSheet(onTurnOn = actions.vip.onConfirm, onCancel = actions.vip.onCancelConfirm)
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions, onChooseApps: () -> Unit, onOpenSetup: (() -> Unit)?, modifier: Modifier) {
+private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions, onChooseApps: () -> Unit, onOpenSetup: (() -> Unit)?, onOpenPhotos: (() -> Unit)?, modifier: Modifier) {
     val picked = state.apps.orEmpty().filter { it.packageName in state.pickedApps }
     Column(
         modifier = modifier
@@ -222,6 +225,24 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
         DockFromAnywhereCard(state.dockFromAnywhere, state.overlayGranted, actions.onToggleDockFromAnywhere, actions.onAllowOverlay)
 
         NightModeCard(state.nightMode, actions.onNightMode)
+
+        if (onOpenPhotos != null) {
+            val shape = RoundedCornerShape(AuraDockRadii.row)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                    .clickable(role = Role.Button, onClick = onOpenPhotos)
+                    .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
+            ) {
+                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.iconSmall))
+                Text(text = "Photos and albums", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockColors.Tertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
+            }
+        }
 
         if (onOpenSetup != null) {
             val shape = RoundedCornerShape(AuraDockRadii.row)

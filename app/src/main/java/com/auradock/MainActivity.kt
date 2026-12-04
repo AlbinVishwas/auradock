@@ -64,6 +64,7 @@ import com.auradock.ui.routes.DashboardRoute
 import com.auradock.ui.routes.FocusSettingsRoute
 import com.auradock.ui.routes.Navigation
 import com.auradock.ui.routes.OnboardingRoute
+import com.auradock.ui.routes.PhotoAlbumsRoute
 import com.auradock.ui.routes.DebugRoute
 import com.auradock.ui.routes.ScreensaverTestRoute
 import com.auradock.ui.routes.SetupRoute
@@ -223,12 +224,24 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // Photos (Build 3): the system photo picker, for the dock's empty Photos page and for the albums screen. The picked photos are
+                // copied into the app by the library (off the main thread); [photoTarget] is the album they go to (null: the one the dock shows).
+                var photoTarget by remember { mutableStateOf<String?>(null) }
+                val photoPicker = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.PickMultipleVisualMedia()
+                ) { uris -> if (uris.isNotEmpty()) lifecycleScope.launch { dockData.photos.addPhotos(photoTarget, uris) } }
+                val choosePhotos: (String?) -> Unit = { album ->
+                    photoTarget = album
+                    photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }
+
                 val previewing by standbyViewModel.onboardingPreviewing.collectAsState()
                 val permissionPrompt by standbyViewModel.permissionPrompt.collectAsState()
                 DockOrientation(dockVisible || previewing)
                 DockWindowMode(dockVisible || previewing)
                 BackHandler(enabled = dockVisible) { standbyViewModel.dismissDock() }
                 BackHandler(enabled = page != "dashboard" && !dockVisible) { page = "dashboard" }
+                BackHandler(enabled = page == "photos" && !dockVisible) { page = "focus" }
 
                 val targetState = when {
                     dockVisible -> "dock"
@@ -238,6 +251,7 @@ class MainActivity : ComponentActivity() {
                     page == "setup" -> "setup"
                     page == "screensaver" -> "screensaver"
                     page == "debug" -> "debug"
+                    page == "photos" -> "photos"
                     else -> "dashboard"
                 }
 
@@ -260,6 +274,7 @@ class MainActivity : ComponentActivity() {
                     openSetup = { page = "setup" },
                     openScreensaverTest = { page = "screensaver" },
                     openDebug = { page = "debug" },
+                    openPhotos = { page = "photos" },
                     backToDashboard = { page = "dashboard" }
                 )
 
@@ -294,7 +309,7 @@ class MainActivity : ComponentActivity() {
                         // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
                         // here, above the dock and outside its burn-in drift.
                         "dock" -> Box(Modifier.fillMaxSize()) {
-                            DockScreen(dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu)
+                            DockScreen(dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu, onChoosePhotos = { choosePhotos(null) })
                             DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData)
                         }
 
@@ -303,7 +318,8 @@ class MainActivity : ComponentActivity() {
                         "setup" -> SetupRoute(standbyViewModel, system, onOpenScreensaverTest = navigation.openScreensaverTest, onOpenDebug = navigation.openDebug, onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) })
                         "debug" -> DebugRoute(standbyViewModel)
                         "screensaver" -> ScreensaverTestRoute(standbyViewModel, system)
-                        "focus" -> FocusSettingsRoute(standbyViewModel, onOpenSetup = navigation.openSetup)
+                        "focus" -> FocusSettingsRoute(standbyViewModel, onOpenSetup = navigation.openSetup, onOpenPhotos = navigation.openPhotos)
+                        "photos" -> PhotoAlbumsRoute(dockData.photos, onChoosePhotos = { choosePhotos(it) })
                         else -> DashboardRoute(standbyViewModel, navigation)
                     }
                     }

@@ -53,7 +53,9 @@ class DockData @Inject constructor(
     private val nowPlayingRepository: com.auradock.dock.split.NowPlayingRepository,
     private val tasks: TaskRepository,
     private val events: com.auradock.analytics.EventLog,
-    private val night: com.auradock.dock.night.NightRepository
+    private val night: com.auradock.dock.night.NightRepository,
+    /** The photo albums (Build 3): the Photos page and the Photo widget read them; the app's album screen edits them. */
+    val photos: com.auradock.dock.photos.PhotoLibrary
 ) {
     /** The focus session going on now, for the dock's ring and its "held for you" line. */
     val session: StateFlow<LiveSession?> = sessionTracker.live

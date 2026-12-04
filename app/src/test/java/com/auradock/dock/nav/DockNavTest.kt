@@ -29,10 +29,47 @@ class DockNavTest {
         assertEquals(clockFaces(all).toSet(), DockTemplate.entries.toSet() - SPLIT)
     }
 
-    @Test fun `Widgets is left of Clocks, and the dock opens on Clocks with Bold`() {
+    @Test fun `the pages run Widgets, Photos, Clocks, and the dock opens on Clocks with Bold`() {
         assertEquals(0, DockPage.WIDGETS.index)
-        assertEquals(1, DockPage.CLOCKS.index)
+        assertEquals(1, DockPage.PHOTOS.index)
+        assertEquals(2, DockPage.CLOCKS.index)
+        assertEquals(listOf(DockPage.WIDGETS, DockPage.PHOTOS, DockPage.CLOCKS), DockPage.entries.sortedBy { it.index })
         assertEquals(DockNavState(DockPage.CLOCKS, BOLD), navFromStored(null, null, null, clockFaces(all)))
+    }
+
+    @Test fun `a page index maps back to its page`() {
+        assertEquals(DockPage.WIDGETS, DockPage.at(0))
+        assertEquals(DockPage.PHOTOS, DockPage.at(1))
+        assertEquals(DockPage.CLOCKS, DockPage.at(2))
+        assertEquals(DockPage.WIDGETS, DockPage.at(-3))
+        assertEquals(DockPage.CLOCKS, DockPage.at(9))
+        DockPage.entries.forEach { assertEquals(it, DockPage.at(it.index)) }
+    }
+
+    @Test fun `Photos is a page by day and left out in red night mode`() {
+        assertEquals(listOf(DockPage.WIDGETS, DockPage.PHOTOS, DockPage.CLOCKS), pagesOnOffer(nightRed = false))
+        assertEquals(listOf(DockPage.WIDGETS, DockPage.CLOCKS), pagesOnOffer(nightRed = true))
+    }
+
+    @Test fun `a dock saved on Photos shows Clocks while Photos is not on offer, and the saved page is untouched`() {
+        val night = pagesOnOffer(nightRed = true)
+        assertEquals(DockPage.CLOCKS, shownPage(DockPage.PHOTOS, night))
+        assertEquals(DockPage.WIDGETS, shownPage(DockPage.WIDGETS, night))
+        assertEquals(DockPage.CLOCKS, shownPage(DockPage.CLOCKS, night))
+        assertEquals(DockPage.PHOTOS, shownPage(DockPage.PHOTOS, pagesOnOffer(nightRed = false)))
+    }
+
+    @Test fun `a saved Photos page is restored, and pages saved before Photos still read back`() {
+        val faces = clockFaces(all)
+        assertEquals(DockNavState(DockPage.PHOTOS, FOCUS), navFromStored("PHOTOS", "FOCUS", null, faces))
+        assertEquals(DockPage.CLOCKS, DockPage.parse("CLOCKS"))
+        assertEquals(DockPage.WIDGETS, DockPage.parse("WIDGETS"))
+        assertEquals(DockNavState(DockPage.CLOCKS, MINIMAL), navFromStored("CLOCKS", "MINIMAL", "MINIMAL", faces))
+        assertEquals(null, DockPage.parse("SIDEWAYS"))
+    }
+
+    @Test fun `on the Photos page the template in use is the face`() {
+        assertEquals(FOCUS, DockNavState(DockPage.PHOTOS, FOCUS).selected)
     }
 
     @Test fun `faces step without wrapping`() {
