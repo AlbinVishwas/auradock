@@ -188,7 +188,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
                         RotatedContent(contentRotationDegrees(shown, displayRotationDegrees)) {
                             // A long press opens the dock menu; its sheet turns with the dock and sits outside the dock's burn-in drift.
                             Box(Modifier.fillMaxSize()) {
-                                DockScreen(dockData = dockData, window = window, menu = menu)
+                                DockScreen(dockData = dockData, window = window, menu = menu, onExitDock = { finish() })
                                 DockMenuLayer(menu, dockData = dockData)
                             }
                         }

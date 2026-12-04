@@ -595,3 +595,16 @@ Install `AuraDock-0.3.6.apk` over 0.3.5 (data stays). Run this on the stand unle
   on the phone; report it.
 - [ ] **Smoothness.** No stutter or dropped frames on the face swipe, the page swipe, the minute roll, and opening edit mode. Note any stutter with
   the time it happened; if the dock is smooth on the stand, mark the item as passed.
+
+## Build 5: smart widgets
+- [ ] **Smart Rotate.** In Split's edit panel turn on "Smart Rotate" for a stack that holds Weather. Before 10:00 the stack moves to Weather by itself with
+  the swipe's card motion, a little slower. Pass: no bounce, and "SMART" shows above the stack's dots while the dots show. Swipe the stack by hand: it
+  stays where you put it for 30 minutes.
+- [ ] **Launch confirm.** Tap Up next, then Now playing (with music playing). Pass: a small pill with the app's icon and "Open" appears over the
+  widget and fades after 3 seconds; tapping it opens the calendar app / the music app and leaves the dock. Weather opens nothing. Repeat in the
+  screensaver: note whether the app opens from the screensaver (Android may refuse to start an activity from a dream).
+- [ ] **Other apps' widgets (app dock).** Add widget, Apps: the list shows installed widgets. Add one that needs a settings screen and one that does
+  not; the system may ask first to allow it. Pass: the widget draws inside a rounded black card, updates, and removing it from the stack frees it.
+  Note any widget that blocks the vertical swipe (a scrolling widget may take the touch).
+- [ ] **Other apps' widgets (screensaver).** With a stack that holds one, the screensaver shows "Open AuraDock to see this widget"; Add widget there
+  does not list Apps for adding. The app dock shows the widget normally.
