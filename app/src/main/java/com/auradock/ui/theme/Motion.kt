@@ -8,6 +8,8 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** How things move. Screens use these and never write a duration or spring themselves (see docs/DESIGN.md). */
 object AuraDockMotion {
@@ -88,4 +90,51 @@ object AuraDockMotion {
 
     /** A calm spring without overshoot: things that settle into place. */
     fun <T> calmSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow)
+
+    // ── StandBy motion (docs/design/MOTION_STUDY.md, "Tokens for Motion.kt") ─────────────────────────────────────────
+    // Nothing bounces, 130–330 ms, depth not flat slides, opacity follows position, gestures 1:1 and settled with the release velocity.
+
+    /** §1 The minute roll: the digits that change move up one slot, as one strip, clipped by the dock's edge. No fade or scale. */
+    const val MinuteRoll = 320
+
+    /** §1 The roll's curve: the standard ease-in-out, cubic-bezier(0.42, 0, 0.58, 1). */
+    val EasingStandBy = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
+
+    /** §2–4 Every page, face and stack settle after a drag: critically damped (no overshoot), started with the release velocity. Tune 300–500 on the A55. */
+    const val PageStiffness = 400f
+    fun <T> pageSpring(): FiniteAnimationSpec<T> = spring(dampingRatio = 1f, stiffness = PageStiffness)
+
+    /** §2–3 A page or face in motion is never dimmer than this; it is fully bright only at rest. */
+    const val PageDimMin = 0.3f
+
+    /** §3 The page that leaves shrinks to this scale. */
+    const val PageScaleAway = 0.8f
+
+    /** §2–3 The corners a moving page or face card rounds to. */
+    val PageCornerMax: Dp = 24.dp
+
+    /** §3 The incoming page starts this share of the screen width away. */
+    const val PageEnterOffset = 0.15f
+
+    /** §2 The dark gap between two faces in a vertical swipe, as a share of the screen height (the stack's §4 pitch). */
+    const val FaceGap = 0.06f
+
+    /** Commit rule for every swipe: a release past this share of the page switches; so does a flick faster than [FlickVelocityDp] dp/s. */
+    const val CommitShare = 0.3f
+    const val FlickVelocityDp = 600f
+
+    /** §5 Edit mode: the face scales to this, into a centred rounded card. */
+    const val EditScale = 0.72f
+
+    /** §5 Entering edit mode (after the hold): ~8 frames. */
+    const val EditEnter = 270
+
+    /** §5 Leaving edit mode: the reverse, faster. */
+    const val EditExit = 130
+
+    /** §6 The colour dots slide up with a fade. */
+    const val PickerIn = 130
+
+    /** §6 Picking a colour swaps it almost at once. */
+    const val ColourSwap = 80
 }
