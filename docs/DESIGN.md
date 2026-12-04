@@ -40,6 +40,10 @@ text and fills on black.
 - **Meanings** (`AuraDockColors`): `Background`, `Surface`, `SurfaceRaised`, `OnBackground`, `OnSurfaceVariant`, `OnDisabled`,
   `Coral`, `CoralTint`, `ClockGlow`, `AccentBlue`, `AccentAmber`, `Success`, `Danger`, `Overdue`, the dock's quieter greys
   (`DockLabel`, `DockText`, `DockOverdue`, `Dim*`, `Strip*`), the docking pill (`Pill*`) and the onboarding illustration (`Illustration*`).
+- **Dock text** (B10): the dock's text is warm near-white. `DockText`, `DockSecondary`, `DockLabel`, `StripText` and `DockLine` point at the day
+  tones (`#F2F1EA`, `#E4E3DC`, `#D2D1CA`). `AuraDockSplitTones.Night` uses the night tones (`#C4C3BC`, `#AEADA6`, `#9A9993`). Dock call sites
+  that know it is night (the Split and World docks) use the night tones. The table is in `docs/design/STYLE_GUIDE.md`. Do not use
+  `Tertiary`, `Secondary` or `OnSurfaceVariant` for dock text: they belong to the app's own screens.
 
 Screens use **meanings** (`AuraDockColors.X`). To restyle, re-point a meaning at another palette entry; do not use the palette directly
 from a screen.

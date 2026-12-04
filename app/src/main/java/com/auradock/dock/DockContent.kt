@@ -215,7 +215,7 @@ private fun BoxScope.DockCaption(text: String?) {
         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)
     ) {
         BlurIn {
-            Text(text = shown.orEmpty(), style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = shown.orEmpty(), style = AuraDockTypography.Caption, color = AuraDockColors.DockSecondary)
         }
     }
 }

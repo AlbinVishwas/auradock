@@ -119,7 +119,7 @@ fun SplitEditPanel(
                     horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        Icons.Rounded.DragHandle, contentDescription = "Drag to reorder ${kind.label}", tint = AuraDockColors.Tertiary,
+                        Icons.Rounded.DragHandle, contentDescription = "Drag to reorder ${kind.label}", tint = AuraDockColors.DockLabel,
                         modifier = Modifier.size(18.dp).pointerInput(kind, draft) {
                             detectDragGestures(
                                 onDragStart = { dragging = draft.indexOf(kind); dragOffset = 0f },
@@ -143,7 +143,7 @@ fun SplitEditPanel(
                     WidgetThumb(kind, env, AuraDockSplit.EditThumbWidth, AuraDockSplit.EditThumbHeight, AuraDockSplit.EditThumbScale, 10.dp)
                     Column(Modifier.weight(1f)) {
                         Text(kind.label, style = AuraDockTypography.SplitEditRow, color = AuraDockColors.DockText)
-                        Text(if (kind == showingNow) "Showing now" else kind.blurb, style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.Tertiary, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
+                        Text(if (kind == showingNow) "Showing now" else kind.blurb, style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.DockLabel, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
                     }
                     Box(
                         Modifier.size(AuraDockSplit.EditBadge).clip(CircleShape).background(AuraDockColors.Accent)
@@ -182,7 +182,7 @@ fun SplitAddSheet(sideName: String, inStack: List<WidgetKind>, offered: List<Wid
             Box(Modifier.align(Alignment.CenterHorizontally).size(32.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(AuraDockColors.SheetHandle))
             Row(Modifier.padding(top = 12.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
                 Text("Add widget", style = AuraDockTypography.SplitSheetTitle, color = AuraDockColors.DockText)
-                Text("to the $sideName stack", style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.Tertiary)
+                Text("to the $sideName stack", style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.DockLabel)
             }
             val groups = WidgetGroup.entries
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -199,7 +199,7 @@ fun SplitAddSheet(sideName: String, inStack: List<WidgetKind>, offered: List<Wid
 @Composable
 private fun GroupTiles(group: WidgetGroup, inStack: List<WidgetKind>, offered: List<WidgetKind>, env: WidgetEnv, onPick: (WidgetKind) -> Unit) {
     Column {
-        Text(group.label, style = AuraDockTypography.SplitSheetGroup, color = AuraDockColors.Tertiary, modifier = Modifier.padding(bottom = 8.dp))
+        Text(group.label, style = AuraDockTypography.SplitSheetGroup, color = AuraDockColors.DockLabel, modifier = Modifier.padding(bottom = 8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (group == WidgetGroup.APP) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -211,7 +211,7 @@ private fun GroupTiles(group: WidgetGroup, inStack: List<WidgetKind>, offered: L
         Text("Coming soon", style = AuraDockTypography.SplitBadge, color = AuraDockColors.DockSecondary, maxLines = 1, softWrap = false,
                             modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(AuraDockColors.QuietPill).padding(horizontal = 3.dp, vertical = 4.dp))
                     }
-                    Text("App widget", style = AuraDockTypography.SplitSheetTile, color = AuraDockColors.Tertiary)
+                    Text("App widget", style = AuraDockTypography.SplitSheetTile, color = AuraDockColors.DockLabel)
                 }
             } else {
                 // Widgets on the other side are not offered at all; those already in this stack are shown dimmed.

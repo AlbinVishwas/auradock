@@ -154,10 +154,24 @@ object AuraDockColors {
     val BoldFrost = Color.White.copy(alpha = AuraDockBold.FrostAlpha)
     val BoldColon = Color(0xFFEBEBEB).copy(alpha = 0.75f)
 
-    // The dock templates: pure black, white and the greys, with coral the one loud colour.
-    val DockText = AuraDockPalette.White
-    val DockSecondary = AuraDockPalette.Secondary
-    val DockLabel = AuraDockPalette.Tertiary
+    // Dock text (B10): warm near-white, stepped down by day and by night. The aliases below point the dock's text at the day tones.
+    /** Dock text, day: the main line (the clock's heading, the weekday, the title of a task). Warm off-white. */
+    val DockTextPrimaryDay = Color(0xFFF2F1EA)
+    /** Dock text, day: the second line (a date, a condition, a time column). */
+    val DockTextSecondaryDay = Color(0xFFE4E3DC)
+    /** Dock text, day: labels and captions. */
+    val DockTextTertiaryDay = Color(0xFFD2D1CA)
+    /** Dock text, night: the main line, one step down for OLED at night. */
+    val DockTextPrimaryNight = Color(0xFFC4C3BC)
+    /** Dock text, night: the second line. */
+    val DockTextSecondaryNight = Color(0xFFAEADA6)
+    /** Dock text, night: labels and captions. */
+    val DockTextTertiaryNight = Color(0xFF9A9993)
+
+    // The dock templates: pure black, warm near-white text and the greys, with coral the one loud colour.
+    val DockText = DockTextPrimaryDay
+    val DockSecondary = DockTextSecondaryDay
+    val DockLabel = DockTextTertiaryDay
     val DockOverdue = AuraDockPalette.Coral
     /** The "6 held · 2 through" caption: one step quieter than the notification strip. */
     val HeldCaption = AuraDockPalette.Outline
@@ -173,7 +187,7 @@ object AuraDockColors {
     val DockDivider = AuraDockPalette.Inactive
 
     /** The quiet lines under the clock (morning intention, next meeting, pick up): grey, with the ring and the done state a step quieter. */
-    val DockLine = AuraDockPalette.Secondary
+    val DockLine = DockTextSecondaryDay
     val DockLineDone = AuraDockPalette.Outline
     val DockLineRing = AuraDockPalette.Outline
     val DockLineDim = AuraDockPalette.Outline
@@ -184,7 +198,7 @@ object AuraDockColors {
     val DimColon = AuraDockPalette.Inactive
     val DimLabel = AuraDockPalette.Inactive
     /** The notification strip: grey, quieter than anything else. */
-    val StripText = AuraDockPalette.Tertiary
+    val StripText = DockTextTertiaryDay
     val StripTextDim = AuraDockPalette.Inactive
 
     // The docking pill and the onboarding animation
@@ -213,11 +227,11 @@ class SplitTones(
 }
 
 object AuraDockSplitTones {
-    /** Day: white and its greys; the dial's ring dots #3A3A3A. */
-    val Day = SplitTones(AuraDockColors.DockText, AuraDockColors.DockSecondary, AuraDockColors.Tertiary, AuraDockColors.Inactive, 1f, false)
+    /** Day: the warm near-white dock text and its two steps down; the dial's ring dots #3A3A3A. */
+    val Day = SplitTones(AuraDockColors.DockTextPrimaryDay, AuraDockColors.DockTextSecondaryDay, AuraDockColors.DockTextTertiaryDay, AuraDockColors.Inactive, 1f, false)
 
-    /** Night: white -> #8A8A8A, #A3A3A3 and #8A8A8A -> #5C5C5C, ring dots #262626, coral at 70%. */
-    val Night = SplitTones(AuraDockColors.Tertiary, AuraDockColors.Outline, AuraDockColors.Outline, AuraDockColors.Field, 0.7f, true)
+    /** Night: the night dock text (#C4C3BC, #AEADA6, #9A9993), ring dots #262626, coral at 70%. */
+    val Night = SplitTones(AuraDockColors.DockTextPrimaryNight, AuraDockColors.DockTextSecondaryNight, AuraDockColors.DockTextTertiaryNight, AuraDockColors.Field, 0.7f, true)
 
     fun of(night: Boolean) = if (night) Night else Day
 }

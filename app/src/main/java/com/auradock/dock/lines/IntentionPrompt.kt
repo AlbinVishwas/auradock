@@ -75,6 +75,6 @@ private fun SavePill(onClick: () -> Unit, enabled: Boolean) {
             .padding(horizontal = AuraDockSpacing.lg),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = "Save", style = AuraDockTypography.SmallAction, color = if (enabled) AuraDockColors.OnAccent else AuraDockColors.Tertiary)
+        Text(text = "Save", style = AuraDockTypography.SmallAction, color = if (enabled) AuraDockColors.OnAccent else AuraDockColors.DockLabel)
     }
 }

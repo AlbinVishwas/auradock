@@ -22,6 +22,20 @@ Tokens live in `app/src/main/java/com/auradock/ui/theme/` (see [../DESIGN.md](..
 | **Accent** | `#FEFFED` | `Accent` (text on it: `OnAccent`, black) | The app's accent. The one filled action per screen (Dock now, Save, Continue), toggles, checkboxes, selected states, overdue items, badges. Never decorative. |
 | **Coral** | `#FF5A4E` + `#FF8F86` | `Coral`, `CoralLight` | Dock templates only: the default colourway of the Bold clock (see Bold clock below for the other presets). Never in the app's own UI. Template thumbnails in the app are dock renders, so they may show coral. The logo's coral dot is the one brand exception. |
 
+### Dock text
+
+The dock's text is warm near-white, not grey (B10). Day is the lit dock; night steps every tone down for OLED. The dim greys
+(`Outline`, `Inactive`, `HeldCaption`, `DockLineDone`, `DimLabel`) stay as they are: they are states, not text.
+
+| Name | Hex | Token (`AuraDockColors`) | Use |
+|---|---|---|---|
+| Dock text primary, day | `#F2F1EA` | `DockTextPrimaryDay` (`DockText`) | Main dock line: the weekday, the task title, the temperature, the split widgets' main figures |
+| Dock text secondary, day | `#E4E3DC` | `DockTextSecondaryDay` (`DockSecondary`, `DockLine`) | Second line: a date, a condition, a time column, the morning intention and meeting lines |
+| Dock text tertiary, day | `#D2D1CA` | `DockTextTertiaryDay` (`DockLabel`, `StripText`) | Labels, captions, the notification strip, done items on the dock |
+| Dock text primary, night | `#C4C3BC` | `DockTextPrimaryNight` | Main line at night (Split and World docks) |
+| Dock text secondary, night | `#AEADA6` | `DockTextSecondaryNight` | Second line at night |
+| Dock text tertiary, night | `#9A9993` | `DockTextTertiaryNight` | Labels at night |
+
 ## Type
 
 | Role | Face | Spec | Token (`AuraDockTypography`) |
