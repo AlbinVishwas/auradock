@@ -189,7 +189,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
                             // A long press opens the dock menu; its sheet turns with the dock and sits outside the dock's burn-in drift.
                             Box(Modifier.fillMaxSize()) {
                                 DockScreen(dockData = dockData, window = window, menu = menu)
-                                DockMenuLayer(menu)
+                                DockMenuLayer(menu, dockData = dockData)
                             }
                         }
                     }

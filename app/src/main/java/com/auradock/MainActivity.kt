@@ -295,7 +295,7 @@ class MainActivity : ComponentActivity() {
                         // here, above the dock and outside its burn-in drift.
                         "dock" -> Box(Modifier.fillMaxSize()) {
                             DockScreen(dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu)
-                            DockMenuLayer(standbyViewModel.dockMenu)
+                            DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData)
                         }
 
                         "onboarding" -> OnboardingRoute(standbyViewModel, system)

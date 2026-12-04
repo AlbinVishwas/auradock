@@ -20,7 +20,9 @@ data class DockMenuState(
     val open: Boolean = false,
     val actions: List<DockMenuAction> = emptyList(),
     /** The half of a Split dock the long press was on: what Edit widgets edits. */
-    val editSide: SplitSide = SplitSide.LEFT
+    val editSide: SplitSide = SplitSide.LEFT,
+    /** The template on screen when edit mode opened: its name shows above the card, and Bold gets its colour dots. */
+    val template: DockTemplate = DockTemplate.default
 )
 
 /**
@@ -74,7 +76,8 @@ class DockMenuController(
         _menu.value = DockMenuState(
             open = true,
             actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null),
-            editSide = sideAt(x, width)
+            editSide = sideAt(x, width),
+            template = template
         )
         pending = null
         restartIdle()

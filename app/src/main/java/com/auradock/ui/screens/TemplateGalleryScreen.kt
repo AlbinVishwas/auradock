@@ -358,7 +358,7 @@ private fun ComingSoonCard(card: ComingSoonTemplate, modifier: Modifier = Modifi
 
 /** The Bold card's colourways as a row of dots; the one in use has a ring. Kept in place (just hidden) on the other cards so nothing jumps. */
 @Composable
-private fun PaletteDots(current: BoldPalette, visible: Boolean, onPick: (BoldPalette) -> Unit, modifier: Modifier = Modifier) {
+internal fun PaletteDots(current: BoldPalette, visible: Boolean, onPick: (BoldPalette) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier.alpha(if (visible) 1f else 0f), verticalAlignment = Alignment.CenterVertically) {
         BoldPalette.entries.forEach { palette ->
             val chosen = palette == current

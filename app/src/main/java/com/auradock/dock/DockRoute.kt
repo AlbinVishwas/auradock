@@ -31,6 +31,7 @@ import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
 import com.auradock.weather.usableAt
 import com.auradock.dock.menu.DockMenuController
+import com.auradock.dock.menu.DockEditFrame
 import com.auradock.dock.nav.DockPager
 import com.auradock.ui.components.rememberTick
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -128,14 +129,14 @@ fun DockScreen(
 
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier) { drift ->
-            // StandBy navigation (Widgets ⟷ Clocks, faces up and down), inside the burn-in drift.
+            // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
+            DockEditFrame(open = menuOpen, modifier = drift.fillMaxSize()) {
             DockPager(
                 nav = nav,
                 faces = faces,
                 enabled = !menuOpen && splitEditing == null && prompt == null,
                 onPage = dockData::setDockPage,
-                onFace = dockData::setDockFace,
-                modifier = drift.fillMaxSize()
+                onFace = dockData::setDockFace
             ) { shown ->
             DockContent(
                 template = shown,
@@ -157,6 +158,7 @@ fun DockScreen(
                 ),
                 modifier = Modifier.fillMaxSize()
             )
+            }
             }
         }
     }

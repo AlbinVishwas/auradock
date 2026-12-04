@@ -127,7 +127,7 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
     )
 }
 
-// The first-dock hint, and the long-press menu over the dock. The sheet is drawn settled (startSettled) so a static preview is not blank.
+// The first-dock hint, and edit mode over the dock. Edit mode is drawn settled (startSettled) so a static preview is not blank.
 @PreviewLandscape @Composable private fun BoldHint() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(hint = true)) }
 
 // The confirmation after Undo focus.
@@ -135,25 +135,30 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
 
 private val splitFocusMenu = com.auradock.dock.menu.DockMenuState(
     open = true,
-    actions = com.auradock.dock.menu.dockMenuActions(focusOn = true, template = DockTemplate.SPLIT, splitEditing = false)
+    actions = com.auradock.dock.menu.dockMenuActions(focusOn = true, template = DockTemplate.SPLIT, splitEditing = false),
+    template = DockTemplate.SPLIT
 )
 private val boldMenu = com.auradock.dock.menu.DockMenuState(
     open = true,
-    actions = com.auradock.dock.menu.dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false)
+    actions = com.auradock.dock.menu.dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false),
+    template = DockTemplate.BOLD
 )
 
 @Composable
 private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMenuState) {
     androidx.compose.foundation.layout.Box {
-        DockContent(template, PreviewData.dockFull)
-        com.auradock.dock.menu.DockMenuSheet(state = menu, onAction = {}, onDismiss = {}, onTouched = {}, onGone = {}, startSettled = true)
+        com.auradock.dock.menu.DockEditFrame(open = true, startSettled = true) { DockContent(template, PreviewData.dockFull) }
+        com.auradock.dock.menu.DockEditOverlay(
+            state = menu, onAction = {}, onDone = {}, onTouched = {}, onGone = {},
+            palette = com.auradock.ui.theme.BoldPalette.entries.first(), startSettled = true
+        )
     }
 }
 
-/** The menu on the Split dock with Focus on: Exit dock, Undo focus and Edit widgets. */
+/** Edit mode on the Widgets page with Focus on: Exit dock, Undo focus, Edit widgets and Done. */
 @PreviewLandscape @Composable private fun DockMenuThreeActions() = AuraDockTheme { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 
-/** The menu on the Bold dock with Focus off: just Exit dock. */
+/** Edit mode on Bold with Focus off: the colour dots, Exit dock and Done. */
 @PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
 
 /** The menu in the screensaver when the phone is held upright: the whole dock and the sheet turned together. */
