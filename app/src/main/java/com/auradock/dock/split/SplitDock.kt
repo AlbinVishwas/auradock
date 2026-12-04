@@ -1,9 +1,7 @@
 package com.auradock.dock.split
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +35,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,6 +45,7 @@ import com.auradock.dock.BoldStripLine
 import com.auradock.dock.boldTimeString
 import com.auradock.dock.dockTouch
 import com.auradock.dock.world.dockIsNight
+import com.auradock.motion.swipeCommit
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSplit
@@ -61,7 +61,8 @@ import kotlin.math.min
 @Stable
 class StackState {
     var index by mutableIntStateOf(0)
-    val progress = Animatable(0f)
+    /** Held to one page either way so a spring started with a flick's speed can never carry the card past the next widget. */
+    val progress = Animatable(0f).apply { updateBounds(-1f, 1f) }
     var indicatorKick by mutableIntStateOf(0)
     var indicatorOn by mutableStateOf(false)
 }
@@ -121,17 +122,18 @@ fun SplitDock(
         val halfH = maxHeight - AuraDockSplit.TopInset * 2
         val fit = min(min(halfW / AuraDockSplit.HalfWidth, halfH / AuraDockSplit.HalfHeight), 1f)
 
-        fun settle(side: StackState, size: Int) {
+        /**
+         * Release: [velocityPxPerSec] is the finger's speed along the stack, positive downward. Up is the next widget (progress grows as the finger
+         * rises), so both the drag share and the speed are turned into "positive toward the next" and given to the shared commit rule; the spring then
+         * starts at the same speed, in progress units (pitches) per second. A stack wraps, so every stack of two or more can go either way.
+         */
+        fun settle(side: StackState, size: Int, velocityPxPerSec: Float) {
             scope.launch {
                 val p = side.progress.value
-                val target = when {
-                    size <= 1 -> 0f
-                    p > AuraDockSplit.CommitShare -> 1f
-                    p < -AuraDockSplit.CommitShare -> -1f
-                    else -> 0f
-                }
-                side.progress.animateTo(target, tween(AuraDockMotion.Standard, easing = FastOutSlowInEasing))
-                if (target != 0f) side.index = cycleIndex(side.index, size, forward = target > 0f)
+                val towardNext = -velocityPxPerSec
+                val target = if (size > 1) swipeCommit(p, towardNext / density.density, canPrev = true, canNext = true) else 0
+                side.progress.animateTo(target.toFloat(), AuraDockMotion.pageSpring(), initialVelocity = towardNext / pitchPx)
+                if (target != 0) side.index = cycleIndex(side.index, size, forward = target > 0)
                 side.progress.snapTo(0f)
                 side.indicatorKick++
             }
@@ -139,6 +141,7 @@ fun SplitDock(
 
         var dragging: StackState? = null
         var draggingSize = 0
+        val tracker = VelocityTracker()
         val gestures = if (editing != null) Modifier else Modifier
             .dockTouch(actions.touch)
             .pointerInput(leftKinds.size, rightKinds.size) {
@@ -147,17 +150,19 @@ fun SplitDock(
                         val isLeft = offset.x < size.width / 2f
                         dragging = if (isLeft) left else right
                         draggingSize = if (isLeft) leftKinds.size else rightKinds.size
+                        tracker.resetTracking()
                         dragging?.let { s -> scope.launch { s.progress.stop() }; s.indicatorKick++ }
                     },
                     onVerticalDrag = { change, dy ->
                         val s = dragging
                         if (s != null && draggingSize > 1) {
+                            tracker.addPosition(change.uptimeMillis, change.position)
                             change.consume()
                             scope.launch { s.progress.snapTo((s.progress.value - dy / pitchPx).coerceIn(-1f, 1f)) }
                         }
                     },
-                    onDragEnd = { dragging?.let { settle(it, draggingSize) }; dragging = null },
-                    onDragCancel = { dragging?.let { settle(it, draggingSize) }; dragging = null }
+                    onDragEnd = { dragging?.let { settle(it, draggingSize, tracker.calculateVelocity().y) }; dragging = null },
+                    onDragCancel = { dragging?.let { settle(it, draggingSize, 0f) }; dragging = null }
                 )
             }
 
@@ -291,7 +296,7 @@ private fun androidx.compose.foundation.layout.BoxScope.StackDots(count: Int, st
         }
     }
     val dragging = stack.progress.value != 0f
-    val visible by animateFloatAsState(if (count > 1 && (stack.indicatorOn || dragging)) 1f else 0f, tween(AuraDockMotion.Standard), label = "stackDots")
+    val visible by animateFloatAsState(if (count > 1 && (stack.indicatorOn || dragging)) 1f else 0f, AuraDockMotion.tween(), label = "stackDots")
     if (visible <= 0f) return
     val current = if (stack.progress.value > 0f) cycleIndex(stack.index, count, true) else if (stack.progress.value < 0f) cycleIndex(stack.index, count, false) else stack.index
     Column(

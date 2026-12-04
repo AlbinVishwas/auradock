@@ -325,9 +325,6 @@ object AuraDockSplit {
     const val OutgoingSlope = 1.8f
     const val IncomingSlope = 1.5f
     val BlurMax = 10.dp
-    /** A release past this share of the pitch (or a quick flick) completes the swipe. */
-    const val CommitShare = 0.3f
-    const val FlickVelocity = 900f
 
     /** The dots that show where you are in a stack: 6 dp, 8 apart, 16 from the screen edge. */
     val IndicatorDot = 6.dp
