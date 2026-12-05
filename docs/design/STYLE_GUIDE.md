@@ -130,6 +130,38 @@ A glass desk clock on a stand (screen outline, two hands, a coral hub) in warm c
 - Use the foreground on a light background without the charcoal tile (its glow and cream strokes disappear).
 - Use the notification icon at any size other than a status-bar icon.
 
+## Aura
+
+The aura is a soft glow of coral (`#FF5A4E` to `#FF8F86`), warm amber (`#FFB067`) and cream (`#FEFFED`) on black. No purple. It is the one exception to the flat rule above.
+
+It is drawn by one component, `AuraGlow` (`ui/aura/`). On Android 13+ it is an AGSL shader. On Android 8 to 12 it is three slow moving radial gradients. Its timings are `Aura*` tokens in `ui/theme/Motion.kt`.
+
+**Where it is allowed.** Only in these three places:
+- **Entering the dock:** a short 1.5 s version. The glow rises from the bottom edge (`AuraEntryRise`, 300 ms), swirls (`AuraEntrySwirl`, 400 ms), blooms (`AuraEntryBloom`, 350 ms), then fades out (`AuraEntryFade`, 450 ms) as the clock fades in. It is skipped when the dock is re-entered within `AuraDockRepeatGapMs` (5 minutes), and when the room is dark.
+- **Starting a focus session:** the dashboard's Focus row opens a sheet with 25, 50 and 90 minutes. While Do Not Disturb is applied the glow swirls, for at least `AuraSwirlMin` (800 ms) and up to `AuraSwirlMaxFocus` (2 s), then blooms to "Focus on · 50 min". If Do Not Disturb fails, the glow fades with no bloom.
+- **Real waits over `AuraWaitThreshold` (600 ms):** "Bringing in your photos" (photo import) and "Setting up your dock" (the end of onboarding). Under 600 ms nothing shows.
+
+Full sequence: the content behind blurs and dims (`AuraDim`, 400 ms), the glow rises (`AuraRise`, 350 ms), swirls, blooms on success (`AuraBloom`, 400 ms), collapses to a dot with the result line (`AuraCollapse`, 400 ms), holds (`AuraResultHold`) and leaves (`AuraExit`, 400 ms).
+
+**Where it is not allowed.**
+- In red night mode.
+- When Android's "Remove animations" is on. Then only the end state shows.
+- Inside the burn-in drift layer.
+- On any other screen, or as decoration on a button, card, icon or background.
+- More than one at a time.
+
+It is drawn with `graphicsLayer` and draw-phase reads only, so its frames never recompose the screen.
+
+**Do**
+- Use `AuraGlow` and the `Aura*` tokens, and nothing else, for this effect.
+- Bloom only on success.
+
+**Don't**
+- Add purple or any other colour to the glow.
+- Use it as a loader for waits under 600 ms.
+- Show a bloom on a failure.
+- Draw it in the drift layer.
+
 ## Handoff v1 values the guide does not list
 
 Colours: icon tile `#222222` (`IconTile`), hairline between rows `#242424` (`RowDivider`), badge outline `#3A3A33` (`BadgeBorder`), done circle and time-wheel band `#333333` (`DoneCircle`, `WheelHighlight`), nav tile outline `#222222` (`TileOutline`), sheet handle `#4A4A4A` (`SheetHandle`), dimmed wheel rows `#6B6B6B` (`WheelDim`), Bold colon dots `rgba(200,200,200,0.8)` (`BoldColon`, was 45% grey).
