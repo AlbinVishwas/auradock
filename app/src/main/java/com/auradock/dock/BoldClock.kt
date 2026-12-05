@@ -285,7 +285,7 @@ internal fun digitIndices(text: String): IntArray {
     return IntArray(text.length) { j -> if (text[j] == ':') -1 else k++ }
 }
 
-/** One notification under the Bold clock: a chat-bubble icon and "App · who", Inter Medium 16, grey. */
+/** One notification under the Bold clock: a chat-bubble icon and "Who · App", Inter Medium 16, grey. */
 @Composable
 internal fun BoldStripLine(text: String, caption: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockBold.StripIconGap)) {

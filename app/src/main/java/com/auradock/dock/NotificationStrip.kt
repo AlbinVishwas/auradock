@@ -21,13 +21,11 @@ import com.auradock.ui.theme.AuraDockNotify
 import com.auradock.ui.theme.AuraDockSizes
 
 /**
- * One quiet line for a notification: "App · who". The message text is only added when the user turned that on,
+ * One quiet line for a notification: "Who · App", the same words as the redesigned strip ([stripHeadline]). The message text is only added when the user turned that on,
  * because a docked phone sits where other people can read it. Bold, World and Split draw these lines in their own strips.
  */
 fun stripLine(item: NotificationItem, showText: Boolean): String {
-    val head = "${item.appName} · ${item.title}"
-    val text = item.content.trim()
-    return if (showText && text.isNotEmpty()) "$head: $text" else head
+    return stripHeadline(item, showText)
 }
 
 /** The lines the strip shows: nothing at all (so no strip) when there are no notifications. */
