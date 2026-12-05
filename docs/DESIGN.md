@@ -27,7 +27,8 @@ Handoffs live in `docs/design/handoff/` (see its README).
 | Motion | `ui/theme/Motion.kt`: `AuraDockMotion` (durations, easing, springs) |
 | Theme entry point | `ui/theme/AuraDockTheme.kt` (wires the tokens into Material) |
 | Fonts | `res/font/nunito_variable.ttf`, `res/font/inter_variable.ttf` (SIL Open Font License; texts in `docs/licenses/`) |
-| Logo and icons | `docs/brand/` (source SVG and PNGs); Android versions in `res/drawable/ic_launcher_*.xml`, `ic_stat_auradock.xml` |
+| App icon | `docs/design/icon/` (1024 sources); Android versions in `res/mipmap-*/ic_launcher*.webp`, `mipmap-anydpi-v26/`, `drawable-nodpi/ic_splash_icon.webp`, `drawable/ic_stat_auradock.xml`. See "App icon" in [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md) |
+| Older logo | `docs/brand/` (the previous mark, SVG and PNGs; kept for history, not used by the app) |
 
 ## Tokens
 

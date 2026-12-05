@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -112,6 +113,8 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The launch theme (Theme.AuraDock.Starting) draws the splash; this hands over to Theme.AuraDock once the first frame is ready.
+        installSplashScreen()
         // Edge to edge on every Android version (Android 15+ forces it): the window reaches under transparent bars and each screen pads itself
         // with the insets (see ui/theme/Insets.kt). The dock hides the bars altogether.
         enableEdgeToEdge(

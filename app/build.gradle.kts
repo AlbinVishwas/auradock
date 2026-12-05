@@ -147,6 +147,7 @@ ksp {
 
 dependencies {
     implementation(libs.core.ktx)
+    implementation(libs.core.splashscreen)
     implementation(libs.sentry.android)
     implementation(libs.posthog.android)
     implementation(libs.lifecycle.process)
