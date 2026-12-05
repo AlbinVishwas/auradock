@@ -100,9 +100,12 @@ class TemplateRepositoryTest {
     // ── StandBy Build 2: each face's accent ───────────────────────────────────
 
     @Test
-    fun `with nothing saved every face is Coral`() {
+    fun `with nothing saved every face is Coral, but the stretched-digit faces are Blue`() {
         val repo = repoWithStored(null)
-        DockTemplate.entries.forEach { assertEquals(BoldPalette.Coral, repo.accents.value.of(it)) }
+        DockTemplate.entries.forEach {
+            val expected = if (it == DockTemplate.DIGITAL || it == DockTemplate.MINIMAL) BoldPalette.Blue else BoldPalette.Coral
+            assertEquals(expected, repo.accents.value.of(it))
+        }
     }
 
     @Test
@@ -110,7 +113,7 @@ class TemplateRepositoryTest {
         whenever(prefs.getString(eq("bold_palette"), anyOrNull())).thenReturn("Violet")
         val repo = repoWithStored(null)
         assertEquals(BoldPalette.Violet, repo.accents.value.of(DockTemplate.BOLD))
-        assertEquals(BoldPalette.Coral, repo.accents.value.of(DockTemplate.DIGITAL))
+        assertEquals(BoldPalette.Blue, repo.accents.value.of(DockTemplate.DIGITAL)) // its own default, not Bold's
     }
 
     @Test

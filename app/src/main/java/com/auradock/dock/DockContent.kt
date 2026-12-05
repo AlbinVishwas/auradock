@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -166,7 +167,7 @@ fun DockContent(
                 DigitalClock(
                     timeMillis = state.timeMillis,
                     use24Hour = use24Hour,
-                    accent = accentColor,
+                    accent = state.accents.of(template).light,
                     column = digitalColumn(state.timeMillis, state.weather?.temperatureC, state.nextAlarmMillis, use24Hour, zone)
                 )
             }
@@ -199,7 +200,17 @@ fun DockContent(
                 settling = settling,
                 onToggle = onToggle
             )
-            DockTemplate.MINIMAL -> ClockWidget(timeMillis = state.timeMillis, dimmed = true, showDate = false, accent = state.accents.picked(template)?.tone(0))
+            // Minimal: the stretched digits of Digital, dimmed for OLED night use.
+            DockTemplate.MINIMAL -> {
+                val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
+                DigitalClock(
+                    timeMillis = state.timeMillis,
+                    use24Hour = use24Hour,
+                    accent = state.accents.of(template).light,
+                    column = digitalColumn(state.timeMillis, state.weather?.temperatureC, state.nextAlarmMillis, use24Hour, zone),
+                    dimmed = true
+                )
+            }
             DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle, accentColor) }
             DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state, settling, onToggle, state.accents.picked(template)?.tone(0)) }
             DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state, accentColor) }
@@ -430,7 +441,7 @@ private fun FocusTaskLine(label: String, task: TaskEntity, text: String, overdue
 }
 
 /** The pieces of a date the dock writes in different places. */
-private data class DockDate(val weekday: String, val month: String, val day: String, val dayMonth: String) {
+private data class DockDate(val weekday: String, val month: String, val day: String, val dayMonth: String, val weekdayShort: String = weekday, val monthShort: String = month) {
     companion object {
         fun of(millis: Long): DockDate {
             val t = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
@@ -439,7 +450,9 @@ private data class DockDate(val weekday: String, val month: String, val day: Str
                 weekday = DateTimeFormatter.ofPattern("EEEE", locale).format(t),
                 month = DateTimeFormatter.ofPattern("MMMM", locale).format(t),
                 day = t.dayOfMonth.toString(),
-                dayMonth = DateTimeFormatter.ofPattern("d MMMM", locale).format(t)
+                dayMonth = DateTimeFormatter.ofPattern("d MMMM", locale).format(t),
+                weekdayShort = DateTimeFormatter.ofPattern("EEE", locale).format(t).trimEnd('.'),
+                monthShort = DateTimeFormatter.ofPattern("MMM", locale).format(t).trimEnd('.')
             )
         }
     }
@@ -589,44 +602,81 @@ private fun WeatherBlock(weather: Weather?) {
 }
 
 /**
- * Classic: a big date on the left (the weekday in coral, the month in grey, a huge white day number); on the right the
- * city, a large temperature, the condition and an icon.
+ * Classic, as StandBy's date and weather: on the left the weekday (the face's accent) and the month (grey) on one line over a huge white day
+ * number; on the right, top to bottom, the city with its location arrow, a very large temperature, and, at the bottom, the condition's icon, the
+ * condition and today's high and low, all left-aligned in a column that spans the height. The big texts are cut to the height of their digits, so the
+ * spacing is between the ink and does not depend on the font's own padding.
  */
 @Composable
 private fun ClassicLayout(state: DockUiState, accent: Color) {
     val date = remember(state.timeMillis) { DockDate.of(state.timeMillis) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-    // The day number is as big as fits under the weekday and month: smaller when a notification strip takes a row of the screen.
     val fixed = Density(LocalDensity.current.density, fontScale = 1f)
+    val capEm = AuraDockDockLayout.ClassicCapEm
+    // The day number is as big as fits under the weekday and month line: smaller when a notification strip takes a row of the screen.
     val full = AuraDockTypography.DockDayNumber.fontSize.value
-    val fitted = ((maxHeight - AuraDockDockLayout.classicHeading).value / AuraDockDockLayout.DayLineEm).coerceIn(full / 2, full)
+    val fitted = ((maxHeight - AuraDockDockLayout.classicHeading).value / capEm).coerceIn(full / 2, full)
     val daySize = with(fixed) { fitted.dp.toSp() }
-    Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-            Text(text = date.weekday, color = accent, style = AuraDockTypography.DockWeekday)
-            Text(text = date.month, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockMonth)
+    val dayPx = with(fixed) { fitted.dp.toPx() }
+    val headStyle = AuraDockTypography.DockWeekday
+    val headPx = with(fixed) { headStyle.fontSize.value.dp.toPx() }
+    // The right column is drawn at full size on a full-height screen and scaled down when a line or a strip shares it, so it never runs off the bottom.
+    val fit = (maxHeight.value / AuraDockDockLayout.ClassicRefHeight).coerceIn(AuraDockDockLayout.ClassicMinScale, 1f)
+    val tempStyle = AuraDockTypography.DockTemperatureLarge
+    val tempSize = with(fixed) { (tempStyle.fontSize.value * fit).dp.toSp() }
+    val tempPx = with(fixed) { (tempStyle.fontSize.value * fit).dp.toPx() }
+    val cityStyle = AuraDockTypography.ClassicCity.copy(fontSize = with(fixed) { (AuraDockTypography.ClassicCity.fontSize.value * fit).dp.toSp() }, lineHeight = with(fixed) { (AuraDockTypography.ClassicCity.lineHeight.value * fit).dp.toSp() })
+    val condStyle = AuraDockTypography.ClassicCondition.copy(fontSize = with(fixed) { (AuraDockTypography.ClassicCondition.fontSize.value * fit).dp.toSp() }, lineHeight = with(fixed) { (AuraDockTypography.ClassicCondition.lineHeight.value * fit).dp.toSp() })
+    Row(modifier = Modifier.fillMaxSize().padding(start = maxWidth * AuraDockDockLayout.ClassicStartShare), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(AuraDockDockLayout.ClassicLeftWeight), verticalArrangement = Arrangement.Center) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.classicIconGap * 2)) {
+                Text(text = date.weekdayShort, color = accent, style = headStyle, maxLines = 1, modifier = Modifier.cropToDigits(headPx, capEm))
+                Text(text = date.monthShort, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockMonth, maxLines = 1, modifier = Modifier.cropToDigits(headPx, capEm))
+            }
+            Spacer(Modifier.height(AuraDockDockLayout.classicHeadingGap))
             Text(
                 text = date.day,
                 color = AuraDockColors.DockText,
-                style = AuraDockTypography.DockDayNumber.copy(fontSize = daySize, lineHeight = daySize * AuraDockDockLayout.DayLineEm),
-                // The glyph is taller than its line box: do not cut it at the box.
-                overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
-                softWrap = false
+                style = AuraDockTypography.DockDayNumber.copy(fontSize = daySize),
+                softWrap = false,
+                modifier = Modifier.cropToDigits(dayPx, capEm)
             )
         }
-        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.Center) {
+        Column(modifier = Modifier.weight(1f).fillMaxHeight().padding(vertical = AuraDockDockLayout.safeVertical), horizontalAlignment = Alignment.Start, verticalArrangement = Arrangement.SpaceBetween) {
             val weather = state.weather
             if (weather == null) {
-                Text(text = "—", color = AuraDockColors.DockLabel, style = AuraDockTypography.DockTemperatureLarge)
+                Text(text = "—", color = AuraDockColors.DockLabel, style = tempStyle.copy(fontSize = tempSize))
             } else {
-                weather.city?.let { Text(text = it, color = AuraDockColors.DockSecondary, style = AuraDockTypography.DockHeading) }
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.taskRingGap)) {
-                    WeatherIcon(weather.condition.icon, AuraDockColors.DockSecondary, size = AuraDockDockLayout.weatherIconLarge)
-                    Text(text = temperatureLabel(weather.temperatureC), color = AuraDockColors.DockText, style = AuraDockTypography.DockTemperatureLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(AuraDockDockLayout.classicHeadingGap)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.classicIconGap)) {
+                        Text(text = weather.city.orEmpty(), color = AuraDockColors.DockText, style = cityStyle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        if (weather.city != null) {
+                            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Rounded.NearMe, contentDescription = null, tint = AuraDockColors.DockText, modifier = Modifier.size(AuraDockDockLayout.classicArrow))
+                        }
+                    }
+                    Text(
+                        text = temperatureLabel(weather.temperatureC), color = AuraDockColors.DockText, style = tempStyle.copy(fontSize = tempSize),
+                        maxLines = 1, softWrap = false, modifier = Modifier.cropToDigits(tempPx, capEm)
+                    )
                 }
-                Text(text = weather.condition.label, color = AuraDockColors.DockSecondary, style = AuraDockTypography.DockCondition)
+                Column(verticalArrangement = Arrangement.spacedBy(AuraDockDockLayout.classicIconGap)) {
+                    WeatherIcon(weather.condition.icon, AuraDockColors.DockText, size = AuraDockDockLayout.classicCloud * fit)
+                    Text(text = weather.condition.label, color = AuraDockColors.DockText, style = condStyle, maxLines = 1)
+                    val high = weather.highC
+                    val low = weather.lowC
+                    if (high != null && low != null) {
+                        Text(text = "H:${temperatureLabel(high)} L:${temperatureLabel(low)}", color = AuraDockColors.DockText, style = condStyle, maxLines = 1)
+                    }
+                }
             }
         }
     }
     }
+}
+
+/** Cuts a text's box to the height of its digits (cap height), so the layout spaces the ink and ignores the font's own padding. [emPx] is the text's size in px. */
+private fun Modifier.cropToDigits(emPx: Float, capEm: Float): Modifier = this.layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+    val height = (emPx * capEm).toInt()
+    layout(placeable.width, height) { placeable.place(0, -(placeable[androidx.compose.ui.layout.FirstBaseline] - height)) }
 }

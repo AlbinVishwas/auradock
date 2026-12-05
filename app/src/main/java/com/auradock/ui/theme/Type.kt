@@ -162,16 +162,36 @@ object AuraDockTypography {
     )
 
     /** The Classic template's weekday, coral: Host Grotesk ExtraBold 34. */
-    val DockWeekday = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.ExtraBold, fontSize = 34.sp)
+    val DockWeekday = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 70.sp)
 
     /** The Classic template's month, grey: Host Grotesk Bold 34. */
-    val DockMonth = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 34.sp)
+    val DockMonth = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.SemiBold, fontSize = 70.sp)
 
     /** The Classic template's huge day number: Host Grotesk ExtraBold 250. */
-    val DockDayNumber = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.ExtraBold, fontSize = 250.sp, letterSpacing = (-6).sp)
+    val DockDayNumber = TextStyle(
+        fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 340.sp, letterSpacing = (-10).sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
 
     /** A big temperature: Host Grotesk ExtraBold 88. */
-    val DockTemperatureLarge = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.ExtraBold, fontSize = 88.sp, letterSpacing = (-2).sp)
+    val DockTemperatureLarge = TextStyle(
+        fontFamily = DisplayGrotesk, fontWeight = FontWeight.Medium, fontSize = 150.sp, lineHeight = 120.sp, letterSpacing = (-4).sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
+
+    /** Classic's city (with its location arrow), and under the cloud icon the condition and today's high and low: bold, white. */
+    val ClassicCity = TextStyle(
+        fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 38.sp, lineHeight = 38.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
+    val ClassicCondition = TextStyle(
+        fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 31.sp, lineHeight = 31.sp,
+        platformStyle = PlatformTextStyle(includeFontPadding = false),
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
+    )
 
     /** A medium temperature (Focus, Productivity): Host Grotesk ExtraBold 44. */
     val DockTemperature = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp)
@@ -328,16 +348,16 @@ object AuraDockTypography {
      */
     val DigitalDigits = TextStyle(
         fontFamily = CondensedFamily,
-        fontWeight = FontWeight.Light,
+        fontWeight = FontWeight.Normal,
         fontSize = 200.sp,
         platformStyle = PlatformTextStyle(includeFontPadding = false),
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
     )
 
     /** Digital's right column: the weekday and day ("THU 8", caps, tracked), the temperature, and the next alarm (bold). */
-    val DigitalDate = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = 2.sp)
-    val DigitalTemperature = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Medium, fontSize = 44.sp)
-    val DigitalAlarm = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 26.sp)
+    val DigitalDate = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 44.sp, letterSpacing = 1.sp)
+    val DigitalTemperature = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 44.sp)
+    val DigitalAlarm = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 40.sp)
 
     /** Analog's numerals 1 to 12: Fredoka Medium. The size is worked out from the dial; this sets the face. */
     val AnalogNumeral = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Medium, fontSize = 32.sp)

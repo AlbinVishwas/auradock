@@ -135,9 +135,12 @@ class ClockFacesTest {
 
     // ── Accents ───────────────────────────────────────────────────────────────
 
-    @Test fun `every face but Split takes an accent, Coral until one is picked`() {
+    @Test fun `every face but Split takes an accent, Coral until one is picked (blue for the stretched-digit faces)`() {
         val none = FaceAccents()
-        DockTemplate.entries.forEach { assertEquals(com.auradock.ui.theme.BoldPalette.Coral, none.of(it)) }
+        val stretched = setOf(DockTemplate.DIGITAL, DockTemplate.MINIMAL)
+        DockTemplate.entries.forEach {
+            assertEquals(if (it in stretched) com.auradock.ui.theme.BoldPalette.Blue else com.auradock.ui.theme.BoldPalette.Coral, none.of(it))
+        }
         assertFalse(FaceAccents.takesAccent(DockTemplate.SPLIT))
         assertTrue(DockTemplate.entries.filter { it != DockTemplate.SPLIT }.all(FaceAccents::takesAccent))
         val picked = none.with(DockTemplate.ANALOG, com.auradock.ui.theme.BoldPalette.Cyan)

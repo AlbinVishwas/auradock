@@ -222,6 +222,9 @@ object AuraDockColors {
     val DimLabel = AuraDockPalette.Inactive
     /** Minimal's colon in a picked accent: the accent at this opacity, about as quiet as [DimColon]. */
     const val DimAccentAlpha = 0.3f
+    /** Minimal's stretched digits in a picked or default accent: the accent at this opacity, and its date and temperature column in this grey. */
+    const val DimStretchAlpha = 0.45f
+    val DimStretchColumn = AuraDockPalette.Inactive
     /** The notification strip: grey, quieter than anything else. */
     val StripText = DockTextTertiaryDay
     val StripTextDim = AuraDockPalette.Inactive

@@ -21,10 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import com.auradock.ui.theme.AuraDockColors
@@ -60,19 +57,24 @@ fun digitalColumn(
 }
 
 /**
- * Digital (StandBy Build 2): tall, thin, condensed digits (Oswald Light) filling about 75% of the height, left-aligned, in the face's
- * [accent]; the minutes roll as Bold's do. On the right, top to bottom: the weekday in the accent and the day number, the temperature in
- * near-white, and the next alarm (an alarm icon in the accent and the time in bold), hidden when no alarm is set.
+ * The stretched-digit face, as StandBy's: the time in tall, narrow digits (Oswald Regular) in a light [accent] on the left, filling about 75% of the
+ * height; the minutes roll as Bold's do. On the right a column lines up with the digits' top and bottom: the weekday and day ("THU 17") over the
+ * temperature at the top, and, at the bottom, a small alarm clock icon over the next alarm time (hidden when none is set). The column is white.
+ *
+ * Digital draws it at full brightness; Minimal draws it [dimmed] for OLED night use (grey digits, quiet column).
  */
 @Composable
-fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: DigitalColumn, modifier: Modifier = Modifier) {
+fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: DigitalColumn, modifier: Modifier = Modifier, dimmed: Boolean = false) {
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val measurer = rememberTextMeasurer()
-    Row(
-        modifier = modifier.fillMaxSize().padding(horizontal = AuraDockDockLayout.screenPadding, vertical = AuraDockDockLayout.safeVertical),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
+    val digitColor = if (dimmed) accent.copy(alpha = AuraDockColors.DimStretchAlpha) else accent
+    val columnColor = if (dimmed) AuraDockColors.DimStretchColumn else AuraDockColors.DockText
+    BoxWithConstraints(modifier = modifier.fillMaxSize().padding(horizontal = AuraDockDockLayout.screenPadding, vertical = AuraDockDockLayout.safeVertical)) {
+    // The column's top and bottom line up with the digits': they are centred and take this share of the height.
+    val edge = maxHeight * ((1f - AuraDockDigital.DigitsHeightShare) / 2f)
+    // The digits take only the width they need and the column sits right beside them; the pair is centred, as in StandBy.
+    Row(modifier = Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        BoxWithConstraints(modifier = Modifier.weight(1f, fill = false).fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
             val fixed = Density(LocalDensity.current.density, fontScale = 1f)
             val style = AuraDockTypography.DigitalDigits
             // Sized for the widest time of this length (every digit a 0), so the digits do not change size from minute to minute.
@@ -86,7 +88,7 @@ fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: Di
             val capPx = em * AuraDockDigital.CapEm
             RollingText(
                 text = text,
-                style = style.copy(fontSize = with(fixed) { em.toSp() }, color = accent),
+                style = style.copy(fontSize = with(fixed) { em.toSp() }, color = digitColor),
                 softWrap = false,
                 maxLines = 1,
                 // Cut to the height of the digits themselves, so the roll travels the digit's height and stays inside its own line.
@@ -98,28 +100,20 @@ fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: Di
             )
         }
         Column(
-            modifier = Modifier.padding(start = AuraDockDigital.ColumnGap),
-            verticalArrangement = Arrangement.spacedBy(AuraDockDigital.LineGap, Alignment.CenterVertically)
+            modifier = Modifier.fillMaxHeight().padding(start = AuraDockDigital.ColumnGap, top = edge, bottom = edge),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = accent)) { append(column.weekday) }
-                    append(" ")
-                    append(column.day)
-                },
-                color = AuraDockColors.DockText,
-                style = AuraDockTypography.DigitalDate,
-                maxLines = 1
-            )
-            column.temperature?.let { Text(text = it, color = AuraDockColors.DockText, style = AuraDockTypography.DigitalTemperature, maxLines = 1) }
+            Column(verticalArrangement = Arrangement.spacedBy(AuraDockDigital.LineGap)) {
+                Text(text = "${column.weekday} ${column.day}", color = columnColor, style = AuraDockTypography.DigitalDate, maxLines = 1)
+                column.temperature?.let { Text(text = it, color = columnColor, style = AuraDockTypography.DigitalTemperature, maxLines = 1) }
+            }
             column.alarm?.let { alarm ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Alarm, contentDescription = "Next alarm", tint = accent, modifier = Modifier.size(AuraDockDigital.AlarmIcon))
-                    Box(Modifier.padding(start = AuraDockDigital.AlarmIconGap)) {
-                        Text(text = alarm, color = AuraDockColors.DockText, style = AuraDockTypography.DigitalAlarm, maxLines = 1)
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(AuraDockDigital.AlarmIconGap)) {
+                    Icon(Icons.Rounded.Alarm, contentDescription = "Next alarm", tint = columnColor, modifier = Modifier.size(AuraDockDigital.AlarmIcon))
+                    Text(text = alarm, color = columnColor, style = AuraDockTypography.DigitalAlarm, maxLines = 1)
                 }
             }
         }
+    }
     }
 }

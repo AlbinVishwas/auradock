@@ -158,9 +158,22 @@ object AuraDockDockLayout {
     const val FocusCapEm = 0.83f
     const val FocusGapEm = 0.10f
     /** The Classic day number's line height as a fraction of its size. */
-    const val DayLineEm = 0.95f
-    /** The height of the weekday and month above Classic's day number (two 34 sp lines). */
-    val classicHeading: Dp = 94.dp
+    const val DayLineEm = 0.78f
+    /** The height of the weekday and month line above Classic's day number (one 70 sp line, and the gap under it). */
+    val classicHeading: Dp = 64.dp
+    /** A Host Grotesk digit is this fraction of the font size tall; and the gap between Classic's heading and its day number (and city and temperature). */
+    const val ClassicCapEm = 0.71f
+    /** The height (dp) at which Classic's right column draws at full size, and the smallest it is scaled to when less is free. */
+    const val ClassicRefHeight = 400f
+    const val ClassicMinScale = 0.5f
+    val classicHeadingGap: Dp = 16.dp
+    /** Classic: the left margin as a share of the width (StandBy's date sits further in than other faces), and the left column's weight against the right's. */
+    const val ClassicStartShare = 0.07f
+    const val ClassicLeftWeight = 1.08f
+    /** Classic's location arrow, the cloud icon, and the gap between an icon and its text. */
+    val classicArrow: Dp = 28.dp
+    val classicCloud: Dp = 44.dp
+    val classicIconGap: Dp = 8.dp
     const val FocusLeftShare = 0.46f
     val columnGap: Dp = 28.dp
     val sectionGap: Dp = 36.dp
@@ -533,10 +546,10 @@ object AuraDockDigital {
     /** An Oswald digit is this fraction of the font size tall. */
     const val CapEm = 0.81f
     /** Space between the digits and the right column, and between the column's lines. */
-    val ColumnGap: Dp = 32.dp
-    val LineGap: Dp = 18.dp
-    /** The alarm icon beside the next alarm, and the gap after it. */
-    val AlarmIcon: Dp = 26.dp
+    val ColumnGap: Dp = 40.dp
+    val LineGap: Dp = 4.dp
+    /** The alarm clock icon over the next alarm in the Digital column (and beside it in Float), and the gap after it. */
+    val AlarmIcon: Dp = 30.dp
     val AlarmIconGap: Dp = 8.dp
     /** Float (Bold): the next alarm shows only when it rings within this (12 hours). */
     const val FloatAlarmWindowMillis: Long = 12L * 60 * 60 * 1000
