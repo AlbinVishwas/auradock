@@ -150,6 +150,9 @@ fun DockScreen(
     val touch = remember(menu, tick) {
         menu?.let { m -> DockTouch(onLongPress = { pos, width -> tick(); m.onLongPress(pos.x, width, dockData.selectedTemplate.value) }) }
     }
+    val photosTouch = remember(menu, tick) {
+        menu?.let { m -> DockTouch(onLongPress = { pos, width -> tick(); m.onLongPress(pos.x, width, dockData.selectedTemplate.value, photos = true) }) }
+    }
     val hint by (menu?.hint ?: remember { MutableStateFlow(false) }).collectAsState()
     val focusOffNotice by (menu?.focusOffNotice ?: remember { MutableStateFlow(false) }).collectAsState()
     val splitEditing by (menu?.splitEditing ?: remember { MutableStateFlow(null) }).collectAsState()
@@ -224,7 +227,9 @@ fun DockScreen(
                         timeMillis = time,
                         use24Hour = use24Hour,
                         showPlaces = showPlaces,
-                        onChoose = onChoosePhotos
+                        onChoose = onChoosePhotos,
+                        // Press and hold opens edit mode here too, as on every face.
+                        modifier = Modifier.fillMaxSize().dockTouch(photosTouch)
                     )
                 }
             ) { shown ->

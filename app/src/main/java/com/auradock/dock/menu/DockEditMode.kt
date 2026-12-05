@@ -189,7 +189,7 @@ fun DockEditOverlay(
         // The card is EditScale of the height, centred: a band of this height above and below it.
         val band = maxHeight * ((1f - AuraDockMotion.EditScale) / 2f)
         // Every clock face takes an accent (StandBy Build 2); Split keeps its own tones.
-        val showDots = palette != null && FaceAccents.takesAccent(state.template)
+        val showDots = palette != null && !state.photos && FaceAccents.takesAccent(state.template)
         val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight
         // Just under the card, or higher on a short screen so the actions are never cut off.
         val rowsTop = minOf(maxHeight - band + AuraDockEdit.RowsGap, maxHeight - rowsHeight)
@@ -203,7 +203,7 @@ fun DockEditOverlay(
         ) {
             EditPill(text = "Cancel", onClick = cancel, modifier = Modifier.align(Alignment.CenterStart))
             Text(
-                text = dockCaps(state.template.label),
+                text = dockCaps(if (state.photos) PHOTOS_LABEL else state.template.label),
                 style = AuraDockTypography.EditFaceName,
                 color = AuraDockColors.EditText,
                 maxLines = 1,
@@ -334,3 +334,6 @@ private fun EditAction(text: String, onClick: () -> Unit) {
         Text(text = text, style = AuraDockTypography.EditAction, color = AuraDockColors.EditAction, maxLines = 1)
     }
 }
+
+/** Edit mode's title on the Photos page. */
+private const val PHOTOS_LABEL = "Photos"

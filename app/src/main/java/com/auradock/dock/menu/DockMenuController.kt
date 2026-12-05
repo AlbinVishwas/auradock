@@ -30,7 +30,9 @@ data class DockMenuState(
     /** Whether edit mode offers its "Timer" action (Build 4): fixed when it opens. Off where there is no timer to start (previews, tests). */
     val timer: Boolean = false,
     /** A timer is on when edit mode opens: "Timer" then brings it full screen instead of showing the presets. */
-    val timerRunning: Boolean = false
+    val timerRunning: Boolean = false,
+    /** Opened from the Photos page: edit mode is titled "Photos" and offers no colour dots (no face is showing). */
+    val photos: Boolean = false
 )
 
 /**
@@ -96,7 +98,7 @@ class DockMenuController(
     private var hintJob: Job? = null
 
     /** A long press on the dock at [x] in a dock [width] wide. */
-    fun onLongPress(x: Float, width: Float, template: DockTemplate) {
+    fun onLongPress(x: Float, width: Float, template: DockTemplate, photos: Boolean = false) {
         if (_menu.value.open) return
         finishHint()
         _menu.value = DockMenuState(
@@ -106,7 +108,8 @@ class DockMenuController(
             template = template,
             voice = voice?.available == true,
             timer = timer != null,
-            timerRunning = timer?.running == true
+            timerRunning = timer?.running == true,
+            photos = photos
         )
         pending = null
         pendingVoice = false

@@ -18,8 +18,8 @@ interface VoiceLauncher {
     fun launch(): Boolean
 }
 
-/** The intents tried, in this order: the voice command (the assistant in listening mode), then the plain assist, then a voice web search. */
-internal val VoiceActions: List<String> = listOf(Intent.ACTION_VOICE_COMMAND, Intent.ACTION_ASSIST, RecognizerIntent.ACTION_WEB_SEARCH)
+/** The intents tried, in this order: assist (the default assistant the user chose, such as Google Assistant or Gemini), then the voice command (on some phones the Google app opens its hands-free mode for it and closes at once), then a voice web search. */
+internal val VoiceActions: List<String> = listOf(Intent.ACTION_ASSIST, Intent.ACTION_VOICE_COMMAND, RecognizerIntent.ACTION_WEB_SEARCH)
 
 /** The first of [VoiceActions] that [pm] can open, as an intent ready to start; null when none can (the mic button is then hidden). */
 fun resolveVoiceIntent(pm: PackageManager): Intent? =

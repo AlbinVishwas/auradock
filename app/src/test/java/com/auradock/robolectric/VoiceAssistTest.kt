@@ -42,14 +42,14 @@ class VoiceAssistTest {
         assertFalse(VoiceAssist(context).available)
     }
 
-    @Test fun `the voice command is tried first`() {
+    @Test fun `the default assistant is tried first`() {
         handle(Intent.ACTION_VOICE_COMMAND); handle(Intent.ACTION_ASSIST); handle(RecognizerIntent.ACTION_WEB_SEARCH)
-        assertEquals(Intent.ACTION_VOICE_COMMAND, resolveVoiceIntent(context.packageManager)?.action)
+        assertEquals(Intent.ACTION_ASSIST, resolveVoiceIntent(context.packageManager)?.action)
     }
 
-    @Test fun `without a voice command it falls back to assist`() {
-        handle(Intent.ACTION_ASSIST); handle(RecognizerIntent.ACTION_WEB_SEARCH)
-        assertEquals(Intent.ACTION_ASSIST, resolveVoiceIntent(context.packageManager)?.action)
+    @Test fun `without an assistant it falls back to the voice command`() {
+        handle(Intent.ACTION_VOICE_COMMAND); handle(RecognizerIntent.ACTION_WEB_SEARCH)
+        assertEquals(Intent.ACTION_VOICE_COMMAND, resolveVoiceIntent(context.packageManager)?.action)
     }
 
     @Test fun `with only a voice web search it falls back to that`() {
