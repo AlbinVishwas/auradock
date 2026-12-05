@@ -51,9 +51,15 @@ class AuraRun(val kind: AuraKind, private val swirlMaxMs: Long? = null) {
 fun AuraClock(run: AuraRun, onDone: () -> Unit) {
     LaunchedEffect(run) {
         val start = withFrameMillis { it }
+        var last: AuraPhase? = null
         while (true) {
             withFrameMillis { run.elapsedMs = it - start }
-            if (run.frame().phase == AuraPhase.DONE) break
+            val phase = run.frame().phase
+            if (phase != last && com.auradock.BuildConfig.DEBUG) {
+                android.util.Log.d("Aura", "${run.kind} ${phase} at ${run.elapsedMs} ms") // phase codes and times only, for AURA_CHECK
+                last = phase
+            }
+            if (phase == AuraPhase.DONE) break
         }
         onDone()
     }
@@ -99,7 +105,10 @@ fun AuraGlow(run: AuraRun, modifier: Modifier = Modifier, origin: AuraOrigin = A
                     if (level.alpha <= 0f) return@onDrawBehind
                     AuraShader.set(shader, size.width, size.height, run.elapsedMs / AuraDockMotion.AuraSwirlTimeScale, level.reach,
                         level.alpha * intensity, fromTop)
-                    drawRect(brush)
+                    // The glow is nil past 1.6 x its reach (plus a little) from the edge, so only that band is shaded: far fewer pixels while it rises.
+                    val band = (AuraShader.bandShare(level.reach) * size.height).coerceAtMost(size.height)
+                    val top = if (fromTop == 1f) 0f else size.height - band
+                    drawRect(brush, topLeft = Offset(0f, top), size = androidx.compose.ui.geometry.Size(size.width, band))
                 }
             } else {
                 onDrawBehind {
@@ -135,10 +144,10 @@ private object AuraShader {
         uniform float alpha;
         uniform float fromTop;
         uniform float core;
-        uniform half4 c0;
-        uniform half4 c1;
-        uniform half4 c2;
-        uniform half4 c3;
+        layout(color) uniform half4 c0;
+        layout(color) uniform half4 c1;
+        layout(color) uniform half4 c2;
+        layout(color) uniform half4 c3;
 
         half4 main(float2 p) {
             float2 uv = p / res;
@@ -164,6 +173,9 @@ private object AuraShader {
             return half4(col * a, a);
         }
     """
+
+    /** How much of the screen's height, from the origin edge, the glow can reach at [reach] (matches the shader's fall-off). */
+    fun bandShare(reach: Float): Float = (max(reach, 0.001f) * 1.6f + 0.05f).coerceAtMost(1f)
 
     fun make(): RuntimeShader = RuntimeShader(SRC).apply {
         val c = AuraDockAura.Blobs

@@ -19,8 +19,8 @@ val FocusSessionMinutes: List<Int> = listOf(25, 50, 90)
 /** The result line after a session started: "Focus on · 50 min". */
 fun focusOnLine(minutes: Int): String = "Focus on · $minutes min"
 
-/** Whole minutes left (rounded up), for the dashboard row: "Focus on · 32 min left". */
-fun focusMinutesLeft(endsAtMs: Long, nowMs: Long): Int = (((endsAtMs - nowMs).coerceAtLeast(0) + 59_999) / 60_000).toInt()
+/** Whole minutes left (rounded down, at least 1 while it runs), for the dashboard row: "Focus on · 32 min left". The dashboard clock ticks once a minute, so rounding up would show a fresh 50 min session as 51. */
+fun focusMinutesLeft(endsAtMs: Long, nowMs: Long): Int = (((endsAtMs - nowMs).coerceAtLeast(0)) / 60_000).toInt().coerceAtLeast(1)
 
 /**
  * Where a started focus session ends, kept on disk so it survives the app being closed and the phone restarting. Read by

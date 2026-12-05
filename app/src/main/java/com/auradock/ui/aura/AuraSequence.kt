@@ -95,6 +95,9 @@ object AuraTimeline {
  * When the aura may play at all, and the two timing rules around it. Pure, so the rules are tested on their own.
  */
 object AuraGate {
+    /** On entering the dock the aura waits up to this long for the first light reading, so it never plays in a dark room. */
+    const val LIGHT_WAIT_MS = 300L
+
     /** Never in red night mode, and never when Android's "Remove animations" is on (the end state shows straight away instead). */
     fun allowed(reducedMotion: Boolean, nightRed: Boolean): Boolean = !reducedMotion && !nightRed
 
@@ -106,10 +109,22 @@ object AuraGate {
         lastLeftAtMs == null || nowMs - lastLeftAtMs >= AuraDockMotion.AuraDockRepeatGapMs || nowMs < lastLeftAtMs
 }
 
-/** When the dock was last left in this process (the screensaver and the app dock share it), for the five-minute rule. */
+/**
+ * When the dock was last left in this process (the screensaver and the app dock share it), for the five-minute rule. A dock that was up for
+ * less than [MIN_STAY_MS] does not count as left: the dock is composed twice while it opens (the morph, a rotation), and the first of those
+ * must not stop the aura for the second.
+ */
 object AuraDockEntry {
+    const val MIN_STAY_MS = 3_000L
+
     @Volatile var lastLeftAtMs: Long? = null
         private set
+    @Volatile private var enteredAtMs: Long? = null
 
-    fun left(nowMs: Long) { lastLeftAtMs = nowMs }
+    fun entered(nowMs: Long) { enteredAtMs = nowMs }
+
+    fun left(nowMs: Long) {
+        val entered = enteredAtMs
+        if (entered == null || nowMs - entered >= MIN_STAY_MS) lastLeftAtMs = nowMs
+    }
 }

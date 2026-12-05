@@ -84,6 +84,10 @@ class DockData @Inject constructor(
     /** True while the dock is drawn in red night mode. The Photos page (Build 3) reads this to hide itself and show Clocks instead. */
     val nightRed: StateFlow<Boolean> = night.nightRed
 
+    /** The light now, and whether the room is dark by the red mode's on-threshold (no hold): for the aura's gate. */
+    val lux: StateFlow<Float?> = night.lux
+    fun roomDarkNow(): Boolean = night.darkNow()
+
     /** A dock is on screen: the light sensor is listened to until the returned function is called. */
     fun nightDockShown(): () -> Unit = night.dockShown()
 

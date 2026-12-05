@@ -37,7 +37,10 @@ import com.auradock.dock.menu.DockEditFrame
 import com.auradock.dock.nav.DockPager
 import com.auradock.dock.night.nightRedMode
 import com.auradock.ui.components.rememberTick
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 /** Screen brightness (0..1) for the dimmed Minimal template. */
 private const val MINIMAL_BRIGHTNESS = 0.05f
@@ -142,24 +145,43 @@ fun DockScreen(
         onDispose { release() }
     }
 
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { visible = true }
-
     // The aura on entering the dock (0.4.2): the glow rises from the bottom edge, swirls, blooms and fades as the clock fades in, about 1.5 s.
-    // Decided once, on entry: not within five minutes of leaving the dock, never in red night mode or with animations removed. It sits
-    // outside the burn-in drift and the red layer. The dock itself is composed at once; only its fade-in waits for the glow's last phase.
+    // Decided once, on entry: not within five minutes of leaving the dock, never in red night mode or with animations removed, and not in
+    // a dark room either (red night mode needs ten seconds of dark to switch on, so on entry the room's light is read first, waiting up to
+    // 300 ms for the sensor). It sits outside the burn-in drift and the red layer. The dock is composed at once; only its fade-in follows the
+    // glow's last phase, and it shows straight away if the aura is skipped.
     val reducedMotion = com.auradock.ui.aura.rememberAnimationsRemoved()
     val entryRun = remember {
         val now = System.currentTimeMillis()
         val plays = com.auradock.ui.aura.AuraGate.allowed(reducedMotion, dockData.nightRed.value) &&
             com.auradock.ui.aura.AuraGate.dockEntryPlays(com.auradock.ui.aura.AuraDockEntry.lastLeftAtMs, now)
+        if (com.auradock.BuildConfig.DEBUG) android.util.Log.d("Aura", "dock entry plays=$plays reduced=$reducedMotion nightRed=${dockData.nightRed.value}")
+        com.auradock.ui.aura.AuraDockEntry.entered(now)
         if (plays) com.auradock.ui.aura.AuraRun(com.auradock.ui.aura.AuraKind.DOCK_ENTRY) else null
     }
     DisposableEffect(Unit) { onDispose { com.auradock.ui.aura.AuraDockEntry.left(System.currentTimeMillis()) } }
     var entryPlaying by remember { mutableStateOf(entryRun != null) }
-    val dockEnter = if (entryRun != null) {
-        fadeIn(animationSpec = androidx.compose.animation.core.tween(AuraDockMotion.AuraEntryFade, delayMillis = com.auradock.ui.aura.AuraTimeline.entryFadeStartMs.toInt(), easing = AuraDockMotion.EasingStandBy))
-    } else fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))
+    var entryArmed by remember { mutableStateOf(false) }
+    LaunchedEffect(entryRun) {
+        if (entryRun == null) return@LaunchedEffect
+        kotlinx.coroutines.withTimeoutOrNull(com.auradock.ui.aura.AuraGate.LIGHT_WAIT_MS) { dockData.lux.filterNotNull().first() }
+        if (dockData.roomDarkNow()) entryPlaying = false else entryArmed = true
+    }
+    val entryAlpha: () -> Float = {
+        if (entryRun == null || !entryPlaying) 1f
+        else if (!entryArmed) 0f
+        else {
+            val f = entryRun.frame()
+            when (f.phase) {
+                com.auradock.ui.aura.AuraPhase.EXIT -> AuraDockMotion.EasingStandBy.transform(f.progress)
+                com.auradock.ui.aura.AuraPhase.DONE -> 1f
+                else -> 0f
+            }
+        }
+    }
+
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { visible = true }
 
     // The dock menu: a long press opens it (with a light tick); the one-time hint waits for the morning question and the strip to clear.
     val tick = rememberTick()
@@ -218,8 +240,8 @@ fun DockScreen(
     }
 
     Box(Modifier.fillMaxSize()) {
-    AnimatedVisibility(visible = visible, enter = dockEnter) {
-        BurnInProtection(modifier = modifier.nightRedMode(nightRed)) { drift ->
+    AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
+        BurnInProtection(modifier = modifier.graphicsLayer { alpha = entryAlpha() }.nightRedMode(nightRed)) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
             // The live activities (timer, focus, Now playing) draw above the pager, inside the same drift.
             Box(drift.fillMaxSize()) {
@@ -289,7 +311,7 @@ fun DockScreen(
             }
         }
     }
-    if (entryRun != null && entryPlaying) {
+    if (entryRun != null && entryPlaying && entryArmed) {
         com.auradock.ui.aura.AuraClock(entryRun) { entryPlaying = false }
         com.auradock.ui.aura.AuraGlow(entryRun, Modifier.fillMaxSize())
     }

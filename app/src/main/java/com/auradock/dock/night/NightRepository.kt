@@ -46,6 +46,14 @@ class NightRepository @Inject constructor(
     private var watchers = 0
     private var watching: Job? = null
     private val machine = NightStateMachine()
+
+    private val _lux = MutableStateFlow<Float?>(null)
+
+    /** The latest light reading while a dock shows (null until the first one, or on a phone with no light sensor). Read by the aura's gate. */
+    val lux: StateFlow<Float?> = _lux.asStateFlow()
+
+    /** Dark right now by the on-threshold, with no 10 s hold: the aura stays away from a dark room even before red night mode has switched on. */
+    fun darkNow(): Boolean = _mode.value == NightMode.ALWAYS || (_lux.value?.let { it < NightStateMachine.ON_BELOW_LUX } ?: false)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     /** The monotonic clock the room-light rule runs on; a test can replace it. */
@@ -79,7 +87,7 @@ class NightRepository @Inject constructor(
     private fun startWatching() {
         if (!sensor.available) return
         watching = scope.launch {
-            launch { sensor.readings().collect { lux -> update(machine.onReading(lux, clock())) } }
+            launch { sensor.readings().collect { lux -> _lux.value = lux; update(machine.onReading(lux, clock())) } }
             launch {
                 while (true) {
                     delay(TICK_MS)

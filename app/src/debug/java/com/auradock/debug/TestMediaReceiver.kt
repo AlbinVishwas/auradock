@@ -27,6 +27,15 @@ class TestMediaReceiver : BroadcastReceiver() {
             // The same as the debug page's "Send test events", for scripted checks: a test crash event and a non-fatal report to Sentry's dev environment.
             // PostHog in a debug build: "analytics_on" / "analytics_off" switch it for this install (takes effect at the next start; goes to the dev
             // project with environment=dev). Without a key nothing is sent either way, but every event that WOULD be sent is logged under the tag Analytics.
+            // A fake slow wait for checking the aura over a real wait (0.4.2): shows "Bringing in your photos" for two seconds, then the result.
+            "aura_wait" -> com.auradock.ui.aura.AuraWaits.app.run(
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default), "Bringing in your photos", { n: Int -> "$n photos added" },
+                block = { kotlinx.coroutines.delay(2_000); 4 }
+            )
+            "aura_wait_fail" -> com.auradock.ui.aura.AuraWaits.app.run(
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default), "Bringing in your photos", { n: Int -> if (n > 0) "$n photos added" else null },
+                block = { kotlinx.coroutines.delay(2_000); 0 }
+            )
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)
             "analytics_off" -> com.auradock.analytics.Analytics.setDebugOn(context, false)
             // The timer's end alarm and notification: "timer_1m" starts a 1-minute timer, "timer_cancel" cancels it (the same as the notification's Cancel).

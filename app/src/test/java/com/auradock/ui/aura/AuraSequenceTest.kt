@@ -99,6 +99,15 @@ class AuraSequenceTest {
         assertTrue(AuraGate.dockEntryPlays(now + 60_000, now)) // the clock went back: play rather than never
     }
 
+    @Test fun `a dock up for under three seconds does not count as left`() {
+        AuraDockEntry.entered(1_000)
+        AuraDockEntry.left(1_500) // the first, transient composition going away
+        assertNull(AuraDockEntry.lastLeftAtMs)
+        AuraDockEntry.entered(1_600)
+        AuraDockEntry.left(1_600 + AuraDockEntry.MIN_STAY_MS)
+        assertEquals(1_600 + AuraDockEntry.MIN_STAY_MS, AuraDockEntry.lastLeftAtMs)
+    }
+
     // ── where it may not show ──
 
     @Test fun `never in red night mode, never with animations removed`() {
@@ -106,6 +115,11 @@ class AuraSequenceTest {
         assertFalse(AuraGate.allowed(reducedMotion = false, nightRed = true))
         assertFalse(AuraGate.allowed(reducedMotion = true, nightRed = false))
         assertFalse(AuraGate.allowed(reducedMotion = true, nightRed = true))
+    }
+
+    @Test fun `the dock entry waits a moment for the light and never plays in a dark room`() {
+        assertEquals(300L, AuraGate.LIGHT_WAIT_MS)
+        assertTrue(com.auradock.dock.night.NightStateMachine.ON_BELOW_LUX > 0f) // the room is dark below this, as red night mode reads it
     }
 
     // ── the 600 ms threshold ──
@@ -160,7 +174,9 @@ class AuraSequenceTest {
 
     @Test fun `focus words`() {
         assertEquals("Focus on · 50 min", focusOnLine(50))
-        assertEquals(32, focusMinutesLeft(endsAtMs = 31 * 60_000L + 1, nowMs = 0))
+        assertEquals(31, focusMinutesLeft(endsAtMs = 31 * 60_000L + 1, nowMs = 0))
+        assertEquals(50, focusMinutesLeft(endsAtMs = 50 * 60_000L, nowMs = -59_000)) // a fresh 50 min session, read off a minute clock that is up to a minute behind
+        assertEquals(1, focusMinutesLeft(endsAtMs = 30_000, nowMs = 0))
         assertEquals("Start focus", focusRowText(null, 0))
         assertEquals("Start focus", focusRowText(1_000, 2_000))
         assertEquals("Focus on · 25 min left", focusRowText(25 * 60_000L, 0))
