@@ -93,6 +93,43 @@ Calm and physical. Springs settle without overshoot. Nothing bouncy.
 - **Dock clock**: the digits that change roll up one slot in 320 ms (`MinuteRoll`, `EasingStandBy`; no fade or scale): on Bold across the clock's whole area, on the other clocks inside the time's own line. This replaces the old 300 ms blur crossfade.
 - **Motion source**: the values and reasoning are in [MOTION_STUDY.md](MOTION_STUDY.md) (frame study of the StandBy reference); the tokens are in `ui/theme/Motion.kt`. A notification strip rises 12 dp while the Bold clock refits to the area above it. The clock drifts up to 3 dp a minute for burn-in (built as a slow ±4 dp drift).
 
+## App icon
+
+A glass desk clock on a stand (screen outline, two hands, a coral hub) in warm cream, lit from the top right, on a warm charcoal ground. Sources are in `docs/design/icon/`, all 1024 x 1024 unless noted; never redraw or restyle them, regenerate the Android files from them.
+
+| Layer | Source | In the app |
+|---|---|---|
+| Background | `ic_background.png`: charcoal gradient, edge to edge, no alpha | `mipmap-*dpi/ic_launcher_background.webp` |
+| Foreground | `ic_foreground.png`: the clock and its glow on transparent, centred in the safe zone | `mipmap-*dpi/ic_launcher_foreground.webp`; full size as `drawable-nodpi/ic_splash_icon.webp` |
+| Monochrome | `ic_monochrome.png`: white outline on transparent, for themed icons | `mipmap-*dpi/ic_launcher_monochrome.webp` |
+| Play Store | `playstore_512.png` (512 x 512, square, no alpha) | `docs/store/assets/playstore-icon-512.png`; also the source of the legacy icons and the site icons |
+| Preview | `icon_preview.png` | Reference only, not shipped |
+
+`mipmap-anydpi-v26/ic_launcher.xml` and `ic_launcher_round.xml` are the `<adaptive-icon>` (background, foreground, monochrome). Below API 26 the app uses `ic_launcher.webp` (the Play Store art) and `ic_launcher_round.webp` (the same, circle-masked) at 48 dp: 48, 72, 96, 144, 192 px.
+
+**Colours** (sampled from the sources)
+- Background gradient: near black `#020102` at the bottom left, through `#372825` in the middle, to a warm tan glow (`#BDA08E` to `#DDC3AE`) at the top right.
+- Symbol: cream `#FEF4E4` (screen rim, hands, stand) with a coral hub (`#F47862`, from the brand coral `#FF5A4E`). This is not the app accent cream `#FEFFED`; the two are never swapped.
+- Splash background: `#0E0D0C` (`@color/splash_background` in `res/values/colors.xml`), the dark end of the charcoal, so the splash meets the icon without a visible edge.
+
+**Safe zone and mapping.** A layer is 108 dp; the launcher shows the inner 72 dp and a mask can cut to 66 dp. The 1024 canvas is mapped 1:1 onto the 108 dp layer (a plain resize of the whole canvas to 108, 162, 216, 324, 432 px for mdpi to xxxhdpi, lossless WebP). Never crop, pad, inset, rescale or recentre the symbol: it is already centred and sized for the safe zone. The foreground and monochrome keep their alpha. The splash uses the same foreground at full size: Android 12+ masks it to a circle about 2/3 of 240 dp, and the safe zone fits inside it.
+
+**Monochrome and themed icons.** Android 13+ tints `ic_launcher_monochrome` with the wallpaper colours and ignores the background layer. It is white on transparent; do not add colour or a fill.
+
+**Notification icon** (`res/drawable/ic_stat_auradock.xml`). 24 dp, one flat white, drawn in strokes of 1.5: a rounded screen, two hands, a stem and a base, simplified from `ic_monochrome.png`. The system tints it. Used by the dock watcher's foreground service and task reminders (`@color/notification_icon` is its only colour). No glow, no hub, no second colour.
+
+**Do**
+- Show the foreground on the charcoal background (or the full icon) wherever it appears.
+- Keep the icon free of text; the name goes beside it.
+- Regenerate every density from the 1024 sources when anything changes.
+
+**Don't**
+- Recolour the layers, or swap the coral hub for the accent.
+- Rescale, crop, move or add padding to a layer.
+- Add text, a badge or a frame.
+- Use the foreground on a light background without the charcoal tile (its glow and cream strokes disappear).
+- Use the notification icon at any size other than a status-bar icon.
+
 ## Handoff v1 values the guide does not list
 
 Colours: icon tile `#222222` (`IconTile`), hairline between rows `#242424` (`RowDivider`), badge outline `#3A3A33` (`BadgeBorder`), done circle and time-wheel band `#333333` (`DoneCircle`, `WheelHighlight`), nav tile outline `#222222` (`TileOutline`), sheet handle `#4A4A4A` (`SheetHandle`), dimmed wheel rows `#6B6B6B` (`WheelDim`), Bold colon dots `rgba(200,200,200,0.8)` (`BoldColon`, was 45% grey).

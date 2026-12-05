@@ -6,6 +6,7 @@ hilt            = "2.60.1"
 coroutines      = "1.11.0"
 lifecycle       = "2.10.0"
 coreKtx         = "1.18.0"
+splashscreen    = "1.2.0"
 appcompat       = "1.8.0"
 junit           = "4.13.2"
 robolectric     = "4.16.1"
@@ -23,6 +24,7 @@ sentryPlugin    = "6.26.0"
 
 [libraries]
 core-ktx                = { group = "androidx.core",                 name = "core-ktx",                      version.ref = "coreKtx" }
+core-splashscreen       = { group = "androidx.core",                 name = "core-splashscreen",             version.ref = "splashscreen" }
 appcompat               = { group = "androidx.appcompat",            name = "appcompat",                     version.ref = "appcompat" }
 hilt-android            = { group = "com.google.dagger",             name = "hilt-android",                  version.ref = "hilt" }
 hilt-compiler           = { group = "com.google.dagger",             name = "hilt-android-compiler",         version.ref = "hilt" }
