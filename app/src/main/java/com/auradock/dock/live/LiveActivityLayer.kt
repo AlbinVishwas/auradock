@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,6 +50,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.auradock.dock.DockData
 import com.auradock.dock.split.MediaControls
 import com.auradock.dock.split.NowPlayingState
@@ -115,6 +119,21 @@ fun LiveActivityHost(
     }
 
     BackHandler(enabled = fullKind != null) { hub.closeFullScreen() }
+
+    // While this layer is on screen (started, not stopped) the timer's end rings here and the notification stays quiet: see Ringer.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(hub, lifecycleOwner) {
+        var visible = false
+        fun show(now: Boolean) {
+            if (now != visible) { visible = now; hub.setLayerVisible(now) }
+        }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_START) show(true) else if (event == Lifecycle.Event.ON_STOP) show(false)
+        }
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) show(true)
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer); show(false) }
+    }
 
     // 0 = the pill, 1 = full screen. [shown] is what the container holds, and stays until the close has finished.
     val progress = remember { Animatable(0f) }

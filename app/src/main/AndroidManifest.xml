@@ -92,6 +92,11 @@
             android:name=".tasks.reminders.TaskAlarmReceiver"
             android:exported="false" />
 
+        <!-- The timer's end alarm, and its notification's Pause, Resume, Cancel and Dismiss. Not exported: only AuraDock's own alarm and buttons reach it. -->
+        <receiver
+            android:name=".dock.live.TimerReceiver"
+            android:exported="false" />
+
         <!-- Sets alarms again after a restart, an app update, or the exact-alarm permission being granted. -->
         <receiver
             android:name=".tasks.reminders.TaskBootReceiver"

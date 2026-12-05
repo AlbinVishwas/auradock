@@ -213,7 +213,7 @@ fun DashboardScreen(
         }
     }
     if (timerSheet) {
-        TimerSheet(onStart = { minutes -> timerSheet = false; actions.onStartTimer(minutes) }, onDismiss = { timerSheet = false })
+        TimerSheet(onStart = { minutes -> timerSheet = false; actions.onStartTimer(minutes) }, onDismiss = { timerSheet = false }, inexact = !state.exactAlarmsAllowed)
     }
     sheetTaskId?.let { id ->
             val editing = tasks?.firstOrNull { it.id == id }

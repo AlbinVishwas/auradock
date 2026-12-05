@@ -14,7 +14,8 @@ import android.os.SystemClock
 
 /**
  * Debug builds only. `adb shell am broadcast -a com.auradock.TEST_MEDIA --es cmd start|stop|pause|play` creates, ends or flips a fake media
- * session (a title, an artist, a drawn cover and a 3-minute track), so Now playing can be tried without a music app.
+ * session (a title, an artist, a drawn cover and a 3-minute track), so Now playing can be tried without a music app. `--es cmd timer_1m` starts a
+ * 1-minute timer (alarm, notification and all), `timer_cancel` cancels it.
  */
 class TestMediaReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -28,6 +29,9 @@ class TestMediaReceiver : BroadcastReceiver() {
             // project with environment=dev). Without a key nothing is sent either way, but every event that WOULD be sent is logged under the tag Analytics.
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)
             "analytics_off" -> com.auradock.analytics.Analytics.setDebugOn(context, false)
+            // The timer's end alarm and notification: "timer_1m" starts a 1-minute timer, "timer_cancel" cancels it (the same as the notification's Cancel).
+            "timer_1m" -> com.auradock.dock.live.LiveActivities.startTimer(1)
+            "timer_cancel" -> com.auradock.dock.live.LiveActivities.hub.cancelTimer()
             "sentry" -> Thread { com.auradock.monitoring.Monitoring.sendTestEvents(context.applicationContext as android.app.Application) }.start()
         }
     }

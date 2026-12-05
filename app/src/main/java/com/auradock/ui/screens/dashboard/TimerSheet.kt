@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.auradock.dock.live.TimerEntry
+import com.auradock.dock.menu.TIMER_INEXACT_NOTE
 import com.auradock.dock.live.TimerPresetsMinutes
 import com.auradock.ui.components.AuraSheet
 import com.auradock.ui.components.QuietPill
@@ -20,10 +21,11 @@ fun timerPresetLabel(minutes: Int): String = "$minutes min"
 
 /**
  * The dashboard's Timer sheet (Build 4): a title and the four presets ([TimerPresetsMinutes]). A pick reports its minutes through
- * [onStart] and the sheet leaves; the caller starts the timer and opens the dock.
+ * [onStart] and the sheet leaves; the caller starts the timer and opens the dock. With [inexact] (the phone only allows an inexact alarm) a quiet
+ * caption says the timer may ring a little late.
  */
 @Composable
-fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit) {
+fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: Boolean = false) {
     AuraSheet(onDismiss = onDismiss) {
         Text(
             text = "Timer",
@@ -35,6 +37,7 @@ fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TimerPresetsMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
         }
+        if (inexact) Text(text = TIMER_INEXACT_NOTE, style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
     }
 }
 

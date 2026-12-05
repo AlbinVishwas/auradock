@@ -14,11 +14,12 @@ sealed interface AlarmPlan {
     data class Inexact(val at: Long) : AlarmPlan
 }
 
-fun alarmPlan(task: TaskEntity, nowMillis: Long, canScheduleExact: Boolean): AlarmPlan {
-    val due = task.dueAt
-    return when {
-        task.done || due == null || due <= nowMillis -> AlarmPlan.None
-        canScheduleExact -> AlarmPlan.Exact(due)
-        else -> AlarmPlan.Inexact(due)
-    }
+fun alarmPlan(task: TaskEntity, nowMillis: Long, canScheduleExact: Boolean): AlarmPlan =
+    if (task.done) AlarmPlan.None else alarmPlanAt(task.dueAt, nowMillis, canScheduleExact)
+
+/** The same rules for any wall-clock time [at] (a task's due time, or the end of a timer): none if there is none or it has passed, else exact when allowed. */
+fun alarmPlanAt(at: Long?, nowMillis: Long, canScheduleExact: Boolean): AlarmPlan = when {
+    at == null || at <= nowMillis -> AlarmPlan.None
+    canScheduleExact -> AlarmPlan.Exact(at)
+    else -> AlarmPlan.Inexact(at)
 }

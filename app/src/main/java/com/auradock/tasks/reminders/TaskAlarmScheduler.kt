@@ -36,26 +36,9 @@ class TaskAlarmScheduler @Inject constructor(
     }
 
     private fun scheduleNow(task: TaskEntity, nowMillis: Long) {
-        when (val plan = alarmPlan(task, nowMillis, canScheduleExactAlarms(context))) {
-            AlarmPlan.None -> cancel(task.id)
-            is AlarmPlan.Exact -> {
-                try {
-                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = true))
-                    Monitoring.breadcrumb("alarm", "scheduled", "kind" to "exact")
-                } catch (e: SecurityException) {
-                    Monitoring.nonFatal("alarm.exact_refused", "fallback" to "inexact")
-                    Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
-                    // The permission was withdrawn between the check and the call: fall back.
-                    Log.w(TAG, "exact alarm refused, using an inexact one", e)
-                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = false))
-                }
-            }
-            is AlarmPlan.Inexact -> {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, pendingIntent(task.id, exact = false))
-                Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
-            }
-        }
-        Log.d(TAG, "task ${task.id}: ${alarmPlan(task, nowMillis, canScheduleExactAlarms(context))}")
+        val plan = alarmPlan(task, nowMillis, canScheduleExactAlarms(context))
+        if (plan == AlarmPlan.None) cancel(task.id) else alarmManager.setPlanned(plan) { exact -> pendingIntent(task.id, exact) }
+        Log.d(TAG, "task ${task.id}: $plan")
     }
 
     fun cancel(taskId: Long) {
@@ -93,5 +76,32 @@ class TaskAlarmScheduler @Inject constructor(
         /** Whether the alarm was set as an exact one; missing (an alarm set by 0.3.4 or older) counts as inexact. */
         const val EXTRA_EXACT = "exact"
         private const val TAG = "TaskAlarms"
+    }
+}
+
+/**
+ * Sets the alarm for [plan] (not [AlarmPlan.None]): exact when planned, and an inexact one if Android refuses (the permission was withdrawn
+ * between the check and the call). [intent] builds the PendingIntent for how it is set. Returns the plan that was actually set. Shared by the
+ * task reminders and the timer's end, so both choose and fall back the same way.
+ */
+internal fun AlarmManager.setPlanned(plan: AlarmPlan, intent: (exact: Boolean) -> PendingIntent): AlarmPlan {
+    return when (plan) {
+        AlarmPlan.None -> plan
+        is AlarmPlan.Exact -> try {
+            setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, intent(true))
+            Monitoring.breadcrumb("alarm", "scheduled", "kind" to "exact")
+            plan
+        } catch (e: SecurityException) {
+            Monitoring.nonFatal("alarm.exact_refused", "fallback" to "inexact")
+            Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
+            Log.w("TaskAlarms", "exact alarm refused, using an inexact one", e)
+            setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, intent(false))
+            AlarmPlan.Inexact(plan.at)
+        }
+        is AlarmPlan.Inexact -> {
+            setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, plan.at, intent(false))
+            Monitoring.breadcrumb("alarm", "scheduled", "kind" to "inexact")
+            plan
+        }
     }
 }

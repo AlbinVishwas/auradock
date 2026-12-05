@@ -31,6 +31,8 @@ data class DockMenuState(
     val timer: Boolean = false,
     /** A timer is on when edit mode opens: "Timer" then brings it full screen instead of showing the presets. */
     val timerRunning: Boolean = false,
+    /** Only an inexact end alarm can be set (no exact alarms permission): the presets say "May ring a little late". Fixed when it opens. */
+    val timerInexact: Boolean = false,
     /** Opened from the Photos page: edit mode is titled "Photos" and offers no colour dots (no face is showing). */
     val photos: Boolean = false
 )
@@ -109,6 +111,7 @@ class DockMenuController(
             voice = voice?.available == true,
             timer = timer != null,
             timerRunning = timer?.running == true,
+            timerInexact = timer?.inexactOnly == true,
             photos = photos
         )
         pending = null

@@ -20,6 +20,7 @@ class AuraDockApplication : Application() {
         com.auradock.analytics.Analytics.init(this) // anonymous usage counts; off without a key, in debug unless switched on, and when the owner opts out
         com.auradock.dock.live.LiveActivities.init(this) // the timer's alarm needs a context
         taskNotifier.ensureChannel()
+        com.auradock.dock.live.TimerNotifier(this).ensureChannels()
         // If the app was killed while docked, Do Not Disturb may still be ours: no dock is showing in a fresh process, so
         // this puts the user's own settings back.
         dockFocus.refresh()

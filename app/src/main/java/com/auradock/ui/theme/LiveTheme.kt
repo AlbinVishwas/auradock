@@ -54,6 +54,9 @@ object AuraDockLive {
     val PillPadding: Dp = 12.dp
     val PillGap: Dp = 6.dp
 
+    /** The one-line "May ring a little late" note under edit mode's timer presets (a Caption line). */
+    val TimerNoteHeight: Dp = 18.dp
+
     /** The pill's width before it has been laid out (the opening starts from here). */
     val PillDefaultWidth: Dp = 88.dp
 
