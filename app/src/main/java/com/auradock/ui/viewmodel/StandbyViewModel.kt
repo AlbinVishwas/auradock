@@ -533,7 +533,7 @@ class StandbyViewModel @Inject constructor(
      * The in-app dock's long-press menu: Exit dock closes the dock, Undo focus puts Do Not Disturb back, Edit widgets opens Split's edit
      * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
      */
-    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints) { action ->
+    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context)) { action ->
         when (action) {
             DockMenuAction.EXIT -> dismissDock()
             DockMenuAction.UNDO_FOCUS -> undoFocus()

@@ -24,6 +24,7 @@ import com.auradock.dock.DockTemplate
 import com.auradock.dock.menu.DockEditOverlay
 import com.auradock.dock.menu.DockMenuAction
 import com.auradock.dock.menu.DockMenuState
+import com.auradock.dock.menu.VOICE_BUTTON_DESCRIPTION
 import com.auradock.dock.menu.colourToRestore
 import com.auradock.dock.menu.dockMenuActions
 import com.auradock.ui.components.ACCENT_RING_TAG
@@ -55,13 +56,15 @@ class DockEditModeTest {
     private var touched = 0
     private var gone = 0
 
-    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true) {
-        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template)
+    private var voiced = 0
+
+    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true, voice: Boolean = false) {
+        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template, voice = voice)
         rule.setContent {
             AuraDockTheme {
                 DockEditOverlay(
                     state, onAction = { chosen += it }, onDone = { done++ }, onTouched = { touched++ }, onGone = { gone++ },
-                    palette = palette, onPickPalette = { picked += it; palette = it }
+                    palette = palette, onPickPalette = { picked += it; palette = it }, onVoice = { voiced++ }
                 )
             }
         }
@@ -85,6 +88,21 @@ class DockEditModeTest {
         rule.onNodeWithText("Edit widgets").assertDoesNotExist()
         rule.onNodeWithText("Exit dock").performClick()
         assertEquals(listOf(DockMenuAction.EXIT), chosen)
+    }
+
+    @Test
+    fun `the mic button shows only when the phone has an assistant, and reports itself`() {
+        host(voice = false)
+        rule.onNodeWithContentDescription(VOICE_BUTTON_DESCRIPTION).assertDoesNotExist()
+    }
+
+    @Test
+    fun `tapping the mic reports once and is not a Done or an action`() {
+        host(voice = true)
+        rule.onNodeWithContentDescription(VOICE_BUTTON_DESCRIPTION).performClick()
+        assertEquals(1, voiced)
+        assertEquals(0, done)
+        assertEquals(emptyList<DockMenuAction>(), chosen)
     }
 
     @Test

@@ -22,7 +22,9 @@ data class DockMenuState(
     /** The half of a Split dock the long press was on: what Edit widgets edits. */
     val editSide: SplitSide = SplitSide.LEFT,
     /** The template on screen when edit mode opened: its name shows above the card, and Bold gets its colour dots. */
-    val template: DockTemplate = DockTemplate.default
+    val template: DockTemplate = DockTemplate.default,
+    /** Whether the phone has an assistant to open: edit mode shows its mic button only then. Fixed when it opens. */
+    val voice: Boolean = false
 )
 
 /**
@@ -42,6 +44,7 @@ class DockMenuController(
     private val scope: CoroutineScope,
     private val focusOn: StateFlow<Boolean>,
     private val hints: HintFlag,
+    private val voice: VoiceLauncher? = null,
     private val onAction: (DockMenuAction) -> Unit
 ) {
     private val _menu = MutableStateFlow(DockMenuState())
@@ -59,7 +62,16 @@ class DockMenuController(
     /** True for [AuraDockMotion.FocusOffNotice] after Undo focus ran: the dock shows "Focus off for this session". */
     val focusOffNotice: StateFlow<Boolean> = _focusOffNotice.asStateFlow()
 
+    private val _listening = MutableStateFlow(false)
+    /**
+     * True while the phone's assistant is thought to be listening (Build 8): from the mic tap, once edit mode has gone, until the dock is
+     * resumed ([onResumed]) or [AuraDockMotion.VoiceListeningTimeout]. The dock shows the orb meanwhile.
+     */
+    val listening: StateFlow<Boolean> = _listening.asStateFlow()
+
     private var pending: DockMenuAction? = null
+    private var pendingVoice = false
+    private var listeningJob: Job? = null
     private var idleJob: Job? = null
     private var noticeJob: Job? = null
     // Undo focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
@@ -77,9 +89,11 @@ class DockMenuController(
             open = true,
             actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null),
             editSide = sideAt(x, width),
-            template = template
+            template = template,
+            voice = voice?.available == true
         )
         pending = null
+        pendingVoice = false
         restartIdle()
     }
 
@@ -91,6 +105,7 @@ class DockMenuController(
     /** A tap outside, Back, or the idle time: closes without doing anything. */
     fun dismiss() {
         pending = null
+        pendingVoice = false
         close()
     }
 
@@ -101,9 +116,37 @@ class DockMenuController(
         close()
     }
 
+    /** The mic button: closes edit mode; the assistant opens when it has gone ([onSheetGone]). Ignored when there is no assistant. */
+    fun openVoice() {
+        if (!_menu.value.open || !_menu.value.voice) return
+        pending = null
+        pendingVoice = true
+        close()
+    }
+
+    /** The dock is in front again (the assistant closed): the orb goes. */
+    fun onResumed() {
+        listeningJob?.cancel()
+        _listening.value = false
+    }
+
+    private fun startListening() {
+        _listening.value = true
+        listeningJob?.cancel()
+        listeningJob = scope.launch {
+            delay(AuraDockMotion.VoiceListeningTimeout.toLong())
+            _listening.value = false
+        }
+    }
+
     /** The sheet's leave animation ended: runs the chosen action, once. */
     fun onSheetGone() {
         if (_menu.value.open) return
+        if (pendingVoice) {
+            pendingVoice = false
+            if (voice?.launch() == true) startListening()
+            return
+        }
         val action = pending ?: return
         pending = null
         when (action) {
@@ -142,6 +185,8 @@ class DockMenuController(
     /** The dock closed or the screensaver is stopping: everything closes, timers stop, a chosen action is dropped. */
     fun onDockHidden() {
         pending = null
+        pendingVoice = false
+        onResumed()
         idleJob?.cancel()
         _menu.update { it.copy(open = false) }
         _splitEditing.value = null

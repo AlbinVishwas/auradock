@@ -16,7 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,6 +50,7 @@ import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
 import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockVoice
 import com.auradock.ui.theme.BoldPalette
 import com.auradock.ui.theme.dockCaps
 import kotlinx.coroutines.flow.first
@@ -116,7 +122,8 @@ fun colourToRestore(atOpen: BoldPalette?, now: BoldPalette?): BoldPalette? = if 
  *
  * Contract: [onAction] for an action (it closes edit mode; the action runs when it has gone); [onDone] closes and keeps everything: Done,
  * and a tap anywhere that is not a control (the card included). Cancel puts back the colour in use when edit mode opened (through
- * [onPickPalette]) and then closes through [onDone]. [onTouched] for any touch (watched, never consumed), [onGone] once the leave
+ * [onPickPalette]) and then closes through [onDone]. The mic button (Build 8) shows when [DockMenuState.voice] and [onVoice] is set; it reports
+ * through [onVoice] (the controller closes edit mode and opens the assistant once it has gone). [onTouched] for any touch (watched, never consumed), [onGone] once the leave
  * animation has ended. [palette] null hides the dots (previews, tests).
  */
 @Composable
@@ -129,7 +136,8 @@ fun DockEditOverlay(
     modifier: Modifier = Modifier,
     palette: BoldPalette? = null,
     onPickPalette: (BoldPalette) -> Unit = {},
-    startSettled: Boolean = false
+    startSettled: Boolean = false,
+    onVoice: (() -> Unit)? = null
 ) {
     var composed by remember { mutableStateOf(startSettled && state.open) }
     if (state.open) composed = true
@@ -195,7 +203,11 @@ fun DockEditOverlay(
                 maxLines = 1,
                 modifier = Modifier.align(Alignment.Center)
             )
-            EditPill(text = "Done", onClick = { if (open) onDone() }, modifier = Modifier.align(Alignment.CenterEnd))
+            // The mic (Build 8) sits just left of Done, only when the phone has an assistant ([DockMenuState.voice]) and the owner handles it.
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+                if (state.voice && onVoice != null) EditMic(onClick = { if (open) onVoice() })
+                EditPill(text = "Done", onClick = { if (open) onDone() })
+            }
         }
 
         Column(
@@ -256,6 +268,27 @@ private fun EditPill(text: String, onClick: () -> Unit, modifier: Modifier = Mod
         }
     }
 }
+
+/** The mic: a round [AuraDockSizes.smallPill] button in [AuraDockColors.EditPill] with a near-white mic, in a 48 dp touch target. Opens the phone's assistant. */
+@Composable
+private fun EditMic(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(AuraDockSizes.touchTarget)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier.size(AuraDockSizes.smallPill).clip(CircleShape).background(AuraDockColors.EditPill),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(Icons.Rounded.Mic, contentDescription = VOICE_BUTTON_DESCRIPTION, tint = AuraDockColors.EditText, modifier = Modifier.size(AuraDockVoice.MicIcon))
+        }
+    }
+}
+
+/** The mic button's accessibility label (tests find it by this). */
+const val VOICE_BUTTON_DESCRIPTION = "Ask the assistant"
 
 /** An action under the dots: small text, no fill, [AuraDockEdit.ActionHeight] high. */
 @Composable

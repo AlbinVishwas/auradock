@@ -26,6 +26,12 @@ object AuraDockPalette {
     val Grey200 = Color(0xFFD2D2D2)
     val White = Color(0xFFFFFFFF)
 
+    /** The voice orb's calm multi-colour set (Build 8): blue, violet, pink and teal, soft enough not to glare on black. */
+    val OrbBlue = Color(0xFF5AA9FF)
+    val OrbViolet = Color(0xFFA78BFA)
+    val OrbPink = Color(0xFFFF8FB8)
+    val OrbTeal = Color(0xFF4FD1C5)
+
     // The style guide's scale (docs/design/STYLE_GUIDE.md), darkest to lightest.
     val Card = Color(0xFF161616)
     val Sheet = Color(0xFF1C1C1E)
@@ -227,6 +233,9 @@ object AuraDockColors {
     val EditRing = DockTextPrimaryDay
     /** Edit mode: the small text buttons under the dots (Exit dock, Undo focus, Edit widgets), one step quieter. */
     val EditAction = DockTextSecondaryDay
+    /** The voice orb (Build 8): its sweep gradient, in this order round the blob, and the soft highlight over it. */
+    val VoiceOrb: List<Color> = listOf(AuraDockPalette.OrbBlue, AuraDockPalette.OrbViolet, AuraDockPalette.OrbPink, AuraDockPalette.OrbTeal, AuraDockPalette.OrbBlue)
+    val VoiceOrbHighlight = DockTextPrimaryDay.copy(alpha = 0.35f)
     /** Page dots: the current one near-white, the others the same at [AuraDockStackDots.OtherAlpha]. */
     val PageDotCurrent = DockTextPrimaryDay
     val PageDotOther = DockTextPrimaryDay.copy(alpha = AuraDockStackDots.OtherAlpha)
