@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.DesktopWindows
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.ViewCarousel
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -244,6 +245,12 @@ fun NavTilesOneLine(onOpenTemplates: () -> Unit, onOpenFocus: () -> Unit, modifi
         NavTileOneLine(FrameIcons.Templates, "Templates", onOpenTemplates, Modifier.weight(1f))
         NavTileOneLine(Icons.Outlined.DarkMode, "Focus", onOpenFocus, Modifier.weight(1f))
     }
+}
+
+/** The Timer row (Build 4): one quiet outlined line under the tiles, full width. Opens the Timer sheet, or the running timer. */
+@Composable
+fun TimerRow(running: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    NavTileOneLine(Icons.Outlined.Timer, if (running) "Timer running" else "Timer", onClick, modifier.fillMaxWidth())
 }
 
 @Composable

@@ -45,6 +45,8 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
         palette = palette,
         onPickPalette = { dockData?.setAccent(state.template, it) },
         onVoice = menu::openVoice,
+        onTimer = menu::startTimer,
+        onShowTimer = menu::showTimer,
         modifier = modifier
     )
     // While the phone's assistant listens (Build 8): the orb, bottom centre. The assistant draws over the dock, so it shows only where that is translucent.

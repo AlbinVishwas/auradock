@@ -76,6 +76,8 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
     val shutdownOffer by viewModel.shutdownOffer.collectAsState()
     val screensaverBanner by viewModel.screensaverBanner.collectAsState()
     val focusOn by viewModel.focusWhileDocked.collectAsState()
+    val timerSnapshot by com.auradock.dock.live.LiveActivities.hub.timer.state.collectAsState()
+    val timerRunning = timerSnapshot.phase != com.auradock.dock.live.TimerPhase.IDLE
     val accents by viewModel.accents.collectAsState()
     val dashWorldHome by viewModel.worldHome.collectAsState()
     val dashWorldCities by viewModel.worldCities.collectAsState()
@@ -99,7 +101,8 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
             intention = intention,
             offerShutdown = shutdownOffer,
             screensaverBanner = screensaverBanner,
-            focusOn = focusOn
+            focusOn = focusOn,
+            timerRunning = timerRunning
         ),
         actions = DashboardActions(
             onEnableWeather = { viewModel.askPermission(SetupPermission.LOCATION) },
@@ -111,6 +114,8 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
             onOpenFocus = navigation.openFocus,
             onOpenSetup = navigation.openSetup,
             onDockNow = { viewModel.dockNow() },
+            onStartTimer = { viewModel.startTimerAndDock(it) },
+            onShowTimer = { viewModel.showTimerAndDock() },
             onEnableCalendarAccess = { viewModel.askPermission(SetupPermission.CALENDAR) },
             onDismissUndockSummary = { viewModel.dismissUndockSummary() },
             onToggleIntention = { viewModel.setIntentionDone(it) },

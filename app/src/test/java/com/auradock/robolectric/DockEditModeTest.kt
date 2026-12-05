@@ -57,14 +57,16 @@ class DockEditModeTest {
     private var gone = 0
 
     private var voiced = 0
+    private val timers = mutableListOf<Int>()
+    private var shownTimer = 0
 
-    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true, voice: Boolean = false) {
-        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template, voice = voice)
+    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true, voice: Boolean = false, timer: Boolean = false, timerRunning: Boolean = false) {
+        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template, voice = voice, timer = timer, timerRunning = timerRunning)
         rule.setContent {
             AuraDockTheme {
                 DockEditOverlay(
                     state, onAction = { chosen += it }, onDone = { done++ }, onTouched = { touched++ }, onGone = { gone++ },
-                    palette = palette, onPickPalette = { picked += it; palette = it }, onVoice = { voiced++ }
+                    palette = palette, onPickPalette = { picked += it; palette = it }, onVoice = { voiced++ }, onTimer = { timers += it }, onShowTimer = { shownTimer++ }
                 )
             }
         }
@@ -103,6 +105,65 @@ class DockEditModeTest {
         assertEquals(1, voiced)
         assertEquals(0, done)
         assertEquals(emptyList<DockMenuAction>(), chosen)
+    }
+
+    @Test
+    fun `Timer sits with the other actions, and is absent where there is no timer`() {
+        host(timer = true)
+        listOf("Exit dock", "Undo focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("5 min").assertDoesNotExist()
+    }
+
+    @Test
+    fun `no Timer action without a timer to start`() {
+        host(timer = false)
+        rule.onNodeWithText("Timer").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Timer swaps the actions for the four presets, and a preset reports its minutes`() {
+        host(timer = true)
+        rule.onNodeWithText("Timer").performClick()
+        rule.waitForIdle()
+        listOf("5 min", "15 min", "25 min", "50 min").forEach { rule.onNodeWithText(it).assertExists() }
+        listOf("Exit dock", "Undo focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        assertEquals(emptyList<Int>(), timers)
+        rule.onNodeWithText("25 min").performClick()
+        assertEquals(listOf(25), timers)
+        assertEquals(0, done)
+        assertEquals(emptyList<DockMenuAction>(), chosen)
+    }
+
+    @Test
+    fun `each preset reports its own minutes`() {
+        host(timer = true)
+        rule.onNodeWithText("Timer").performClick()
+        listOf(5, 15, 25, 50).forEach { minutes ->
+            rule.onNodeWithText("$minutes min").performClick()
+            assertEquals(minutes, timers.last())
+        }
+        assertEquals(listOf(5, 15, 25, 50), timers)
+    }
+
+    @Test
+    fun `Back from the presets returns to the actions`() {
+        host(timer = true)
+        rule.onNodeWithText("Timer").performClick()
+        rule.onNodeWithText("Back").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Exit dock").assertExists()
+        rule.onNodeWithText("5 min").assertDoesNotExist()
+        assertEquals(emptyList<Int>(), timers)
+    }
+
+    @Test
+    fun `with a timer already on, Timer shows it instead of the presets`() {
+        host(timer = true, timerRunning = true)
+        rule.onNodeWithText("Timer").performClick()
+        rule.waitForIdle()
+        assertEquals(1, shownTimer)
+        rule.onNodeWithText("5 min").assertDoesNotExist()
+        assertEquals(emptyList<Int>(), timers)
     }
 
     @Test

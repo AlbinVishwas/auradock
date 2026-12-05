@@ -338,6 +338,8 @@ object AuraDockEdit {
     val ActionHeight: Dp = 24.dp
     /** Space between the actions. */
     val ActionGap: Dp = AuraDockSpacing.lg
+    /** Space between the timer's preset pills (they replace the actions row). */
+    val PresetGap: Dp = AuraDockSpacing.smd
     /** The rows under the card start this far below it (or higher, so they always fit on the screen). */
     val RowsGap: Dp = AuraDockSpacing.xxs
 }

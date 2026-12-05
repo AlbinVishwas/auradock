@@ -533,7 +533,7 @@ class StandbyViewModel @Inject constructor(
      * The in-app dock's long-press menu: Exit dock closes the dock, Undo focus puts Do Not Disturb back, Edit widgets opens Split's edit
      * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
      */
-    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context)) { action ->
+    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
         when (action) {
             DockMenuAction.EXIT -> dismissDock()
             DockMenuAction.UNDO_FOCUS -> undoFocus()
@@ -567,6 +567,16 @@ class StandbyViewModel @Inject constructor(
             askOnFirstUse(*ask.toTypedArray())
         }
     }
+    /** The Timer sheet's preset: starts the timer and opens the dock on it ("Dock now"). */
+    fun startTimerAndDock(minutes: Int, timers: com.auradock.dock.live.TimerEntry = com.auradock.dock.live.LiveActivities.timerEntry) {
+        com.auradock.ui.screens.dashboard.startTimerAndDock(timers, minutes, ::dockNow)
+    }
+
+    /** The Timer row while a timer is on: opens the dock on it. */
+    fun showTimerAndDock(timers: com.auradock.dock.live.TimerEntry = com.auradock.dock.live.LiveActivities.timerEntry) {
+        com.auradock.ui.screens.dashboard.showTimerAndDock(timers, ::dockNow)
+    }
+
     fun dismissDock() = dockMode.update { it.dismiss(standbyState.value) }
 
     private val _hasCalendarPermission = MutableStateFlow(calendarRepository.hasCalendarPermission())

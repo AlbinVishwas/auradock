@@ -1,6 +1,8 @@
 package com.auradock.dock.menu
 
 import com.auradock.dock.DockTemplate
+import com.auradock.dock.live.TimerEntry
+import com.auradock.dock.live.TimerPresetsMinutes
 import com.auradock.dock.split.SplitSide
 import com.auradock.ui.theme.AuraDockMotion
 import kotlinx.coroutines.CoroutineScope
@@ -24,7 +26,11 @@ data class DockMenuState(
     /** The template on screen when edit mode opened: its name shows above the card, and Bold gets its colour dots. */
     val template: DockTemplate = DockTemplate.default,
     /** Whether the phone has an assistant to open: edit mode shows its mic button only then. Fixed when it opens. */
-    val voice: Boolean = false
+    val voice: Boolean = false,
+    /** Whether edit mode offers its "Timer" action (Build 4): fixed when it opens. Off where there is no timer to start (previews, tests). */
+    val timer: Boolean = false,
+    /** A timer is on when edit mode opens: "Timer" then brings it full screen instead of showing the presets. */
+    val timerRunning: Boolean = false
 )
 
 /**
@@ -32,6 +38,7 @@ data class DockMenuState(
  * in-app dock's, the screensaver owns its own. No Compose inside: the UI reads [menu], [hint] and [splitEditing] and reports touches back.
  *
  * - A long press opens the menu (ignored while it is open). It closes on a tap outside, Back, or [AuraDockMotion.DockMenuIdle] with no touch on it.
+ * - "Timer" (Build 4; [timer] set) is not a [DockMenuAction]: it needs a length. [startTimer] and [showTimer] close the menu and run once it has gone, like the mic.
  * - Choosing an action closes the menu first; the action runs once, when the sheet has gone ([onSheetGone]).
  * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and Undo focus go to [onAction].
  *   Undo focus runs only if Focus is still on by then; afterwards the dock shows [focusOffNotice] and the menu stops offering Undo focus
@@ -45,6 +52,7 @@ class DockMenuController(
     private val focusOn: StateFlow<Boolean>,
     private val hints: HintFlag,
     private val voice: VoiceLauncher? = null,
+    private val timer: TimerEntry? = null,
     private val onAction: (DockMenuAction) -> Unit
 ) {
     private val _menu = MutableStateFlow(DockMenuState())
@@ -71,11 +79,17 @@ class DockMenuController(
 
     private var pending: DockMenuAction? = null
     private var pendingVoice = false
+    private var pendingTimer: TimerRequest? = null
     private var listeningJob: Job? = null
     private var idleJob: Job? = null
     private var noticeJob: Job? = null
     // Undo focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
     private var focusUndone = false
+
+    private sealed interface TimerRequest {
+        data class Start(val minutes: Int) : TimerRequest
+        data object Show : TimerRequest
+    }
 
     private enum class HintPhase { WAITING, COUNTING, SHOWING, DONE }
     private var hintPhase = if (hints.shown()) HintPhase.DONE else HintPhase.WAITING
@@ -90,10 +104,13 @@ class DockMenuController(
             actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null),
             editSide = sideAt(x, width),
             template = template,
-            voice = voice?.available == true
+            voice = voice?.available == true,
+            timer = timer != null,
+            timerRunning = timer?.running == true
         )
         pending = null
         pendingVoice = false
+        pendingTimer = null
         restartIdle()
     }
 
@@ -106,6 +123,7 @@ class DockMenuController(
     fun dismiss() {
         pending = null
         pendingVoice = false
+        pendingTimer = null
         close()
     }
 
@@ -121,6 +139,24 @@ class DockMenuController(
         if (!_menu.value.open || !_menu.value.voice) return
         pending = null
         pendingVoice = true
+        close()
+    }
+
+    /** A preset under "Timer" ([TimerPresetsMinutes]): closes edit mode; the timer starts, full screen, when it has gone ([onSheetGone]). */
+    fun startTimer(minutes: Int) {
+        if (!_menu.value.open || !_menu.value.timer || minutes !in TimerPresetsMinutes) return
+        pending = null
+        pendingVoice = false
+        pendingTimer = TimerRequest.Start(minutes)
+        close()
+    }
+
+    /** "Timer" while one is already on: closes edit mode; the running timer comes full screen when it has gone. */
+    fun showTimer() {
+        if (!_menu.value.open || !_menu.value.timer) return
+        pending = null
+        pendingVoice = false
+        pendingTimer = TimerRequest.Show
         close()
     }
 
@@ -145,6 +181,14 @@ class DockMenuController(
         if (pendingVoice) {
             pendingVoice = false
             if (voice?.launch() == true) startListening()
+            return
+        }
+        pendingTimer?.let {
+            pendingTimer = null
+            when (it) {
+                is TimerRequest.Start -> timer?.start(it.minutes)
+                TimerRequest.Show -> timer?.show()
+            }
             return
         }
         val action = pending ?: return
@@ -186,6 +230,7 @@ class DockMenuController(
     fun onDockHidden() {
         pending = null
         pendingVoice = false
+        pendingTimer = null
         onResumed()
         idleJob?.cancel()
         _menu.update { it.copy(open = false) }
