@@ -24,6 +24,9 @@ private val Weights = listOf(
     FontWeight.ExtraBold, FontWeight.Black
 )
 
+/** Nunito (SIL OFL): the Bold clock's digits, except the 1 (which stays in [FredokaFamily]: Nunito's 1 has a foot). One variable file. */
+val NunitoFamily = FontFamily(Weights.map { weightOf(R.font.nunito_variable, it) })
+
 /** Fredoka (SIL OFL): the rounded display digits (STANDBY_BUILDS shared rules). One variable file, weights 300 to 700. */
 val FredokaFamily = FontFamily(
     listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weightOf(R.font.fredoka_variable, it) }
@@ -339,7 +342,10 @@ object AuraDockTypography {
     val ClockCaption = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
 
     /** The Bold clock's digits: Fredoka at its heaviest weight, Bold (700). The size is worked out from the screen; this sets the face. */
-    val BoldDigits = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold)
+    val BoldDigits = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.Bold)
+
+    /** The Bold clock's 1 keeps its Fredoka shape: no foot on the 1. */
+    val BoldDigitOne = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold)
 
     // ---- StandBy Build 2 faces ----
     /**

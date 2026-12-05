@@ -77,14 +77,15 @@ private fun inkBounds(path: NativePath, region: Region, clip: Region): NativeRec
  * The ink of each digit in [typeface], in em, as it is drawn: leaning by its tilt about its own centre, so the layout and the
  * centring see the real shape.
  */
-private fun measureInks(typeface: Typeface): Map<Char, Ink> {
-    val paint = NativePaint().apply { this.typeface = typeface; textSize = MEASURE_PX }
+private fun measureInks(faces: Map<Char, Typeface>): Map<Char, Ink> {
+    val paint = NativePaint().apply { textSize = MEASURE_PX }
     val clip = Region(-MEASURE_PX.toInt() * 2, -MEASURE_PX.toInt() * 2, MEASURE_PX.toInt() * 2, MEASURE_PX.toInt() * 2)
     val region = Region()
     val path = NativePath()
     val matrix = Matrix()
     return ('0'..'9').associateWith { c ->
         path.rewind()
+        paint.typeface = faces.getValue(c)
         paint.getTextPath(c.toString(), 0, 1, 0f, 0f, path)
         val flat = inkBounds(path, region, clip)
         val degrees = AuraDockBold.tiltDegrees(c)
@@ -113,17 +114,20 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
     val stripShown = strip.isNotEmpty() || caption != null
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val resolver = LocalFontFamilyResolver.current
-    val typeface = remember(resolver) {
-        val face = AuraDockTypography.BoldDigits
-        resolver.resolve(face.fontFamily, face.fontWeight ?: FontWeight.Normal).value as Typeface
+    // Nunito for the digits, except the 1, which keeps its Fredoka shape (Nunito's 1 has a foot).
+    val faces = remember(resolver) {
+        fun face(style: androidx.compose.ui.text.TextStyle) = resolver.resolve(style.fontFamily, style.fontWeight ?: FontWeight.Normal).value as Typeface
+        val main = face(AuraDockTypography.BoldDigits)
+        val one = face(AuraDockTypography.BoldDigitOne)
+        ('0'..'9').associateWith { if (it == '1') one else main }
     }
-    val inks = remember(typeface) { measureInks(typeface) }
+    val inks = remember(faces) { measureInks(faces) }
 
     Column(modifier = modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         // The minute rolls: the digits that change move up one slot as one strip, clipped by the clock's area (MOTION_STUDY §1).
         val roll = rememberMinuteRoll(text)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            BoldDigits(roll, typeface, inks, palette, safeSide, safeVertical, Modifier.fillMaxSize())
+            BoldDigits(roll, faces, inks, palette, safeSide, safeVertical, Modifier.fillMaxSize())
             FloatAlarm(alarm, palette, Modifier.align(Alignment.BottomEnd).padding(end = safeSide, bottom = AuraDockDigital.FloatAlarmInset))
         }
         if (stripShown) {
@@ -148,7 +152,7 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
  * translucent overlaps and the frost stay exactly as they are.
  */
 @Composable
-private fun BoldDigits(roll: MinuteRollState, typeface: Typeface, inks: Map<Char, Ink>, palette: BoldPalette, safeSide: androidx.compose.ui.unit.Dp, safeVertical: androidx.compose.ui.unit.Dp, modifier: Modifier) {
+private fun BoldDigits(roll: MinuteRollState, faces: Map<Char, Typeface>, inks: Map<Char, Ink>, palette: BoldPalette, safeSide: androidx.compose.ui.unit.Dp, safeVertical: androidx.compose.ui.unit.Dp, modifier: Modifier) {
     val plan = remember(roll.to, inks) { planBold(roll.to) { inks.getValue(it) } }
     val fromPlan = remember(roll.from, inks) { roll.from?.let { from -> planBold(from) { inks.getValue(it) } } }
     Canvas(modifier = modifier.graphicsLayer {
@@ -162,7 +166,6 @@ private fun BoldDigits(roll: MinuteRollState, typeface: Typeface, inks: Map<Char
         // The combined ink box of the digits and the colon is centred on the area's centre.
         val at = BoldPlacement(plan, size.width / 2f - plan.centerX * em, size.height / 2f - plan.centerY * em, em)
         val paint = NativePaint(NativePaint.ANTI_ALIAS_FLAG).apply {
-            this.typeface = typeface
             textSize = em
             xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN)
         }
@@ -176,6 +179,7 @@ private fun BoldDigits(roll: MinuteRollState, typeface: Typeface, inks: Map<Char
             drawIntoCanvas { canvas ->
                 val c = canvas.nativeCanvas
                 path.rewind()
+                paint.typeface = faces.getValue(d.char)
                 paint.getTextPath(d.char.toString(), 0, 1, x, originY, path)
                 // Each digit leans about its own centre.
                 c.save()

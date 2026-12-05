@@ -53,11 +53,12 @@ Today the interactive accent (buttons, selected states) is still `AccentBlue`. A
 to `AccentBlue`'s meaning, or a new `Accent` meaning; ask the owner first.
 
 ### Type
-The families, each one variable font file with a weight axis (all in `ui/theme/Type.kt`):
+The families (six), each one variable font file with a weight axis (all in `ui/theme/Type.kt`):
 
 | Family | Use |
 |---|---|
-| **Fredoka** | rounded display digits (Bold, the timer) |
+| **Nunito** | the Bold clock's digits, except the 1 |
+| **Fredoka** | the Bold clock's 1 (no foot), and the timer's digits |
 | **Host Grotesk** | other display text on the dock (names on the notification and call screens, Now playing) |
 | **Mona Sans** | app titles, sections, buttons, the greeting |
 | **Inter** | UI text: body, rows, captions, labels, calendar cells |
