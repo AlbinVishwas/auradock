@@ -205,7 +205,8 @@ fun DockContent(
             DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state, accentColor) }
         }
         }
-        if (state.intentionPrompt == null && !splitEditing) {
+        // Not on Split: its widgets fill the page (the lines would sit on the calendar), and its Tasks widget already shows the day.
+        if (state.intentionPrompt == null && !splitEditing && template != DockTemplate.SPLIT) {
             DockLineStack(
                 lines = state.lines,
                 dimmed = template == DockTemplate.MINIMAL,

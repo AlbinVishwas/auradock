@@ -1,5 +1,27 @@
 # Release notes
 
+## 0.4.0 (17)
+
+**New:**
+- New clock faces: Digital (tall digits with your next alarm), Analog (with a second hand) and Solar (the sky follows the time of day). Bold now uses rounded digits and shows your next alarm when it rings within 12 hours.
+- Each face keeps its own colour, picked in edit mode from eleven.
+- Photos: a page between Widgets and Clocks shows albums you choose, with a slow cross-fade. Swipe up or down to change album. "Show photo places" (off by default) adds where a photo was taken.
+- Timer: start one from edit mode or the dashboard (5, 15, 25 or 50 minutes). It fills the screen with a big countdown. Now playing and focus sessions get the same full-screen view.
+- Smart widgets: Smart Rotate brings the useful widget forward, tapping some widgets offers to open their app, and you can add other apps' widgets to Split.
+- Notifications pop up with the sender's photo and settle into a quiet line at the bottom. Message text stays hidden unless you turned it on; with it on, a tap shows the message.
+- Incoming calls fill the dock with the caller's name, photo and big Answer and Decline buttons. Swipe up to shrink it.
+- Red night mode: in a dark room the dock turns deep red and dims. Auto, Always or Off in Focus settings.
+- The dock remembers a page and face for wired and for wireless charging.
+- The mic in edit mode opens your phone's assistant.
+
+**Fixed:**
+- Photos picked for the dock were not saved.
+- Press and hold on the Photos page now opens edit mode.
+- Lines under the clock no longer sit on top of Split's widgets.
+
+**Privacy:**
+- Privacy policy 1.2: photos, calls, the light sensor, other apps' widgets and voice. None of them sends anything off the phone. New anonymous events: `call_shown`, `call_answered`, `call_declined`, `notification_arrival_shown`, `notification_details_opened` (no properties).
+
 ## 0.3.6 (16)
 
 **New:**
