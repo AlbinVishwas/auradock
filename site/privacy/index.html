@@ -43,15 +43,15 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <nav><a class="brand" href="../"><img src="../logo.png" alt="" width="28" height="28">AuraDock</a></nav>
 
 <h1>Privacy policy</h1>
-<p class="meta">Effective 12 November 2026 · Version 1.1</p>
+<p class="meta">Effective 5 December 2026 · Version 1.2</p>
 
 <div class="short">
-<strong>Your tasks, messages, calendar and contacts stay on your phone.</strong>
+<strong>Your tasks, messages, calls, photos, calendar and contacts stay on your phone.</strong>
 <p>AuraDock sends a small amount of technical data to three services: Open-Meteo for weather, Sentry for crash reports, and PostHog for anonymous usage counts. The table below lists exactly what. You can turn off crash reports and usage analytics in Settings.</p>
 </div>
 
 <h2>What AuraDock is</h2>
-<p>AuraDock turns your phone into a calm, useful clock and dashboard when it sits on a stand. It shows the time, weather, your tasks, your calendar and your notifications, and it can switch on Do Not Disturb while the phone is docked.</p>
+<p>AuraDock turns your phone into a calm, useful clock and dashboard when it sits on a stand. It shows the time, weather, your tasks, your calendar, your notifications, incoming calls and your own photos, and it can switch on Do Not Disturb while the phone is docked.</p>
 
 <h2>Permissions, and why</h2>
 <p>Every permission is optional. AuraDock asks only when you use the feature, and still works if you say no.</p>
@@ -60,11 +60,16 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <tbody>
 <tr><td>Calendar</td><td>Shows your upcoming events on the dock. Read only. Events never leave your phone.</td></tr>
 <tr><td>Notification access</td><td>Shows notifications on the dock. You choose which apps. Message text is hidden unless you turn it on. Notification content never leaves your phone.</td></tr>
+<tr><td>Notification access (calls)</td><td>While you are docked, an incoming call from your phone app shows full screen with the caller&rsquo;s name and photo, and Answer and Decline buttons that use your phone app&rsquo;s own buttons. AuraDock does not answer calls itself, record them, or keep any call details.</td></tr>
 <tr><td>Do Not Disturb access</td><td>Switches Do Not Disturb on while you are docked, and puts it back when you leave.</td></tr>
 <tr><td>Location (approximate)</td><td>Gets weather for where you are. Only an approximate position is used.</td></tr>
 <tr><td>Notifications</td><td>Lets AuraDock show your task reminders.</td></tr>
 <tr><td>Alarms and reminders</td><td>Lets task reminders go off at the exact minute, and again after a restart.</td></tr>
 <tr><td>Contacts</td><td>Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on &ldquo;ring through&rdquo;, which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone.</td></tr>
+<tr><td>Photos (no permission)</td><td>You pick photos with Android&rsquo;s photo picker, which gives AuraDock only the photos you choose. AuraDock keeps its own copy inside the app, so it can show them on the dock. Photos never leave your phone.</td></tr>
+<tr><td>Light sensor (no permission)</td><td>Turns on the red night mode when the room is dark. The light reading is used at once and not stored.</td></tr>
+<tr><td>Other apps&rsquo; widgets</td><td>Lets you place widgets from your other apps on the dock. Each widget is drawn by the app it belongs to, under that app&rsquo;s own privacy policy. AuraDock does not read what a widget shows.</td></tr>
+<tr><td>Voice</td><td>The mic button opens your phone&rsquo;s own assistant (such as Google Assistant or Gemini). AuraDock does not listen, record or receive anything you say.</td></tr>
 <tr><td>Display over other apps</td><td>Only for &ldquo;Dock from anywhere&rdquo; (off by default). Draws a small pill over other apps when the phone is set on a stand.</td></tr>
 </tbody></table></div>
 
@@ -73,7 +78,7 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <thead><tr><th>Service</th><th>What is sent</th><th>Why</th><th>Where</th></tr></thead>
 <tbody>
 <tr><td>Open-Meteo<br>(weather)</td><td>Your position rounded to two decimals (about 1&nbsp;km). Open-Meteo also sees your IP address, as any website does. No account, no key.</td><td>To get the weather</td><td>Operated by OpenMeteo GmbH (Switzerland). Their server logs may contain the rounded coordinates and your IP address, and are deleted after 90 days. <a href="https://open-meteo.com/en/terms">Open-Meteo terms</a></td></tr>
-<tr><td>Android&rsquo;s city lookup (Geocoder)</td><td>Your position rounded to two decimals</td><td>To show a city name. This is part of Android, not AuraDock. On most phones it is handled by Google.</td><td>Set by your phone</td></tr>
+<tr><td>Android&rsquo;s city lookup (Geocoder)</td><td>Your position rounded to two decimals, or a photo&rsquo;s saved location</td><td>To show a city name for the weather, and, only if you turn on &ldquo;Show photo places&rdquo; (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google.</td><td>Set by your phone</td></tr>
 <tr><td>Sentry<br>(crash reports)</td><td>Crashes and freezes, slow-screen and start-up timings, phone model, Android version, app version, and short codes about what the app was doing. No IP address is stored. No personal content.</td><td>To find and fix crashes</td><td>United States</td></tr>
 <tr><td>PostHog<br>(usage counts)</td><td>Anonymous events such as &ldquo;task added&rdquo; or &ldquo;dock session ended&rdquo;, made of codes, counts and length buckets (like &ldquo;5 to 15 minutes&rdquo;). A random install number, and the app, Android and phone model details PostHog adds. No profile of you is built. Your IP address is discarded.</td><td>To see which features are used</td><td>United States</td></tr>
 <tr><td>Android backup<br>(Google)</td><td>Your tasks and settings, if you have Android backup turned on.</td><td>To bring them back on a new phone</td><td>Your Google account</td></tr>
@@ -83,6 +88,10 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <h2>What we never collect</h2>
 <ul>
 <li>Message or notification content</li>
+<li>Caller names, numbers or photos</li>
+<li>Your photos</li>
+<li>Light sensor readings</li>
+<li>What other apps&rsquo; widgets show, or what you say to your assistant</li>
 <li>Calendar events</li>
 <li>Contact names or numbers, or your VIP list</li>
 <li>Task or intention text</li>

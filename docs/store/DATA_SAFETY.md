@@ -1,4 +1,4 @@
-# Google Play Data safety: draft answers (AuraDock 0.3.5)
+# Google Play Data safety: draft answers (AuraDock 0.3.5, updated for the StandBy release)
 
 Draft for the Play Console form. Built from the code, not from the docs. Anything marked **to check in Console** is a judgement call or depends on a setting I cannot see from the repo. I did not verify Play's rules against the live Console wording.
 
@@ -17,6 +17,22 @@ Read: `monitoring/`, `analytics/`, `weather/`, `PrivacyPolicy.kt`, `AndroidManif
 No other `http(s)://`, `HttpURLConnection`, OkHttp or `URL(` use in `app/src/main`. No update check, no ads SDK, no Firebase, no Play services. `INTERNET` and `ACCESS_NETWORK_STATE` are the only network permissions. No `AD_ID` permission in the manifest.
 
 All traffic is HTTPS only: `usesCleartextTraffic="false"` and `network_security_config.xml` sets `cleartextTrafficPermitted="false"` for the whole app. Even if a PostHog host were set to `http://`, Android would block it.
+
+## New in the StandBy release (Builds 1–8)
+
+Checked against the code on 5 December 2026. None of these adds a network call by AuraDock, a permission, or a Play data type, except the Geocoder note below.
+
+| Feature | What it touches on the phone | Leaves the phone? | Form impact |
+|---|---|---|---|
+| Photos (`dock/photos/`) | Images the user picks with Android's photo picker (`PickVisualMedia`, no permission), copied into the app's own files. Read: EXIF orientation and, only with "Show photo places" on, the saved location. | No. The photos never leave. With "Show photo places" on (off by default), the photo's saved location goes to Android's `Geocoder` for a place name: the OS, not an AuraDock request, like the weather city lookup. | None. Photos are processed on the phone only. **To check in Console:** Play's rule that on-device-only access is not "collection". |
+| Incoming calls (Build 6) | The phone app's incoming-call notification, through the existing notification access: caller name, the photo the phone app attaches, and its Answer and Decline actions. Kept in memory while it rings. | No. Analytics get only `call_shown`, `call_answered`, `call_declined` with no properties. | None. Not "Phone number" or "Contacts" collection, because nothing leaves the phone. |
+| Notification arrival (Build 6) | Sender name, app, the sender photo the app attaches, held in memory for the pop-up. | No. Analytics get only `notification_arrival_shown` and `notification_details_opened`. | None. |
+| Red night mode (`dock/night/`) | The ambient light sensor (no permission), read only while a dock shows. Values are not stored. | No. | None. |
+| Other apps' widgets (`dock/split/AppWidget*`) | Hosts widgets the user picks (`BIND_APPWIDGET` through the system's own consent dialog). Each widget draws itself; AuraDock does not read its content. The manifest `<queries>` lets the app list widget providers and launchable apps. | No. Analytics get only the widget code `app_widget`. | None. **To check in Console:** Play's "installed apps" question is about collection; the list is used on the phone only. |
+| Voice (`dock/menu/VoiceAssist.kt`) | Starts the phone's assistant with a system intent. No microphone permission, no audio. | No. | None. Not "Audio". |
+| Live activities, timer, smart widgets | Local state only. | No. | None. |
+
+The privacy policy (`docs/PRIVACY.md` and `site/privacy/index.html`) is at version 1.2 with these rows. The live page at the URL above still shows 1.1 until the site is redeployed.
 
 ## Summary table
 

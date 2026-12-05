@@ -608,3 +608,51 @@ Install `AuraDock-0.3.6.apk` over 0.3.5 (data stays). Run this on the stand unle
   Note any widget that blocks the vertical swipe (a scrolling widget may take the touch).
 - [ ] **Other apps' widgets (screensaver).** With a stack that holds one, the screensaver shows "Open AuraDock to see this widget"; Add widget there
   does not list Apps for adding. The app dock shows the widget normally.
+
+## StandBy release: Builds 1–4, 6, 7, 8
+
+Install the release APK over 0.3.6 (data stays). On the stand unless an item says otherwise.
+
+**Build 1 and 2: edit mode and faces**
+- [ ] **Edit mode look.** Long press: Cancel top left and Done top right as grey pills, the mic left of Done, the face name in small caps over the
+  card, 11 colour dots with a ring on the chosen one, then Exit dock and Timer as text. Pass: Cancel puts the old colour back, Done keeps the new one.
+- [ ] **Each face keeps its colour.** Pick Red on Bold and Cyan on Digital. Swipe between them. Pass: each keeps its own colour after leaving and
+  coming back.
+- [ ] **Bold digits.** Pass: Bold's digits are round (Fredoka), and the next alarm shows as a small float when one is set within 12 hours.
+- [ ] **Digital, Analog, Solar.** Digital shows tall thin digits with the next alarm beside them. Analog's second hand ticks once a second. Solar's
+  sky matches the time of day (dawn, day, dusk, night). Pass: all readable from the chair.
+
+**Build 3: photos**
+- [ ] **Choose photos.** Settings, Photos: pick 5 photos into an album. Pass: the Photos page (between Widgets and Clocks) shows them, cross-fading
+  slowly. Swipe up or down changes album.
+- [ ] **Photo places.** Turn on "Show photo places" and use a photo taken outdoors. Pass: a place name shows; with it off, nothing shows and no
+  lookup happens (airplane mode makes no difference with it off).
+- [ ] **Photo widget.** Add Photos to a Split stack. Pass: it shows the album in the rounded card.
+
+**Build 4: live activities**
+- [ ] **Timer.** Edit mode, Timer, 5 min. Pass: full-screen countdown in Fredoka with a yellow bar shrinking from the right, pause and cancel work, and
+  at zero the phone alerts. Start one from the dashboard's Timer row too.
+- [ ] **Now playing.** Play music while docked. Pass: with "Open Now playing when music starts" on, the full-screen player shows with working
+  controls; off, only the widget changes.
+- [ ] **Focus full screen.** Start a focus session. Pass: the focus view shows elapsed time and the held count.
+
+**Build 6: notifications and calls**
+- [ ] **Arrival.** Send a WhatsApp or SMS from another phone to a picked app. Pass: the sender's photo pops up in the centre with the app's badge,
+  the name under it, the rest dimmed; after about 4 seconds it shrinks into the strip at the bottom.
+- [ ] **Privacy.** With "Show message text" off, tapping the pop-up shows no message text. With it on, a tap opens the details with the text and an
+  Open pill.
+- [ ] **Held stays quiet.** In a Focus session, a message from an app that is not let through does not pop up; the "held" count goes up.
+- [ ] **Several at once.** Send three messages within 5 seconds. Pass: the newest replaces the one showing; nothing stacks up or flickers.
+- [ ] **Incoming call.** Call the A55 while docked. Pass: a full-screen warm gradient with the caller's photo on the left, "Calling mobile…" and the
+  name large; Answer (green) answers on speaker, Decline (red) declines. Swipe up shrinks it to a pill at the top. Repeat in the screensaver.
+- [ ] **Call from a starred contact during Focus.** Pass: it rings and the call screen shows. A non-starred caller during Focus: no call screen.
+
+**Build 7: night and chargers**
+- [ ] **Red night mode (Auto).** Turn the lights off. Pass: within about 10 seconds the dock fades to deep red over 2 seconds, Photos hides and
+  Clocks shows, the screen goes to its lowest brightness. Lights on: it fades back after about 10 seconds. Note how red the dimmest text looks.
+- [ ] **Always and Off.** Focus settings, Night mode: Always keeps it red in daylight; Off never turns red.
+- [ ] **Per-charger memory.** On a wired charger pick Clocks and Analog; on a wireless charger pick Widgets. Pass: each charger reopens its own.
+
+**Build 8: voice**
+- [ ] **Mic.** Edit mode, mic. Pass: the phone's assistant (Google or Gemini) opens over the dock and the orb shows at the bottom while it listens.
+  In the screensaver, the assistant opens and the screensaver ends. Note what opened.

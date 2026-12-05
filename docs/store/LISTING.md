@@ -1,6 +1,6 @@
-# AuraDock: Google Play listing (draft for 0.3.5)
+# AuraDock: Google Play listing (draft for the StandBy release)
 
-This is a draft, updated for the 0.3.6 StandBy redesign (swiping between pages and faces on the dock, and the long-press edit mode with colour dots). Check the dock lines against the 0.3.6 build before the listing goes live. Character counts cover the listing text only.
+This is a draft, updated for the StandBy builds 1–8 and 6 (docs/specs/STANDBY_BUILDS.md). Check each paragraph on the A55 before the listing goes live. Character counts cover the listing text only.
 
 ## 1. App name
 
@@ -16,41 +16,49 @@ Characters: 64 of 80
 
 ## 3. Full description
 
-Characters: 3,221 of 4,000 (headings excluded, paragraph breaks counted)
+Characters: 2,560 of 4,000 (headings excluded, paragraph breaks counted)
 
-AuraDock turns your phone into a calm standby screen. Stand it sideways on a charger and it becomes a dock: a quiet clock with the few things you need today, and nothing that pulls you away.
+AuraDock turns your phone into a calm standby screen. Stand it sideways on a charger and it becomes a dock: a clock, your photos and the few things you need today, and nothing that pulls you away.
 
-### Dock and screensaver
+### Three pages
 
-When the phone is charging on a stand, turned sideways, AuraDock shows the dock. It can also run as the phone's screensaver, so it appears on its own. Turned upright or flat, the phone sleeps as usual. The dock is landscape only. You can also start it from the app with Dock now. The dock has two pages: swipe sideways to move between the clock and the widgets.
+Swipe sideways between Widgets, Photos and Clocks. Swipe up or down to change the clock face or the photo album. The dock opens where you left it, and remembers a separate page and face for wired and wireless charging.
 
 ### Clock faces
 
-To change the look, swipe up or down on the clock to move through the faces, or open the Templates gallery and choose one.
+Bold is a large two-tone clock in rounded digits. Digital is tall and thin with your next alarm beside it. Analog has a ticking second hand. Solar paints the sky for the time of day. Classic, Focus, Minimal, Productivity and World each show a little more or less. Press and hold to open edit mode and give each face its own colour from eleven.
 
-Bold is a large two-tone clock and nothing else. Classic shows the date, your city and the temperature. Focus adds your next calendar event and your top task. Minimal shows only the time, dimmed for dark rooms. Productivity brings the clock, tasks, events and weather together. World shows a dotted map with day and night, and the time in up to two more cities. Split divides the dock into two halves, each with its own widgets. On Bold, the digits that change roll over when the minute changes.
+### Widgets and photos
 
-### Tasks on the dock
+The Widgets page has two stacks: calendar, tasks, weather, focus, Now playing and your photos. Smart Rotate brings the useful one forward, like your next meeting. You can also add widgets from your other apps. The Photos page shows albums you pick, with a slow drift.
 
-Add a task for today, with an optional time. A task with a time sends a reminder when it is due. Productivity and Focus show your tasks on the dock, and Split has a Tasks widget. Tick a task right on the dock when it is done. Ticking it also removes its reminder if the reminder has already appeared.
+### Live on the dock
 
-Press and hold anywhere on the dock to open edit mode. The clock shrinks into a card. You can exit the dock, undo focus (when Focus is on) or edit widgets (on Split's widgets page). On Bold, colour dots let you pick a colour and see it change at once.
+Start a timer from edit mode or the dashboard and it takes over the screen with a big countdown. Music and focus sessions get the same full-screen view. The mic in edit mode opens your phone's assistant.
 
-### One thing each morning
+### Notifications and calls
 
-Each morning AuraDock asks for one thing you want to get done today. Your answer sits at the top of the Today card and appears on the dock as one quiet line. AuraDock can suggest your top task from the day before as a starting point. The suggestion only counts once you save it.
+Notifications from the apps you choose pop up with the sender's photo, then settle into a quiet line at the bottom. Message text stays hidden unless you turn it on. Incoming calls fill the screen with big Answer and Decline buttons, so you can answer from across the room.
+
+### Tasks and one thing each morning
+
+Add a task for today with an optional reminder, and tick it on the dock. Each morning AuraDock asks for the one thing you want to get done, and shows it as a quiet line on the dock.
 
 ### Focus while docked
 
-Docking turns on Do Not Disturb, so notifications stay quiet. Calls from starred contacts still ring through. Notifications from up to three apps you choose appear on the dock as text, shown silently. Message text stays hidden unless you choose to show it. When you leave the dock, your previous Do Not Disturb setting comes back, and the dashboard shows a short summary of the session.
+Docking turns on Do Not Disturb. Calls from starred contacts still ring through. The dock counts what it held for you, and when you leave, your previous setting comes back with a short summary.
+
+### Night
+
+In a dark room the whole dock turns deep red and the screen dims to its lowest, so it never lights up the room. You can set it to Auto, Always or Off.
 
 ### Dock from anywhere
 
-Dock from anywhere is optional and off by default. When it is on, a small pill appears over other apps once the phone has been held still in landscape for a few seconds. Tap it to dock now, or let it hide. It needs the Display over other apps permission and shows a small notification while it runs. It stays quiet during calls and media playback.
+Optional and off by default: a small pill appears over other apps when the phone is held still in landscape. Tap it to dock.
 
 ### Privacy
 
-Your tasks, your intentions, your messages, your calendar and your contacts stay on your phone. AuraDock asks for each permission only when a feature needs it, and it still works if you say no. Weather uses an approximate location, sent to a weather service. Anonymous crash reports and usage counts can be turned off in Settings, under "Share crash reports" and "Share usage analytics". There are no ads and no advertising trackers.
+Your tasks, messages, calls, photos, calendar and contacts stay on your phone. AuraDock asks for each permission only when a feature needs it, and still works if you say no. Weather uses an approximate location, sent to a weather service. Anonymous crash reports and usage counts can be turned off in Settings. No ads, no advertising trackers.
 
 AuraDock runs on Android 8.0 or newer.
 
@@ -66,4 +74,5 @@ AuraDock runs on Android 8.0 or newer.
 - Screensaver: confirmed by the `DockDreamService` entry in `app/src/main/AndroidManifest.xml`.
 - Privacy statements (Sentry, PostHog, Open-Meteo, no ads, permissions): taken from `docs/PRIVACY.md`. The settings labels "Share crash reports" and "Share usage analytics" come from the project CLAUDE.md, not from the code.
 - Android 8.0 minimum: from `README.md`.
-- Not mentioned on purpose: GitHub and Claude usage (Coming soon in `app/src/main/java/com/auradock/ui/screens/ComingSoon.kt`), AI, voice, sync, accounts, recurring tasks.
+- Not mentioned on purpose: GitHub and Claude usage (Coming soon), AI layouts, sync, accounts, recurring tasks. Voice is mentioned only as opening the phone's assistant.
+- Smart Rotate example, photo drift, the alarm on Digital, the 11 colours and the night settings follow STANDBY_BUILDS.md; checked on the emulator except night mode and app widgets (A55 only).

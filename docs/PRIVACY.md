@@ -1,14 +1,14 @@
 # AuraDock privacy policy
 
-**Effective date:** 12 November 2026 · **Version:** 1.1
+**Effective date:** 5 December 2026 · **Version:** 1.2
 
 ## What AuraDock is
 
-AuraDock turns your phone into a calm, useful clock and dashboard when it sits on a stand. It shows the time, weather, your tasks, your calendar and your notifications, and it can switch on Do Not Disturb while the phone is docked.
+AuraDock turns your phone into a calm, useful clock and dashboard when it sits on a stand. It shows the time, weather, your tasks, your calendar, your notifications, incoming calls and your own photos, and it can switch on Do Not Disturb while the phone is docked.
 
 ## The short version
 
-**Your tasks, messages, calendar and contacts stay on your phone.**
+**Your tasks, messages, calls, photos, calendar and contacts stay on your phone.**
 
 AuraDock sends a small amount of technical data to three services: Open-Meteo for weather, Sentry for crash reports, and PostHog for anonymous usage counts. The table below lists exactly what. You can turn off crash reports and usage analytics in Settings.
 
@@ -20,11 +20,16 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 |---|---|
 | Calendar | Shows your upcoming events on the dock. Read only. Events never leave your phone. |
 | Notification access | Shows notifications on the dock. You choose which apps. Message text is hidden unless you turn it on. Notification content never leaves your phone. |
+| Notification access (calls) | While you are docked, an incoming call from your phone app shows full screen with the caller's name and photo, and Answer and Decline buttons that use your phone app's own buttons. AuraDock does not answer calls itself, record them, or keep any call details. |
 | Do Not Disturb access | Switches Do Not Disturb on while you are docked, and puts it back when you leave. |
 | Location (approximate) | Gets weather for where you are. Only an approximate position is used. |
 | Notifications | Lets AuraDock show your task reminders. |
 | Alarms and reminders | Lets task reminders go off at the exact minute, and again after a restart. |
 | Contacts | Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on "ring through", which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone. |
+| Photos (no permission) | You pick photos with Android's photo picker, which gives AuraDock only the photos you choose. AuraDock keeps its own copy inside the app, so it can show them on the dock. Photos never leave your phone. |
+| Light sensor (no permission) | Turns on the red night mode when the room is dark. The light reading is used at once and not stored. |
+| Other apps' widgets | Lets you place widgets from your other apps on the dock. Each widget is drawn by the app it belongs to, under that app's own privacy policy. AuraDock does not read what a widget shows. |
+| Voice | The mic button opens your phone's own assistant (such as Google Assistant or Gemini). AuraDock does not listen, record or receive anything you say. |
 | Display over other apps | Only for "Dock from anywhere" (off by default). Draws a small pill over other apps when the phone is set on a stand. |
 
 ## What we send, and to whom
@@ -32,7 +37,7 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 | Service | What is sent | Why | Where |
 |---|---|---|---|
 | **Open-Meteo** (weather) | Your position rounded to two decimals (about 1 km). Open-Meteo also sees your IP address, as any website does. No account, no key. | To get the weather | Operated by OpenMeteo GmbH (Switzerland). Their server logs may contain the rounded coordinates and your IP address, and are deleted after 90 days. [Open-Meteo terms](https://open-meteo.com/en/terms) |
-| **Android's city lookup** (Geocoder) | Your position rounded to two decimals | To show a city name. This is part of Android, not AuraDock. On most phones it is handled by Google. | Set by your phone |
+| **Android's city lookup** (Geocoder) | Your position rounded to two decimals, or a photo's saved location | To show a city name for the weather, and, only if you turn on "Show photo places" (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google. | Set by your phone |
 | **Sentry** (crash reports) | Crashes and freezes, slow-screen and start-up timings, phone model, Android version, app version, and short codes about what the app was doing. No IP address is stored. No personal content. | To find and fix crashes | United States |
 | **PostHog** (usage counts) | Anonymous events such as "task added" or "dock session ended", made of codes, counts and length buckets (like "5 to 15 minutes"). A random install number, and the app, Android and phone model details PostHog adds. No profile of you is built. Your IP address is discarded. | To see which features are used | United States |
 | **Android backup** (Google) | Your tasks and settings, if you have Android backup turned on. | To bring them back on a new phone | Your Google account |
@@ -42,6 +47,10 @@ AuraDock sends nothing else. It contains no ads and no advertising or tracking S
 ## What we never collect
 
 - Message or notification content
+- Caller names, numbers or photos
+- Your photos
+- Light sensor readings
+- What other apps' widgets show, or what you say to your assistant
 - Calendar events
 - Contact names or numbers, or your VIP list
 - Task or intention text
