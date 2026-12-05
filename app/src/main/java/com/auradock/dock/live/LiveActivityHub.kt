@@ -152,6 +152,26 @@ class LiveActivityHub(
 }
 
 /**
+ * What the entry points to the timer (edit mode's "Timer", the dashboard's Timer sheet) need from the live activities: whether a timer is
+ * on (running, paused or finished), a way to start one of a preset length, and a way to bring the running one full screen. Behind an
+ * interface so the menu and the sheet are tested without the hub's clock and alarm.
+ */
+interface TimerEntry {
+    val running: Boolean
+    /** Starts a timer of [minutes] and shows it full screen. False if the length is not allowed. */
+    fun start(minutes: Int): Boolean
+    /** Brings the running timer full screen. */
+    fun show()
+}
+
+/** [TimerEntry] over the shared hub. */
+class HubTimerEntry(private val hub: LiveActivityHub) : TimerEntry {
+    override val running: Boolean get() = hub.timer.snapshot.phase != TimerPhase.IDLE
+    override fun start(minutes: Int): Boolean = hub.startTimer(minutes)
+    override fun show() = hub.openFullScreen(LiveKind.TIMER)
+}
+
+/**
  * The process-wide hub and the start API. The dock (in the app and as a screensaver) and anything that wants to start a timer use this one
  * object. [init] gives it the application context (for the alarm); call it once from `Application.onCreate`.
  */
@@ -175,6 +195,9 @@ object LiveActivities {
 
     /** Puts the focus session on the dock as an activity. */
     fun showFocus() = hub.showFocus()
+
+    /** The timer as the dock's edit mode and the app's Timer sheet use it (Build 4 entry points). */
+    val timerEntry: TimerEntry by lazy { HubTimerEntry(hub) }
 
     /** Opens the Now playing full screen (it shows only while something is playing or paused). */
     fun showNowPlaying() = hub.openFullScreen(LiveKind.MUSIC)

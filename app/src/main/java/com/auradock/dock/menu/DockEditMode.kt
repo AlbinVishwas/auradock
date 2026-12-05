@@ -42,6 +42,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.util.lerp
 import com.auradock.dock.FaceAccents
+import com.auradock.dock.live.TimerPresetsMinutes
 import com.auradock.ui.components.AccentDots
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockEdit
@@ -137,7 +138,9 @@ fun DockEditOverlay(
     palette: BoldPalette? = null,
     onPickPalette: (BoldPalette) -> Unit = {},
     startSettled: Boolean = false,
-    onVoice: (() -> Unit)? = null
+    onVoice: (() -> Unit)? = null,
+    onTimer: ((minutes: Int) -> Unit)? = null,
+    onShowTimer: (() -> Unit)? = null
 ) {
     var composed by remember { mutableStateOf(startSettled && state.open) }
     if (state.open) composed = true
@@ -158,6 +161,9 @@ fun DockEditOverlay(
             picker.animateTo(1f, AuraDockMotion.tween(AuraDockMotion.PickerIn, AuraDockMotion.EasingStandBy))
         }
     }
+    // "Timer" swaps the actions for the presets (Build 4); every time edit mode opens it starts on the actions.
+    var presets by remember { mutableStateOf(false) }
+    LaunchedEffect(state.open) { if (state.open) presets = false }
     val cancel = {
         if (open) {
             colourToRestore(paletteAtOpen, latestPalette)?.let(onPickPalette)
@@ -233,9 +239,18 @@ fun DockEditOverlay(
             Row(
                 Modifier.height(AuraDockEdit.ActionHeight).graphicsLayer { alpha = labels() },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockEdit.ActionGap)
+                horizontalArrangement = Arrangement.spacedBy(if (presets) AuraDockEdit.PresetGap else AuraDockEdit.ActionGap)
             ) {
-                state.actions.forEach { action -> EditAction(text = action.label(), onClick = { onAction(action) }) }
+                if (presets && onTimer != null) {
+                    TimerPresetsMinutes.forEach { minutes -> PresetPill(text = "$minutes min", onClick = { if (open) onTimer(minutes) }) }
+                    EditAction(text = "Back", onClick = { presets = false })
+                } else {
+                    state.actions.forEach { action -> EditAction(text = action.label(), onClick = { onAction(action) }) }
+                    if (state.timer && onTimer != null) {
+                        // A timer already on is shown, not replaced: Timer brings it full screen.
+                        EditAction(text = "Timer", onClick = { if (state.timerRunning && onShowTimer != null) { if (open) onShowTimer() } else presets = true })
+                    }
+                }
             }
         }
     }
@@ -289,6 +304,22 @@ private fun EditMic(onClick: () -> Unit, modifier: Modifier = Modifier) {
 
 /** The mic button's accessibility label (tests find it by this). */
 const val VOICE_BUTTON_DESCRIPTION = "Ask the assistant"
+
+/** One of the timer's presets: the small action text on an [AuraDockColors.EditPill] fill, [AuraDockEdit.ActionHeight] high. */
+@Composable
+private fun PresetPill(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .height(AuraDockEdit.ActionHeight)
+            .clip(RoundedCornerShape(AuraDockRadii.pill))
+            .background(AuraDockColors.EditPill)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = AuraDockSpacing.smd),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text = text, style = AuraDockTypography.EditAction, color = AuraDockColors.EditText, maxLines = 1)
+    }
+}
 
 /** An action under the dots: small text, no fill, [AuraDockEdit.ActionHeight] high. */
 @Composable

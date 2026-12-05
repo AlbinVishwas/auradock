@@ -158,7 +158,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
         isInteractive = true  // touches reach the dock: a long press opens the menu, swipes work on the Split dock, controls take taps
         dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         // The mic starts the assistant in its own task and then ends the dream, so the assistant is not left behind a dream window.
-        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() })) { action ->
+        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
             when (action) {
                 DockMenuAction.EXIT -> finish()
                 DockMenuAction.UNDO_FOCUS -> { events.log(AnalyticsEvents.FOCUS_UNDONE); dockFocus.undoFocus() }

@@ -98,7 +98,9 @@ data class DashboardUiState(
     /** A quiet line about the screensaver test, if there is one to say. */
     val screensaverBanner: ScreensaverBanner = ScreensaverBanner.NONE,
     /** Focus while docked is switched on (the Focus tile says so). */
-    val focusOn: Boolean = true
+    val focusOn: Boolean = true,
+    /** A timer is on (running, paused or finished): the Timer row shows it instead of offering presets. */
+    val timerRunning: Boolean = false
 )
 
 /** What the user can do on the dashboard. */
@@ -112,6 +114,10 @@ data class DashboardActions(
     val onOpenFocus: () -> Unit = {},
     val onOpenSetup: () -> Unit = {},
     val onDockNow: () -> Unit = {},
+    /** A preset on the Timer sheet: start the timer and open the dock. */
+    val onStartTimer: (minutes: Int) -> Unit = {},
+    /** The Timer row while a timer is on: open the dock on it. */
+    val onShowTimer: () -> Unit = {},
     val onEnableCalendarAccess: () -> Unit = {},
     val onDismissUndockSummary: () -> Unit = {},
     val onToggleIntention: (done: Boolean) -> Unit = {},
@@ -139,6 +145,7 @@ fun DashboardScreen(
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     // Task list add/edit sheet. -1 means "new task"; null means the sheet is closed.
     var sheetTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var timerSheet by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
     Column(
@@ -198,10 +205,15 @@ fun DashboardScreen(
             Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
                 if (emptyDay) NavTilesOneLine(onOpenTemplates = actions.onOpenTemplates, onOpenFocus = actions.onOpenFocus)
                 else NavTiles(templateCount = DockTemplate.available.size, focusText = focusTileText(state.focusOn), onOpenTemplates = actions.onOpenTemplates, onOpenFocus = actions.onOpenFocus)
+                // Build 4: start a timer from the app. Not in the handoff.
+                TimerRow(running = state.timerRunning, onClick = { if (state.timerRunning) actions.onShowTimer() else timerSheet = true })
                 // Not in the handoff: the only way back to Setup, so a skipped permission can still be fixed.
                 GreyTextButton(text = "Setup", onClick = actions.onOpenSetup, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+    if (timerSheet) {
+        TimerSheet(onStart = { minutes -> timerSheet = false; actions.onStartTimer(minutes) }, onDismiss = { timerSheet = false })
     }
     sheetTaskId?.let { id ->
             val editing = tasks?.firstOrNull { it.id == id }
