@@ -29,7 +29,8 @@ same components (no new service, receiver or provider). What changed is how the 
 | Other apps' widgets (`dock/split/AppWidget*`) | None declared. `<queries>` entry | See "Other apps' widgets and package visibility". |
 | Red night mode (`dock/night/LightSensorSource.kt`) | None | Ambient light sensor. See "Light sensor". |
 | Voice (`dock/menu/VoiceAssist.kt`) | None. `<queries>` entries | Opens the phone's assistant. No `RECORD_AUDIO`. See "Assistant hand-off". |
-| Timer (`dock/live/`) | None | Not an exact alarm and not a foreground service. See "Timer alarm". |
+| Timer (`dock/live/`) | None | Since 0.4.2 the end is an alarm on the same path as task reminders (exact when allowed, otherwise inexact). Not a foreground service. See "Timer alarm". |
+| Focus sessions started from the dashboard (`focus/FocusSession.kt`) | None | Do Not Disturb for 25, 50 or 90 minutes. The end is an alarm on the same path as task reminders. Uses the existing Do Not Disturb access. |
 | Next alarm on the Digital face (`dock/NextAlarm.kt`) | None | Reads the clock app's next alarm with `AlarmManager.getNextAlarmClock()`. No permission needed. Read only. |
 
 Surprises, in order of how much a reviewer might care:
@@ -39,7 +40,7 @@ Surprises, in order of how much a reviewer might care:
    not an AuraDock request, and the switch is off by default. To check in Console whether this needs a Data safety answer.
 2. **Call answer and decline start another app's activity from the dock** with `PendingIntent.send`, with the background-activity-start
    mode allowed on Android 14 and later. It needs no permission. The dock is on screen when it happens.
-3. **The timer needs no alarm permission because it is not an OS alarm.** It runs inside the app's process only (see "Timer alarm").
+3. **The timer and timed focus sessions need no new permission.** Since 0.4.2 their ends are alarms on the same path as task reminders, so they use `SCHEDULE_EXACT_ALARM` when the user allowed it and the inexact fallback otherwise (see "Timer alarm").
 4. **The overlay and foreground service rows are unchanged**, so their risk is unchanged: `SYSTEM_ALERT_WINDOW` is still the
    highest-risk item.
 5. **No `QUERY_ALL_PACKAGES`, no `BIND_APPWIDGET`, no phone, microphone or media permissions.** Checked in the merged manifest and by grep.
@@ -110,7 +111,7 @@ Points for the Console form, from the code:
 - The manifest declares **`SCHEDULE_EXACT_ALARM` only**. It does **not** declare `USE_EXACT_ALARM`. Checked in both the
   source manifest and the merged release manifest.
 - So the restricted `USE_EXACT_ALARM` question (meant for alarm-clock and calendar apps) does not arise. Keep it that way.
-- Why: task reminders at the exact minute (a user sets a time on a task and wants the reminder then).
+- Why: task reminders at the exact minute (a user sets a time on a task and wants the reminder then), and, since 0.4.2, the end of a timer or a timed focus session.
 - How it is requested: it is a user-granted special access on Android 12 and later. The Alarms and reminders card sends
   the user to the system page `ACTION_REQUEST_SCHEDULE_EXACT_ALARM`. Below Android 12 it is always allowed.
 - Fallback (`tasks/reminders/TaskAlarmScheduler.kt`, `AlarmPlan.kt`, `permissions/PermissionNavigation.kt`):
@@ -249,16 +250,21 @@ Points for the Console form, from the code:
 
 ## Timer alarm (0.4.x)
 
-- **Neither exact alarms nor a foreground service.** The timer is not scheduled with `AlarmManager`. `LiveActivityHub` waits with a
-  coroutine `delay` inside the app's process. At zero it opens the timer full screen, flashes the bar, then plays the default alarm
-  ringtone, looped, on the alarm stream (`RingtoneAlarmPlayer`, `USAGE_ALARM`), for up to 60 seconds or until the user dismisses it.
-- So it needs no `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM`, no foreground service type, no `WAKE_LOCK`, no full-screen-intent
-  permission and no notification. The screen stays on through `FLAG_KEEP_SCREEN_ON` while the dock shows.
-- `SCHEDULE_EXACT_ALARM` is used only for task reminders (see "Exact alarms"). The other `AlarmManager` uses are
-  `PermissionNavigation` (opens the settings page) and `NextAlarm` (reads the clock app's next alarm).
-- Product risk, not a Play risk: if Android ends the app's process while a timer runs, the timer does not ring.
-- Play form: none for the timer. Do not describe the timer as an alarm clock in the listing, because that would invite the
-  exact-alarm core-function question. To check in Console.
+- **Since 0.4.2 the timer's end is an `AlarmManager` alarm**, on the same path as task reminders (`tasks/reminders/AlarmPlan.kt`, `alarmPlanAt`):
+  `setExactAndAllowWhileIdle` when `canScheduleExactAlarms()` allows it, otherwise `setAndAllowWhileIdle` (inexact, can be late). No new
+  permission, no foreground service, no `WAKE_LOCK`, no full-screen intent. The timer sheet says "May ring a little late" when only the
+  inexact alarm is possible.
+- A running timer shows an ongoing notification (countdown, Pause and Cancel). When the alarm fires it posts "Timer done" on a
+  high-importance channel with the alarm sound (`USAGE_ALARM`), for up to 60 seconds or until dismissed. If the dock is on screen the
+  dock rings instead and the notification is silent. The state is saved (`auradock_timer`, left out of backups), so a timer survives the
+  app being closed; after a restart a timer with time left is set again, and an expired one is cleared without ringing.
+- The same goes for a focus session started from the dashboard (`focus/FocusSession.kt`): its end is an alarm on the same path and
+  Do Not Disturb is put back when it fires.
+- `SCHEDULE_EXACT_ALARM` is therefore used for task reminders, the timer and focus-session ends, all user-set times. It is still not
+  `USE_EXACT_ALARM`. The other `AlarmManager` uses are `PermissionNavigation` (opens the settings page) and `NextAlarm` (reads the clock
+  app's next alarm).
+- Play form: the exact-alarm question may now name the timer too. Do not describe the app as an alarm clock in the listing. To check in
+  Console.
 
 ## Geocoder for photo places (0.4.x)
 
