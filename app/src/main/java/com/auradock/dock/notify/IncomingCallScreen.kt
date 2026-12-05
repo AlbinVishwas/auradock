@@ -182,7 +182,7 @@ fun IncomingCallScreen(
         }
         if (landscape) {
             Row(
-                Modifier.fillMaxSize().padding(horizontal = AuraDockNotify.CallInset),
+                Modifier.fillMaxSize().padding(top = maxHeight * AuraDockNotify.CallTopClearShare).padding(horizontal = AuraDockNotify.CallInset),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallGap)
             ) {
@@ -191,7 +191,7 @@ fun IncomingCallScreen(
             }
         } else {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = AuraDockNotify.CallInset),
+                Modifier.fillMaxSize().padding(top = maxHeight * AuraDockNotify.CallTopClearShare).padding(horizontal = AuraDockNotify.CallInset),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {

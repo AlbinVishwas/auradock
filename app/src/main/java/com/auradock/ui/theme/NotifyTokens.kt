@@ -93,6 +93,8 @@ object AuraDockNotify {
 
     /** The call: the photo is this share of the screen height; the screen's side padding and the gap between photo and text. */
     const val CallPhotoShare = 0.4f
+    /** The top share of the call screen kept clear, so the phone app's own call banner (which other apps cannot hide) never covers the name. */
+    const val CallTopClearShare = 0.42f
     val CallInset: Dp = 56.dp
     val CallGap: Dp = 48.dp
     val CallRingWidth: Dp = 3.dp

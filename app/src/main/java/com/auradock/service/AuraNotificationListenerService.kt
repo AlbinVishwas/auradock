@@ -24,6 +24,8 @@ class AuraNotificationListenerService : NotificationListenerService() {
         Monitoring.breadcrumb("listener", "connected")
         // Load what is already in the shade, so the dock is not empty until the next notification arrives.
         repository.attach { (activeNotifications ?: emptyArray()).map { toRaw(it) } }
+        // A call already ringing when we (re)connect (after an update, or a rebind) still gets its call screen.
+        runCatching { activeNotifications?.forEach { readCall(it, null) } }
         // A call that was already ringing when we connected still shows on the dock.
         runCatching { activeNotifications?.forEach { readCall(it, null) } }
     }
@@ -59,6 +61,10 @@ class AuraNotificationListenerService : NotificationListenerService() {
         val (dndActive, allowed) = dndState(sbn, rankingMap)
         val signals = NotificationReading.callSignals(n, sbn.isOngoing, dndActive, allowed)
         val call = runCatching { NotificationReading.incomingCall(sbn.key, sbn.packageName, n, signals) }.getOrNull()
+        // Codes only (no name, number or text): what made this a ringing call or not.
+        if (n.category == android.app.Notification.CATEGORY_CALL) {
+            Log.d(TAG, "call notification: type=${signals.callType} ongoing=${signals.ongoing} dnd=${signals.dndActive} passes=${signals.matchesFilter} ringing=${call != null}")
+        }
         repository.onCallNotification(sbn.key, call, call?.let { { NotificationReading.load(applicationContext, NotificationReading.callPhotoIcon(n)) } })
     }
 
