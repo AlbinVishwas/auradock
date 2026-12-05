@@ -656,3 +656,25 @@ Install the release APK over 0.3.6 (data stays). On the stand unless an item say
 **Build 8: voice**
 - [ ] **Mic.** Edit mode, mic. Pass: the phone's assistant (Google or Gemini) opens over the dock and the orb shows at the bottom while it listens.
   In the screensaver, the assistant opens and the screensaver ends. Note what opened.
+
+## 0.4.2: timer and aura
+
+- [ ] **Timer survives.** Start a 1-minute timer from the dashboard, swipe AuraDock away from recents, and wait. Pass: the ongoing
+  notification keeps counting down, and at zero "Timer done" rings.
+- [ ] **Notification controls.** While the timer runs, tap Pause, then Resume, then start another timer and tap Cancel on its notification.
+  Pass: Pause stops the countdown, Resume continues from the same time, and Cancel removes the notification.
+- [ ] **Exact alarms off.** Turn off "Alarms and reminders" for AuraDock in Settings. Open the timer sheet. Pass: it shows "May ring a little late".
+- [ ] **Dock entry aura.** Put the phone on its charger or stand in a lit room. Pass: a glow rises from the bottom edge (where the charging
+  port is), then the clock is fully readable at about 1.5 s. Smooth, no stutter.
+- [ ] **Dock entry skipped.** Leave the dock and return within 5 minutes, and switch pages. Pass: no aura.
+- [ ] **Dark room.** Dock in a dark room. Pass: no aura at all, and later the red night mode.
+- [ ] **Remove animations.** Settings, Accessibility, turn on Remove animations. Start a focus session and dock the phone. Pass: no glow
+  anywhere; the Focus start shows only "Focus on · 50 min" briefly.
+- [ ] **Start focus.** Dashboard, Focus, 50 min. Pass: the screen blurs and dims, the glow swirls with "Turning on Focus", blooms, and
+  collapses to "Focus on · 50 min"; Do Not Disturb is on. The Focus row reads "Focus on · 50 min left". Then open the sheet and tap
+  End focus. Pass: Do Not Disturb goes back to what it was before.
+- [ ] **Focus ends by itself.** Start a 25 min focus session, close the app, and wait for it to end. Pass: Do Not Disturb goes off at the end.
+- [ ] **Photo import.** Pick 30 or more photos. Pass: if the import takes over about 0.6 s, "Bringing in your photos" shows with the glow,
+  then the result. A small import shows nothing.
+- [ ] **Frame rate.** Check every item above for stutter. Note the phone and any stutter, with the time.
+- [ ] **Swirl looks smooth.** On the A55 (AGSL, Android 13+) the swirl looks like slow liquid light, not banded. Pass: no visible bands or rings.
