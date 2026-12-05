@@ -298,16 +298,22 @@ object AuraDockSplitTones {
 }
 
 /**
- * Red night mode (Build 7). The dock is drawn normally, then its layer is passed through a colour matrix that turns each pixel's luminance
- * into [Red] at that brightness: out = clamp([ContrastGain] x luminance + [ContrastOffset]). The curve is steeper than 1 so the dock's three
- * text tiers (primary, secondary, tertiary) land well apart instead of all near white, and anything darker than a mid grey (hairlines, rings)
- * drops out; the coral accent stays as a dim red. A tier at 100%, 60% and 35% is the target the curve approximates.
+ * Red night mode (Build 7). The dock is drawn normally, then its layer is passed through a colour matrix that turns each pixel's brightness
+ * into [Red] at that brightness: out = clamp([ContrastGain] x brightness + [ContrastOffset]), where brightness weighs the channels by
+ * [WeightRed], [WeightGreen] and [WeightBlue]. Red counts for most of it (not the usual 21% of luminance), so red and coral accents, such as
+ * Bold's digits, stay readable instead of dropping to near black. The curve is a little steeper than 1, so the text tiers stay apart and
+ * hairlines darker than a mid grey fade out.
  */
 object AuraDockNight {
     /** The red itself. */
     val Red = AuraDockPalette.NightRed
 
-    /** The luminance curve fed to the red: gain and offset (offset is a share of full brightness). */
-    const val ContrastGain = 1.6f
-    const val ContrastOffset = -0.51f
+    /** How much each channel counts toward a pixel's brightness (they add up to 1, so white stays full). */
+    const val WeightRed = 0.7f
+    const val WeightGreen = 0.25f
+    const val WeightBlue = 0.05f
+
+    /** The brightness curve fed to the red: gain and offset (offset is a share of full brightness). */
+    const val ContrastGain = 1.3f
+    const val ContrastOffset = -0.3f
 }

@@ -59,13 +59,12 @@ fun DrawScope.drawThroughNightRed(fraction: Float, content: () -> Unit) {
     }
 }
 
-/** Rec. 709 luminance weights. */
-private const val LUMA_R = 0.2126f
-private const val LUMA_G = 0.7152f
-private const val LUMA_B = 0.0722f
+private val LUMA_R get() = AuraDockNight.WeightRed
+private val LUMA_G get() = AuraDockNight.WeightGreen
+private val LUMA_B get() = AuraDockNight.WeightBlue
 
 /**
- * The colour matrix for red night mode at [fraction]: the identity blended toward "luminance into [AuraDockNight.Red]". Blending the matrix
+ * The colour matrix for red night mode at [fraction]: the identity blended toward "brightness into [AuraDockNight.Red]". Blending the matrix
  * values blends the pixels (a matrix is linear), so the fade passes smoothly through colours that are partly red. Alpha is left alone.
  * Translation values are on the 0..255 scale, as Android's ColorMatrix wants.
  */
