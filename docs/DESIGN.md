@@ -52,18 +52,17 @@ Today the interactive accent (buttons, selected states) is still `AccentBlue`. A
 to `AccentBlue`'s meaning, or a new `Accent` meaning; ask the owner first.
 
 ### Type
-Two families: **Nunito** for display (clock, titles, big numbers) and **Inter** for UI (labels, body, buttons). Each is one variable font
-file with a weight axis.
+The families, each one variable font file with a weight axis (all in `ui/theme/Type.kt`):
 
-| Style | Family | Size / weight | Use |
-|---|---|---|---|
-| `ClockDisplay` | Nunito | 96, extra light | the clock digits |
-| `ScreenTitle` | Nunito | 32, semibold | the title of a screen |
-| `WidgetPrimary` | Nunito | 28, light | a primary value; card titles |
-| `Title` / `TitleStrong` | Inter | 18, medium / semibold | row and card titles |
-| `Body` | Inter | 16, regular | running text |
-| `WidgetLabel` | Inter | 14, medium | labels, buttons |
-| `CalendarCell` | Inter | 12 | calendar cells |
+| Family | Use |
+|---|---|
+| **Fredoka** | rounded display digits (Bold, the timer) |
+| **Host Grotesk** | other display text on the dock (names on the notification and call screens, Now playing) |
+| **Mona Sans** | app titles, sections, buttons, the greeting |
+| **Inter** | UI text: body, rows, captions, labels, calendar cells |
+| **Oswald** | the condensed digits of the Digital face |
+
+The named styles (`ScreenTitle`, `Body`, `RowTitle`, and so on) and their sizes are in `Type.kt`; read them there rather than from a copy here.
 | `Caption` | Inter | 10, medium | captions and explanations |
 | `PillText` / `PillAction` | Inter | 16, medium / semibold | the docking pill |
 | `Clock*`, `Dock*`, `IllustrationClock` | mixed | see `Type.kt` | the dock templates (read from a distance) and the onboarding illustration |
