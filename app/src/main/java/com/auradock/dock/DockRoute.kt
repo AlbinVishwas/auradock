@@ -182,6 +182,18 @@ fun DockScreen(
     // The faces on offer are read once per dock: the World flag does not change under a dock that is showing.
     val faces = remember { com.auradock.dock.nav.clockFaces() }
     val stripShowing = notifications.isNotEmpty()
+    // Build 6: the arrival pop-up and its details view. A tap on the strip opens the newest one's details (only when message text is allowed).
+    val arrivals = remember { com.auradock.dock.notify.ArrivalController() }
+    val latestNotifications = rememberUpdatedState(notifications)
+    val onStripTap = remember(dockData, arrivals) {
+        {
+            latestNotifications.value.maxByOrNull { it.postedAt }?.let { dockData.notificationDetails(it.key) }?.let {
+                arrivals.openDetails(it)
+                dockData.notificationDetailsOpened()
+            }
+            Unit
+        }
+    }
     LaunchedEffect(menu, visible, prompt, stripShowing) {
         menu?.onDockConditions(showing = visible, promptShowing = prompt != null, stripShowing = stripShowing)
     }
@@ -191,6 +203,7 @@ fun DockScreen(
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.
             // The live activities (timer, focus, Now playing) draw above the pager, inside the same drift.
             Box(drift.fillMaxSize()) {
+            androidx.compose.runtime.CompositionLocalProvider(com.auradock.dock.notify.LocalAppIcons provides dockData.appIcons) {
             DockEditFrame(open = { menuState.value.open }, modifier = Modifier.fillMaxSize()) {
             androidx.compose.runtime.CompositionLocalProvider(com.auradock.dock.photos.LocalPhotoFiles provides photoFiles) {
             DockPager(
@@ -232,7 +245,8 @@ fun DockScreen(
                     lines = DockLineActions(onToggleIntention = dockData::setIntentionDone),
                     onSaveIntention = { prompt = null; dockData.saveIntention(it) },
                     onSkipIntention = { prompt = null; dockData.skipIntention() },
-                    split = splitActions
+                    split = splitActions,
+                    onStripTap = onStripTap
                 ),
                 modifier = Modifier.fillMaxSize()
             )
@@ -240,6 +254,16 @@ fun DockScreen(
             }
             }
             com.auradock.dock.live.LiveActivityLayer(dockData)
+            // Build 6: the arrival, then the call screen above everything. Inside the drift, so they drift and turn red at night too.
+            DockNotifyLayers(
+                dockData = dockData,
+                arrivals = arrivals,
+                blocked = { menuState.value.open || splitEditingState.value != null || promptState.value != null },
+                showText = showText,
+                accent = accents.of(template).tone(0),
+                onExitDock = exitDock
+            )
+            }
             }
         }
     }
@@ -269,4 +293,51 @@ private fun DockBrightness(window: Window?, template: DockTemplate, nightRed: Bo
             }
         }
     }
+}
+
+/**
+ * The arrival layer and the call screen (Build 6). Arrivals are collected only while a dock shows (the dock and the screensaver, never the
+ * dashboard). While edit mode, the morning question or the timer full screen is up ([blocked], or the hub's timer) an arrival does not pop up:
+ * it just counts into the strip. Reads edit mode's state here, so opening it does not recompose the dock.
+ */
+@Composable
+private fun DockNotifyLayers(
+    dockData: DockData,
+    arrivals: com.auradock.dock.notify.ArrivalController,
+    blocked: () -> Boolean,
+    showText: Boolean,
+    accent: androidx.compose.ui.graphics.Color,
+    onExitDock: androidx.compose.runtime.State<() -> Unit>
+) {
+    val liveFull by com.auradock.dock.live.LiveActivities.hub.fullScreen.collectAsState()
+    val isBlocked = blocked() || liveFull == com.auradock.dock.live.LiveKind.TIMER
+    val blockedNow = rememberUpdatedState(isBlocked)
+    LaunchedEffect(isBlocked) { if (isBlocked) arrivals.clear() }
+    LaunchedEffect(dockData, arrivals) {
+        dockData.arrivals.collect { arrival ->
+            if (!blockedNow.value) {
+                arrivals.show(arrival)
+                dockData.arrivalShown()
+            }
+        }
+    }
+    com.auradock.dock.notify.ArrivalLayer(
+        controller = arrivals,
+        showText = showText,
+        accent = accent,
+        actions = com.auradock.dock.notify.ArrivalActions(
+            onOpen = { if (dockData.openNotification(it)) onExitDock.value() },
+            onDetailsOpened = dockData::notificationDetailsOpened
+        )
+    )
+    val call by dockData.incomingCall.collectAsState()
+    com.auradock.dock.notify.IncomingCallLayer(
+        call = call,
+        accent = accent,
+        actions = com.auradock.dock.notify.CallActions(
+            onAnswer = dockData::answerCall,
+            onDecline = dockData::declineCall,
+            onShown = { dockData.callShown() }
+        )
+    )
 }

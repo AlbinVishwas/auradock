@@ -41,7 +41,7 @@ import javax.inject.Singleton
 class DockData @Inject constructor(
     @ApplicationContext private val context: Context,
     private val calendarRepository: CalendarRepository,
-    notificationRepository: NotificationRepository,
+    private val notificationRepository: NotificationRepository,
     focusSettings: FocusSettings,
     private val minuteClock: MinuteClock,
     private val templateRepository: TemplateRepository,
@@ -177,4 +177,56 @@ class DockData @Inject constructor(
         else CalendarPermissionUiState.DENIED
 
     fun hasNotificationAccess(): Boolean = isNotificationAccessEnabled(context)
+
+    // ── Build 6: arrivals and calls ─────────────────────────────────────────────────────────────────────────────────────
+
+    /** A new notification that pops up on the dock (none replayed: a dock that opens later shows no old one). */
+    val arrivals: kotlinx.coroutines.flow.SharedFlow<com.auradock.data.NotificationArrival> = notificationRepository.arrivals
+
+    /** The call ringing now, or null. */
+    val incomingCall: StateFlow<com.auradock.data.IncomingCall?> = notificationRepository.incomingCall
+
+    /** The details view for a notification in the strip, or null when it has gone. */
+    fun notificationDetails(key: String): com.auradock.data.NotificationArrival? = notificationRepository.details(key)
+
+    /** Other apps' icons for the strip and the arrival's badge, in memory only. */
+    val appIcons: com.auradock.dock.notify.AppIcons by lazy { com.auradock.dock.notify.PackageAppIcons(context.packageManager) }
+
+    /** "Open" in the details view: the notification's own intent (or the app, when it has none). False: nothing opened, the dock stays. */
+    fun openNotification(arrival: com.auradock.data.NotificationArrival): Boolean =
+        sendPendingIntent(arrival.contentIntent) ||
+            appLauncher.open(com.auradock.dock.split.LaunchTarget(arrival.packageName))
+
+    fun answerCall(call: com.auradock.data.IncomingCall) {
+        sendPendingIntent(call.answer)
+        events.log(com.auradock.analytics.AnalyticsEvents.CALL_ANSWERED)
+    }
+
+    fun declineCall(call: com.auradock.data.IncomingCall) {
+        sendPendingIntent(call.decline)
+        events.log(com.auradock.analytics.AnalyticsEvents.CALL_DECLINED)
+    }
+
+    fun callShown() = events.log(com.auradock.analytics.AnalyticsEvents.CALL_SHOWN)
+    fun arrivalShown() = events.log(com.auradock.analytics.AnalyticsEvents.NOTIFICATION_ARRIVAL_SHOWN)
+    fun notificationDetailsOpened() = events.log(com.auradock.analytics.AnalyticsEvents.NOTIFICATION_DETAILS_OPENED)
+
+    /**
+     * Sends another app's PendingIntent from the dock (which is on screen, so it may start that app's activity). Android 14+ wants the sender to
+     * say so explicitly.
+     */
+    private fun sendPendingIntent(intent: android.app.PendingIntent?): Boolean {
+        if (intent == null) return false
+        return runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                @Suppress("DEPRECATION")
+                val options = android.app.ActivityOptions.makeBasic()
+                    .setPendingIntentBackgroundActivityStartMode(android.app.ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+                    .toBundle()
+                intent.send(context, 0, null, null, null, null, options)
+            } else {
+                intent.send()
+            }
+        }.isSuccess
+    }
 }

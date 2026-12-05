@@ -138,7 +138,14 @@ fun LaunchConfirm(kind: WidgetKind, env: WidgetEnv, content: @Composable () -> U
  * until 3 s after it appeared, then fades out in 200 ms and calls [onGone]. Tapping it calls [onOpen].
  */
 @Composable
-fun LaunchPill(target: LaunchTarget, onOpen: () -> Unit, onGone: () -> Unit, modifier: Modifier = Modifier) {
+fun LaunchPill(
+    target: LaunchTarget,
+    onOpen: () -> Unit,
+    onGone: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** How long it stays after appearing; null: it stays until its owner removes it (the notification details view, which closes itself). */
+    shownMs: Int? = AuraDockLaunchPill.Shown
+) {
     val alpha = remember { Animatable(0f) }
     val scale = remember { Animatable(AuraDockLaunchPill.ScaleFrom) }
     val gone by rememberUpdatedState(onGone)
@@ -147,7 +154,8 @@ fun LaunchPill(target: LaunchTarget, onOpen: () -> Unit, onGone: () -> Unit, mod
             launch { scale.animateTo(1f, AuraDockMotion.tween(AuraDockMotion.PickerIn, AuraDockMotion.EasingStandBy)) }
             alpha.animateTo(1f, AuraDockMotion.tween(AuraDockMotion.PickerIn, AuraDockMotion.EasingStandBy))
         }
-        delay((AuraDockLaunchPill.Shown - AuraDockMotion.PickerIn).toLong())
+        if (shownMs == null) return@LaunchedEffect
+        delay((shownMs - AuraDockMotion.PickerIn).toLong())
         alpha.animateTo(0f, AuraDockMotion.tween(AuraDockLaunchPill.FadeOut, AuraDockMotion.EasingStandBy))
         gone()
     }

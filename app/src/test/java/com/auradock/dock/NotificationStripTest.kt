@@ -32,6 +32,30 @@ class NotificationStripTest {
         )
 }
 
+/** Build 6: the redesigned strip's one row. */
+class StripHeadlineTest {
+    private fun item(key: String = "k", pkg: String = "pkg", app: String = "WhatsApp", title: String = "Priya", content: String = "Dinner at 8?", at: Long = 1) =
+        NotificationItem(key, pkg, app, title, content, at)
+
+    @Test fun `sender first, then the app, never the message by default`() =
+        assertEquals("Priya · WhatsApp", stripHeadline(item(), showText = false))
+
+    @Test fun `the message follows only when allowed, as in stripLine`() {
+        assertEquals("Priya · WhatsApp: Dinner at 8?", stripHeadline(item(), showText = true))
+        assertEquals("Priya · WhatsApp", stripHeadline(item(content = " "), showText = true))
+    }
+
+    @Test fun `chips are one per app, newest first, at most four`() {
+        val items = listOf(
+            item("1", "a", at = 1), item("2", "b", at = 5), item("3", "a", at = 9), item("4", "c", at = 3),
+            item("5", "d", at = 4), item("6", "e", at = 2)
+        )
+        assertEquals(listOf("a", "b", "d", "c"), stripChips(items))
+    }
+
+    @Test fun `no notifications, no chips`() = assertTrue(stripChips(emptyList()).isEmpty())
+}
+
 class HeldCaptionTest {
     @org.junit.Test fun `counts are shown together`() = org.junit.Assert.assertEquals("6 held · 2 through", heldCaption(6, 2))
     @org.junit.Test fun `a quiet session shows nothing`() = org.junit.Assert.assertNull(heldCaption(0, 0))

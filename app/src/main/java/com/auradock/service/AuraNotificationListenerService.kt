@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.auradock.data.NotificationExtras
 import com.auradock.data.NotificationRepository
 import com.auradock.data.RawNotification
 import dagger.hilt.android.AndroidEntryPoint
@@ -22,7 +23,9 @@ class AuraNotificationListenerService : NotificationListenerService() {
         Log.d(TAG, "listener connected")
         Monitoring.breadcrumb("listener", "connected")
         // Load what is already in the shade, so the dock is not empty until the next notification arrives.
-        repository.attach { (activeNotifications ?: emptyArray()).map(::toRaw) }
+        repository.attach { (activeNotifications ?: emptyArray()).map { toRaw(it) } }
+        // A call that was already ringing when we connected still shows on the dock.
+        runCatching { activeNotifications?.forEach { readCall(it, null) } }
     }
 
     /**
@@ -39,7 +42,35 @@ class AuraNotificationListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
-        if (sbn != null) repository.onPosted(toRaw(sbn, rankingMap))
+        if (sbn == null) return
+        val n = sbn.notification
+        val extras = NotificationExtras(
+            contentIntent = n.contentIntent,
+            // Only called (off the main thread) for a notification that pops up.
+            loadAvatar = { NotificationReading.load(applicationContext, NotificationReading.avatarIcon(n)) }
+        )
+        repository.onPosted(toRaw(sbn, rankingMap), extras)
+        readCall(sbn, rankingMap)
+    }
+
+    /** Tells the repository whether this notification is a ringing call (any app, picked or not), or no longer one. */
+    private fun readCall(sbn: StatusBarNotification, rankingMap: RankingMap?) {
+        val n = sbn.notification
+        val (dndActive, allowed) = dndState(sbn, rankingMap)
+        val signals = NotificationReading.callSignals(n, sbn.isOngoing, dndActive, allowed)
+        val call = runCatching { NotificationReading.incomingCall(sbn.key, sbn.packageName, n, signals) }.getOrNull()
+        repository.onCallNotification(sbn.key, call, call?.let { { NotificationReading.load(applicationContext, NotificationReading.callPhotoIcon(n)) } })
+    }
+
+    /** Whether Do Not Disturb is filtering, and whether this notification gets through it. */
+    private fun dndState(sbn: StatusBarNotification, rankingMap: RankingMap?): Pair<Boolean, Boolean> {
+        val filter = runCatching { currentInterruptionFilter }.getOrDefault(INTERRUPTION_FILTER_UNKNOWN)
+        val dndActive = filter != INTERRUPTION_FILTER_ALL && filter != INTERRUPTION_FILTER_UNKNOWN
+        val allowed = runCatching {
+            val ranking = Ranking()
+            (rankingMap ?: currentRanking).getRanking(sbn.key, ranking) && ranking.matchesInterruptionFilter()
+        }.getOrDefault(false)
+        return dndActive to allowed
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -53,12 +84,7 @@ class AuraNotificationListenerService : NotificationListenerService() {
 
     private fun toRaw(sbn: StatusBarNotification, rankingMap: RankingMap? = null): RawNotification {
         val extras = sbn.notification.extras
-        val filter = runCatching { currentInterruptionFilter }.getOrDefault(INTERRUPTION_FILTER_UNKNOWN)
-        val dndActive = filter != INTERRUPTION_FILTER_ALL && filter != INTERRUPTION_FILTER_UNKNOWN
-        val allowed = runCatching {
-            val ranking = Ranking()
-            (rankingMap ?: currentRanking).getRanking(sbn.key, ranking) && ranking.matchesInterruptionFilter()
-        }.getOrDefault(false)
+        val (dndActive, allowed) = dndState(sbn, rankingMap)
         return RawNotification(
             key = sbn.key,
             packageName = sbn.packageName,
