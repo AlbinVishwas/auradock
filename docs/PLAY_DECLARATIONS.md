@@ -1,18 +1,50 @@
 # Play declarations: permissions audit
 
-For Google Play closed testing. Version 0.3.5 (15), targetSdk 36, minSdk 26.
+For Google Play closed testing. Version 0.4.0 (17), targetSdk 36, minSdk 26. Rechecked against the code on 5 December 2026.
 
 **Permission count: 14.** This is the number of `<uses-permission>` entries in the merged release manifest
-(`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`, version 0.3.5, code 15).
+(`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`, version 0.4.0, code 17, built with `./gradlew :app:processReleaseMainManifest`).
 Every one has a row in the table below. Thirteen are in `app/src/main/AndroidManifest.xml`. The fourteenth,
 `com.auradock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, is added by AndroidX Core.
 
-Libraries (Sentry, PostHog, Room, Hilt, Compose) add no other permissions. The merged manifest has no `WAKE_LOCK`, no
+Libraries (SplashScreen, Sentry, PostHog, Room, Hilt, Compose, and the AppWidget host in the framework) add no other permissions. The merged manifest has no `WAKE_LOCK`, no
 `ACCESS_FINE_LOCATION`, no `USE_EXACT_ALARM`, no `QUERY_ALL_PACKAGES`, no `FOREGROUND_SERVICE_*` type other than
 `SPECIAL_USE`, and no `RECORD_AUDIO`.
 
 "Declaration form" means a form in Play Console (App content, or the release page) beyond the Data safety form and the
 privacy policy. I have not browsed Play's policies. Where I am not sure, the cell says "to check in Console".
+
+## Changes for 0.4.x
+
+Builds 2 to 8 added no permission. The merged release manifest has the same 14 `<uses-permission>` entries as 0.3.5, and the
+same components (no new service, receiver or provider). What changed is how the app uses what it already has, plus five new
+`<queries>` entries. Each item was checked in the code.
+
+| Build / feature | Permission or access | Finding |
+|---|---|---|
+| Photos (`MainActivity.kt`, `dock/photos/`) | None | The system photo picker (`PickMultipleVisualMedia`, images only) copies the picked photos into the app's own files. No `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE` or `ACCESS_MEDIA_LOCATION` in the manifest, and none in the code. |
+| Photo places (`dock/photos/PhotosPage.kt`, `lookUpPlace`) | None (the OS does the lookup) | Only with "Show photo places" on (off by default). The photo's saved position goes to Android's `Geocoder`. See "Geocoder for photo places". |
+| Incoming calls (`service/NotificationReading.kt`, `dock/notify/`, `dock/DockData.kt`) | Notification listener (existing) | Reads the phone app's call notification. Answer and Decline send the phone app's own notification `PendingIntent`s. No call permission. See "Incoming calls". |
+| Notification arrival pop-up (`dock/notify/ArrivalLayer.kt`) | Notification listener (existing) | Same access as before. Name, app and the sender photo are held in memory for the pop-up. |
+| Other apps' widgets (`dock/split/AppWidget*`) | None declared. `<queries>` entry | See "Other apps' widgets and package visibility". |
+| Red night mode (`dock/night/LightSensorSource.kt`) | None | Ambient light sensor. See "Light sensor". |
+| Voice (`dock/menu/VoiceAssist.kt`) | None. `<queries>` entries | Opens the phone's assistant. No `RECORD_AUDIO`. See "Assistant hand-off". |
+| Timer (`dock/live/`) | None | Not an exact alarm and not a foreground service. See "Timer alarm". |
+| Next alarm on the Digital face (`dock/NextAlarm.kt`) | None | Reads the clock app's next alarm with `AlarmManager.getNextAlarmClock()`. No permission needed. Read only. |
+
+Surprises, in order of how much a reviewer might care:
+
+1. **Photo places send the saved position to the OS Geocoder without rounding.** Weather rounds to 2 decimals first; photo places
+   do not (`lookUpPlace` passes the EXIF latitude and longitude as read; only the in-memory cache key is rounded). It is an OS call,
+   not an AuraDock request, and the switch is off by default. To check in Console whether this needs a Data safety answer.
+2. **Call answer and decline start another app's activity from the dock** with `PendingIntent.send`, with the background-activity-start
+   mode allowed on Android 14 and later. It needs no permission. The dock is on screen when it happens.
+3. **The timer needs no alarm permission because it is not an OS alarm.** It runs inside the app's process only (see "Timer alarm").
+4. **The overlay and foreground service rows are unchanged**, so their risk is unchanged: `SYSTEM_ALERT_WINDOW` is still the
+   highest-risk item.
+5. **No `QUERY_ALL_PACKAGES`, no `BIND_APPWIDGET`, no phone, microphone or media permissions.** Checked in the merged manifest and by grep.
+
+The rest of this file is the 0.3.5 audit. Where a section below changed for 0.4.x, it says so.
 
 ## Permission table
 
@@ -106,6 +138,9 @@ Points for the Console form, from the code:
   (`dock/split/NowPlaying.kt`).
 - The service receives every notification, then `NotificationRepository` filters them to the picked apps. Say this honestly in
   any form that asks.
+- 0.4.x: the same access also drives the incoming-call screen and the notification arrival pop-up (see "Incoming calls"). Nothing
+  new is stored or sent. Analytics get only `call_shown`, `call_answered`, `call_declined`, `notification_arrival_shown` and
+  `notification_details_opened`, with no properties.
 - Play form: none that I know of. This is a sensitive-data area, so Data safety and the privacy policy must match what the
   code does. To check in Console.
 
@@ -162,6 +197,82 @@ Points for the Console form, from the code:
   background work.
 - Play form: foreground coarse location should not need the background-location form. To check in Console.
 
+## Incoming calls (0.4.x)
+
+- No phone permission. The merged manifest has no `READ_PHONE_STATE`, `ANSWER_PHONE_CALLS`, `CALL_PHONE`, `READ_CALL_LOG`,
+  `READ_PHONE_NUMBERS` or `MANAGE_OWN_CALLS`, and the code does not use `TelecomManager` or `TelephonyManager`. Checked by grep.
+- How it works: the notification listener sees the phone app's incoming-call notification (`NotificationReading.incomingCall`). It
+  reads the caller name, the subtitle, the caller's photo (the CallStyle person's icon, else the large icon) and the notification's
+  `EXTRA_ANSWER_INTENT` and `EXTRA_DECLINE_INTENT`. Below Android 12, or when those are missing, it falls back to the notification's
+  own action buttons, matched by title (`pickCallActions`).
+- Answer and Decline: the app sends the **phone app's own `PendingIntent`** (`DockData.sendPendingIntent`). AuraDock never answers or
+  ends a call itself and never touches the telephony stack. On Android 14 and later it sets the background-activity-start mode on
+  the send, because the dock is on screen.
+- Everything is held in memory while the call rings. Nothing is stored or sent. Sentry gets codes only.
+- Play form: none that I know of. This is not the Call Log or SMS permission group. The call screen depends on notification access,
+  so what is said under "Notification listener service" applies. To check in Console.
+
+## Other apps' widgets and package visibility (0.4.x)
+
+- No `BIND_APPWIDGET` in the manifest. The app uses `AppWidgetManager.bindAppWidgetIdIfAllowed`. When the system says no, it starts the
+  system's own consent dialog (`ACTION_APPWIDGET_BIND`) and the user decides (`AppWidgetFlow.kt`). A widget's own settings screen
+  opens through `AppWidgetHost.startAppWidgetConfigureActivityForResult`.
+- The app holds one `AppWidgetHost` (`AppWidgetController`). It lists `installedProviders` for the Add widget sheet and draws each
+  widget through `AppWidgetHostView`. It never reads what a widget shows. It stores the host id and the provider name.
+- The `<queries>` block in the manifest, current entries:
+  1. `MAIN` + `LAUNCHER` (the app list for the Show on dock picker).
+  2. `ASSIST`, `VOICE_COMMAND`, `WEB_SEARCH` (the assistant hand-off).
+  3. `APPWIDGET_UPDATE` (other apps' widgets).
+  4. `MAIN` + `APP_CALENDAR` (the calendar app a tap on Up next opens).
+- **`QUERY_ALL_PACKAGES` is not declared.** Keep it that way. `AppCatalog.kt` says the same in a comment.
+- The lists of apps and widgets are used on the phone only and are not sent. Analytics get only the widget code `app_widget`.
+- Play form: none for `<queries>`. Play's "installed apps" data type is about collection, and nothing here leaves the phone.
+  Whether the launcher-category query needs a justification: to check in Console.
+
+## Light sensor (0.4.x)
+
+- Red night mode reads `Sensor.TYPE_LIGHT` (`dock/night/LightSensorSource.kt`) at `SENSOR_DELAY_NORMAL`. The light sensor needs no
+  permission.
+- It listens only while a dock is showing (`NightRepository` collects it then, and stops). It is not used in the background and not
+  by the foreground service. Values are not stored or sent. Without a light sensor, Auto stays off.
+- The foreground service still reads only the accelerometer. The `specialUse` description above is unchanged and still true.
+- Play form: none. Data safety: nothing leaves the phone. To check in Console only if it asks about sensor data.
+
+## Assistant hand-off (0.4.x)
+
+- `dock/menu/VoiceAssist.kt` starts the phone's assistant with an intent: `ACTION_ASSIST`, then `ACTION_VOICE_COMMAND`, then
+  `RecognizerIntent.ACTION_WEB_SEARCH`, whichever the phone can open first. If none can, the mic button is hidden.
+- **No `RECORD_AUDIO`** in the merged manifest, and none in the code. AuraDock records no audio, converts no speech and sends
+  nothing. The assistant app does all of it.
+- The three actions are listed in `<queries>` (Android 11 and later hide other apps otherwise).
+- Play form: none expected. Data safety: not "Audio". To check in Console.
+
+## Timer alarm (0.4.x)
+
+- **Neither exact alarms nor a foreground service.** The timer is not scheduled with `AlarmManager`. `LiveActivityHub` waits with a
+  coroutine `delay` inside the app's process. At zero it opens the timer full screen, flashes the bar, then plays the default alarm
+  ringtone, looped, on the alarm stream (`RingtoneAlarmPlayer`, `USAGE_ALARM`), for up to 60 seconds or until the user dismisses it.
+- So it needs no `SCHEDULE_EXACT_ALARM` or `USE_EXACT_ALARM`, no foreground service type, no `WAKE_LOCK`, no full-screen-intent
+  permission and no notification. The screen stays on through `FLAG_KEEP_SCREEN_ON` while the dock shows.
+- `SCHEDULE_EXACT_ALARM` is used only for task reminders (see "Exact alarms"). The other `AlarmManager` uses are
+  `PermissionNavigation` (opens the settings page) and `NextAlarm` (reads the clock app's next alarm).
+- Product risk, not a Play risk: if Android ends the app's process while a timer runs, the timer does not ring.
+- Play form: none for the timer. Do not describe the timer as an alarm clock in the listing, because that would invite the
+  exact-alarm core-function question. To check in Console.
+
+## Geocoder for photo places (0.4.x)
+
+- `lookUpPlace` in `dock/photos/PhotosPage.kt`. Only when the user turns on "Show photo places" (off by default). The saved
+  position is read from the photo's private copy (`PhotoLibrary.kt`, `ExifInterface.getLatLong`) and `android.location.Geocoder`
+  returns a place name. On most phones Google's location service answers, so the position may leave the phone through the OS,
+  not through an AuraDock request.
+- The position is **not rounded** before the call (weather rounds to 2 decimals). Only the cache key is rounded. The position and
+  the name are not logged or sent by AuraDock. The photos are left out of backups.
+- Whether the photo picker hands over the location tag is the system's choice. No `ACCESS_MEDIA_LOCATION` is declared.
+- No new permission: the Geocoder needs none, and `INTERNET` is already declared.
+- Play form: none for the permission. Whether this counts as approximate or precise location for Data safety, and whether an OS
+  service call counts as collection: to check in Console. The cautious fix is to round before the call, as weather does.
+
 ## Data safety form (not a permission, but linked)
 
 Permissions in this app touch these Data safety areas. Check each against what `docs/PRIVACY.md` says.
@@ -169,7 +280,8 @@ Permissions in this app touch these Data safety areas. Check each against what `
 - Approximate location: sent to Open-Meteo (rounded to 2 decimals) and to Android's geocoder. Whether this counts as
   "collected" or "shared" for Play: to check in Console.
 - Crash logs and diagnostics: sent to Sentry. App interactions and device identifiers: sent to PostHog (random install number).
-- Calendar, contacts, notifications, tasks: stay on the phone. Not collected.
+- Calendar, contacts, notifications (including call and arrival details), tasks, photos, widgets: stay on the phone. Not collected.
+- Photo places: the photo's saved position goes to Android's geocoder, only with the switch on. See "Geocoder for photo places".
 - Encryption in transit: network security config has `usesCleartextTraffic="false"`.
 
 ## Things that may matter at review
@@ -184,8 +296,12 @@ Permissions in this app touch these Data safety areas. Check each against what `
 5. `WRITE_CONTACTS` is unusual for a dock app. Be ready to explain the favourite-flag approach.
 6. `READ_CALENDAR` is declared and used. It was not in the original checklist for this document, so check it appears in the
    Console permissions list and in the privacy policy (it does).
-7. No unused permissions found. Every permission in the table has a code path that uses it.
-8. Manifest comment on `ACCESS_COARSE_LOCATION` says "about a city block"; the code rounds to about 1 km. Align the wording.
+7. No unused permissions found. Every permission in the table has a code path that uses it. Rechecked for 0.4.0: nothing was added.
+8. Manifest comment on `ACCESS_COARSE_LOCATION` says "about a city block"; the code rounds to about 1 km. Align the wording. (Still true in 0.4.0: line 8 of the source manifest.)
+9. Photos use the photo picker (no media permission). Calls use the phone app's own intents (no phone permission). Voice opens the
+   phone's assistant (no microphone permission). Other apps' widgets use the system consent dialog and `<queries>` (no `BIND_APPWIDGET`,
+   no `QUERY_ALL_PACKAGES`).
+10. Photo places send an unrounded position to the OS Geocoder. See "Geocoder for photo places".
 
 ## To check in Console
 
@@ -198,3 +314,7 @@ Permissions in this app touch these Data safety areas. Check each against what `
 - Whether `ACCESS_NOTIFICATION_POLICY` and the notification listener service need any form.
 - Whether foreground-only `ACCESS_COARSE_LOCATION` needs any form.
 - How Open-Meteo (rounded location) and Sentry/PostHog data are classified in Data safety (collected or shared).
+- Whether the photo-places Geocoder call (unrounded position, OS service, switch off by default) needs a Data safety answer.
+- Whether the `<queries>` entries (launcher apps, widget providers, assistant, calendar app) need any package-visibility justification.
+- Whether the incoming-call screen, which depends on notification access, needs more than the existing notification listener answers.
+- Whether the in-process timer raises any question. It should not.

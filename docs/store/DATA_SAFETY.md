@@ -1,4 +1,4 @@
-# Google Play Data safety: draft answers (AuraDock 0.3.5, updated for the StandBy release)
+# Google Play Data safety: draft answers (AuraDock 0.4.0 (17), updated for the StandBy release)
 
 Draft for the Play Console form. Built from the code, not from the docs. Anything marked **to check in Console** is a judgement call or depends on a setting I cannot see from the repo. I did not verify Play's rules against the live Console wording.
 
@@ -11,10 +11,10 @@ Read: `monitoring/`, `analytics/`, `weather/`, `PrivacyPolicy.kt`, `AndroidManif
 | 1 | Weather | `https://api.open-meteo.com/v1/forecast` | `weather/OpenMeteo.kt` |
 | 2 | Crash, ANR, trace and session reports | Sentry ingest, host from the DSN in `~/.auradock-signing/sentry.properties` (the audit doc lists `o4512402043895808.ingest.us.sentry.io`) | `monitoring/Monitoring.kt` |
 | 3 | Usage events, lifecycle events, feature flags, surveys | PostHog, `BuildConfig.POSTHOG_HOST` (default `https://us.i.posthog.com`) | `analytics/Analytics.kt` |
-| 4 | City name | Android `Geocoder` (system service, not an AuraDock request; on most phones Google handles it) | `weather/CityLookup.kt` |
+| 4 | City name, and the place name of a photo | Android `Geocoder` (system service, not an AuraDock request; on most phones Google handles it) | `weather/CityLookup.kt`, `dock/photos/PhotosPage.kt` |
 | 5 | Privacy policy page | Opens in the user's browser | `PrivacyPolicy.kt` |
 
-No other `http(s)://`, `HttpURLConnection`, OkHttp or `URL(` use in `app/src/main`. No update check, no ads SDK, no Firebase, no Play services. `INTERNET` and `ACCESS_NETWORK_STATE` are the only network permissions. No `AD_ID` permission in the manifest.
+No other `http(s)://`, `HttpURLConnection`, OkHttp or `URL(` use in `app/src/main`. No update check, no ads SDK, no Firebase, no Play services. `INTERNET` and `ACCESS_NETWORK_STATE` are the only network permissions. No `AD_ID` permission in the manifest. The merged release manifest of 0.4.0 (17) has 14 permissions, the same as 0.3.5; the full list is in `docs/PLAY_DECLARATIONS.md`.
 
 All traffic is HTTPS only: `usesCleartextTraffic="false"` and `network_security_config.xml` sets `cleartextTrafficPermitted="false"` for the whole app. Even if a PostHog host were set to `http://`, Android would block it.
 
@@ -24,13 +24,14 @@ Checked against the code on 5 December 2026. None of these adds a network call b
 
 | Feature | What it touches on the phone | Leaves the phone? | Form impact |
 |---|---|---|---|
-| Photos (`dock/photos/`) | Images the user picks with Android's photo picker (`PickVisualMedia`, no permission), copied into the app's own files. Read: EXIF orientation and, only with "Show photo places" on, the saved location. | No. The photos never leave. With "Show photo places" on (off by default), the photo's saved location goes to Android's `Geocoder` for a place name: the OS, not an AuraDock request, like the weather city lookup. | None. Photos are processed on the phone only. **To check in Console:** Play's rule that on-device-only access is not "collection". |
-| Incoming calls (Build 6) | The phone app's incoming-call notification, through the existing notification access: caller name, the photo the phone app attaches, and its Answer and Decline actions. Kept in memory while it rings. | No. Analytics get only `call_shown`, `call_answered`, `call_declined` with no properties. | None. Not "Phone number" or "Contacts" collection, because nothing leaves the phone. |
+| Photos (`dock/photos/`) | Images the user picks with Android's photo picker (`PickMultipleVisualMedia`, images only; no `READ_MEDIA_*`, no `READ_EXTERNAL_STORAGE`, no `ACCESS_MEDIA_LOCATION`), copied into the app's own files and left out of backups. Read: EXIF orientation and, only with "Show photo places" on, the saved location. | No. The photos never leave. With "Show photo places" on (off by default), the photo's saved location goes to Android's `Geocoder` for a place name: the OS, not an AuraDock request, like the weather city lookup. **Unlike weather, the position is not rounded first** (`lookUpPlace` passes it as read; only the cache key is rounded). | None. Photos are processed on the phone only. **To check in Console:** Play's rule that on-device-only access is not "collection", and whether the unrounded photo position sent to the OS Geocoder needs an "Approximate or Precise location" answer. The cautious fix is to round to 2 decimals before the call. |
+| Incoming calls (Build 6) | The phone app's incoming-call notification, through the existing notification access: caller name, the photo the phone app attaches, and its Answer and Decline actions. Kept in memory while it rings. Answer and decline send the phone app's own notification `PendingIntent`s; there is no `READ_PHONE_STATE`, `ANSWER_PHONE_CALLS`, `CALL_PHONE` or call-log permission. | No. Analytics get only `call_shown`, `call_answered`, `call_declined` with no properties. | None. Not "Phone number" or "Contacts" collection, because nothing leaves the phone. |
 | Notification arrival (Build 6) | Sender name, app, the sender photo the app attaches, held in memory for the pop-up. | No. Analytics get only `notification_arrival_shown` and `notification_details_opened`. | None. |
 | Red night mode (`dock/night/`) | The ambient light sensor (no permission), read only while a dock shows. Values are not stored. | No. | None. |
-| Other apps' widgets (`dock/split/AppWidget*`) | Hosts widgets the user picks (`BIND_APPWIDGET` through the system's own consent dialog). Each widget draws itself; AuraDock does not read its content. The manifest `<queries>` lets the app list widget providers and launchable apps. | No. Analytics get only the widget code `app_widget`. | None. **To check in Console:** Play's "installed apps" question is about collection; the list is used on the phone only. |
-| Voice (`dock/menu/VoiceAssist.kt`) | Starts the phone's assistant with a system intent. No microphone permission, no audio. | No. | None. Not "Audio". |
-| Live activities, timer, smart widgets | Local state only. | No. | None. |
+| Other apps' widgets (`dock/split/AppWidget*`) | Hosts widgets the user picks (`BIND_APPWIDGET` through the system's own consent dialog). Each widget draws itself; AuraDock does not read its content. The manifest `<queries>` lets the app list widget providers, launchable apps, the assistant and the calendar app. `QUERY_ALL_PACKAGES` is not declared. | No. Analytics get only the widget code `app_widget`. | None. **To check in Console:** Play's "installed apps" question is about collection; the list is used on the phone only. |
+| Voice (`dock/menu/VoiceAssist.kt`) | Starts the phone's assistant with a system intent (`ASSIST`, `VOICE_COMMAND`, `WEB_SEARCH`). No `RECORD_AUDIO`, no audio. | No. | None. Not "Audio". |
+| Live activities, timer, smart widgets | Local state only. The timer runs inside the app (no alarm permission, no foreground service). When it ends it plays the default alarm ringtone. | No. | None. |
+| Next alarm on the Digital face | The clock app's next alarm time, read with `AlarmManager.getNextAlarmClock()`. No permission. | No. | None. |
 
 The privacy policy (`docs/PRIVACY.md` and `site/privacy/index.html`) is at version 1.2 with these rows. The live page at the URL above still shows 1.1 until the site is redeployed.
 
@@ -70,7 +71,7 @@ Code: `Analytics.kt`, `AnalyticsScrubber.kt`, `AnalyticsEvents.kt`, `FeatureFlag
 - Distinct ID: not set by the app, so the PostHog SDK uses its own random anonymous ID. No user ID, email or name is ever passed (`identify` is not called).
 - Debug builds send nothing unless switched on by a debug broadcast, then `$environment = dev`.
 - Switch: "Share usage analytics" (default on). Off calls `PostHog.optOut()` at once; `optOut` is also set at start if the saved value is off.
-- Allow-list: `AnalyticsScrubber` accepts only 19 named events (`onboarding_step`, `permission_granted`, `permission_skipped`, `screensaver_set`, `first_dock`, `template_changed`, `template_interest`, `session_start`, `session_end`, `task_added`, `task_done`, `intention_set`, `intention_done`, `shutdown_used`, `focus_undone`, `reminder_fired`, `widget_added`, `widget_removed`, `widget_reordered`). Properties are fixed codes, booleans, counts, or duration buckets. No typed text can pass.
+- Allow-list: `AnalyticsScrubber` accepts only 24 named events (`onboarding_step`, `permission_granted`, `permission_skipped`, `screensaver_set`, `first_dock`, `template_changed`, `template_interest`, `session_start`, `session_end`, `task_added`, `task_done`, `intention_set`, `intention_done`, `shutdown_used`, `focus_undone`, `reminder_fired`, `widget_added`, `widget_removed`, `widget_reordered`, `call_shown`, `call_answered`, `call_declined`, `notification_arrival_shown`, `notification_details_opened`). The last five carry no properties. Properties are fixed codes, booleans, counts, or duration buckets. No typed text can pass.
 - Not covered by the allow-list: PostHog's own lifecycle events and the properties its SDK adds to every event (app version and build, OS name and version, device model, manufacturer, locale, timezone, screen size, network type). See mismatches.
 - Feature flags: `FeatureFlags.kt` reads four flags from PostHog. The flag request carries the same anonymous ID. Flags default to ON if they cannot be read.
 - Surveys: `surveys = true`. PostHog downloads active surveys. `SurveyBridge` shows only a single free-text question, on the dashboard only (never on the dock), after 7 days of use. **The answer is text the user types, sent to PostHog as a survey response. It does not go through `AnalyticsScrubber`.** Whatever the user writes (a name, an email, anything) is stored in PostHog. Dismissing sends a "survey dismissed" event.
@@ -88,6 +89,7 @@ Code: `OpenMeteo.kt`, `WeatherRepository.kt`, `LocationProvider.kt`, `CityLookup
 - Other things Open-Meteo sees: the phone's IP address (any HTTPS request), and the default Android `User-Agent` header.
 - Stored on the phone: temperature, code, city, time, and the rounded coordinates (`auradock_weather` prefs). Not in the backup rules.
 - Geocoder: the same rounded coordinates go to Android's `Geocoder`, only when the area changed by more than 0.1 degree. This is the OS, not an AuraDock request. **To check in Console:** it is normally not declared as the app's data collection.
+- Photo places use the same Geocoder, but with the photo's saved position **unrounded** (see "New in the StandBy release"). Only with "Show photo places" on, off by default.
 - Sentry gets only the code `weather.fetch_failed` or `geocoder.failed` (10% sample), never coordinates.
 
 Play type: Approximate location. Purpose: App functionality. Sharing: Open-Meteo is a weather provider that receives the user's position to answer the request, and it keeps its own server logs under its own terms. Whether that counts as a "service provider processing on your behalf" or as sharing is **to check in Console**. The cautious answer is "shared, App functionality".
@@ -133,6 +135,6 @@ Does the app collect or share user data: Yes.
 | App info and performance | Other app performance data | Yes | No |
 | Device or other IDs | Device or other IDs | Yes (**to check in Console**) | No |
 
-Not collected: name, email, user IDs (account), address, phone number, race, political or religious beliefs, sexual orientation, financial info, health, messages (SMS, emails, other in-app messages), photos, videos, audio, files, calendar, contacts, web browsing, installed apps, precise location, advertising ID. The app reads calendar, contacts and notifications on the phone, but none of it leaves the phone (checked in `Scrubber.kt` and `AnalyticsScrubber.kt`).
+Not collected: name, email, user IDs (account), address, phone number, race, political or religious beliefs, sexual orientation, financial info, health, messages (SMS, emails, other in-app messages), photos, videos, audio, files, calendar, contacts, web browsing, installed apps, precise location (**to check in Console** for the photo-places Geocoder call), advertising ID. The app reads calendar, contacts, notifications (including call and arrival details), photos the user picks, and the list of apps and widgets on the phone, but none of it leaves the phone (checked in `Scrubber.kt` and `AnalyticsScrubber.kt`). The photo position and the weather position go to the OS or Open-Meteo as described above.
 
 Security practices: data encrypted in transit: Yes (HTTPS only, cleartext blocked app-wide). Users can request deletion: see "Deletion". Independent security review: not claimed here (there is `docs/SECURITY_REVIEW.md`; **to check in Console** whether it qualifies).
