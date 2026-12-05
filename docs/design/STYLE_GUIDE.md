@@ -65,7 +65,7 @@ Minimal and Productivity their colon, only once an accent has been picked. Split
 | Secondary | Inter Regular | 15, `#A3A3A3` | `Secondary` |
 | Caption | Inter Medium | 13 | `Caption` |
 
-Sentence case everywhere. No Apple fonts. Few words, big type. Mona Sans, Host Grotesk (heaviest weight ExtraBold), Fredoka and Nunito (SIL OFL; Nunito is no longer drawn) are bundled in `res/font/`; their licences are in `docs/licenses/`.
+Sentence case everywhere. No Apple fonts. Few words, big type. Mona Sans, Host Grotesk (heaviest weight ExtraBold), Fredoka, Inter and Oswald (SIL OFL) are bundled in `res/font/`; their licences are in `docs/licenses/`.
 
 ## Components
 

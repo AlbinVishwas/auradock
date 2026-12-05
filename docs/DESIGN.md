@@ -26,7 +26,7 @@ Handoffs live in `docs/design/handoff/` (see its README).
 | Spacing, radii, sizes | `ui/theme/Dimens.kt`: `AuraDockSpacing`, `AuraDockRadii`, `AuraDockSizes`, plus layout numbers for the dock |
 | Motion | `ui/theme/Motion.kt`: `AuraDockMotion` (durations, easing, springs) |
 | Theme entry point | `ui/theme/AuraDockTheme.kt` (wires the tokens into Material) |
-| Fonts | `res/font/nunito_variable.ttf`, `res/font/inter_variable.ttf` (SIL Open Font License; texts in `docs/licenses/`) |
+| Fonts | `res/font/inter_variable.ttf` (SIL Open Font License; texts in `docs/licenses/`) |
 | Logo and icons | `docs/brand/` (source SVG and PNGs); Android versions in `res/drawable/ic_launcher_*.xml`, `ic_stat_auradock.xml` |
 
 ## Tokens
