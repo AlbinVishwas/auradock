@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
@@ -83,6 +84,18 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
     @Synchronized
     fun select(index: Int) = commit(_state.value.selectingIndex(index))
 
+    /** Copies run here, not in the activity's scope: returning from the picker can recreate the activity, which would cancel the copy halfway. */
+    private val copyScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO)
+
+    /** [addPhotos] without waiting: what the picker's result calls. */
+    fun addPhotosInBackground(albumId: String?, uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        copyScope.launch {
+            val added = runCatching { addPhotos(albumId, uris) }.getOrDefault(0)
+            android.util.Log.d("PhotoLibrary", "added $added of ${uris.size}") // counts only
+        }
+    }
+
     /**
      * Copies the picked [uris] into album [albumId] (null: the shown album, made when there is none) on a background thread, up to the album's room,
      * and returns how many were added. A photo that cannot be read is skipped.
@@ -95,7 +108,9 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
         val dir = File(root, target).apply { mkdirs() }
         val entries = uris.take(room).mapNotNull { uri ->
             val dest = File(dir, UUID.randomUUID().toString() + ".jpg")
-            runCatching { importer.import(uri, dest) }.getOrNull() ?: run { dest.delete(); null }
+            runCatching { importer.import(uri, dest) }
+                .onFailure { android.util.Log.w("PhotoLibrary", "import failed: ${it.javaClass.simpleName}") } // the error type only, never the photo
+                .getOrNull() ?: run { dest.delete(); null }
         }
         synchronized(this@PhotoLibrary) { commit(_state.value.withPhotos(target, entries).first) }
         entries.size
@@ -124,7 +139,8 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
 internal fun importPhoto(context: Context, uri: Uri, dest: File): PhotoEntry? {
     val resolver = context.contentResolver
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+    // Reading only the bounds always returns a null bitmap, so only a stream that cannot be opened means "not readable".
+    resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds); Unit } ?: return null
     if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
     val options = BitmapFactory.Options().apply {
         inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, AuraDockPhotos.MaxEdgePx, AuraDockPhotos.MaxEdgePx)

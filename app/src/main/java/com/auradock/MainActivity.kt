@@ -237,7 +237,9 @@ class MainActivity : ComponentActivity() {
                 var photoTarget by remember { mutableStateOf<String?>(null) }
                 val photoPicker = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.PickMultipleVisualMedia()
-                ) { uris -> if (uris.isNotEmpty()) lifecycleScope.launch { dockData.photos.addPhotos(photoTarget, uris) } }
+                ) { uris ->
+                    dockData.photos.addPhotosInBackground(photoTarget, uris)
+                }
                 val choosePhotos: (String?) -> Unit = { album ->
                     photoTarget = album
                     photoPicker.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
