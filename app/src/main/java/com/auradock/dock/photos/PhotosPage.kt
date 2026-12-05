@@ -234,9 +234,12 @@ private val placeCache = ConcurrentHashMap<String, String>() // "" = looked up, 
 /**
  * The place name for a photo's position, from the phone's own geocoder, or null when there is none (no geocoder on the phone, no answer, no
  * connection to whatever the phone's location service uses). Only asked when the user turned on "Show photo places". A place is looked up once
- * per area and kept for as long as the app runs; the position and the name are never logged or sent anywhere by AuraDock.
+ * per area and kept for as long as the app runs; the position goes to the geocoder rounded to about 1 km; the position and the name are never logged or sent anywhere by AuraDock.
  */
-suspend fun lookUpPlace(context: Context, lat: Double, lon: Double): String? {
+suspend fun lookUpPlace(context: Context, rawLat: Double, rawLon: Double): String? {
+    // Rounded to two decimals (about 1 km), as for the weather: a town name needs no more, and the exact spot never leaves the app.
+    val lat = com.auradock.weather.roundedCoordinate(rawLat)
+    val lon = com.auradock.weather.roundedCoordinate(rawLon)
     val key = "%.2f,%.2f".format(java.util.Locale.ROOT, lat, lon)
     placeCache[key]?.let { return it.ifEmpty { null } }
     if (!Geocoder.isPresent()) return null
