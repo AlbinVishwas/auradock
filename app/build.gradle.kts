@@ -59,8 +59,8 @@ android {
         applicationId          = "com.auradock"
         minSdk                 = 26
         targetSdk              = 36
-        versionCode            = 17
-        versionName            = "0.4.0"
+        versionCode            = 18
+        versionName            = "0.4.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // The DSN is a public identifier (it ships in every app that uses Sentry). It is empty when sentry.properties is missing: then Sentry stays off.

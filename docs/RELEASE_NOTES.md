@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.4.1 (18)
+
+**New:**
+- A new app icon: a warm charcoal tile with a glowing standby clock. It supports themed icons (Android 13+), and the status-bar icon and launch screen match it.
+
+**Changed:**
+- "Show photo places" now sends the photo's position to Android's place lookup rounded to about 1 km, as the weather does.
+
+**For release:**
+- New feature graphic and Play Store icon in `docs/store/assets/`. Play declarations and Data safety updated for 0.4.x (no new permissions).
+- Removed the unused Nunito font.
+
 ## 0.4.0 (17)
 
 **New:**
