@@ -253,6 +253,12 @@ fun TimerRow(running: Boolean, onClick: () -> Unit, modifier: Modifier = Modifie
     NavTileOneLine(Icons.Outlined.Timer, if (running) "Timer running" else "Timer", onClick, modifier.fillMaxWidth())
 }
 
+/** The Focus row (0.4.2): starts a focus session for a set time, or shows the one running. */
+@Composable
+fun FocusRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    NavTileOneLine(Icons.Outlined.DarkMode, text, onClick, modifier.fillMaxWidth())
+}
+
 @Composable
 private fun NavTileOneLine(icon: ImageVector, title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(AuraDockRadii.row)

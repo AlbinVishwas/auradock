@@ -97,6 +97,15 @@
             android:name=".dock.live.TimerReceiver"
             android:exported="false" />
 
+        <!-- A focus session started from the dashboard: its end alarm, and setting it again after a restart or an update (0.4.2). -->
+        <receiver
+            android:name=".focus.FocusSessionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <!-- Sets alarms again after a restart, an app update, or the exact-alarm permission being granted. -->
         <receiver
             android:name=".tasks.reminders.TaskBootReceiver"

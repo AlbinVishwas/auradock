@@ -74,6 +74,9 @@ object AuraDockPalette {
     /** Red night mode: the one deep red the whole dock is drawn in (#FF2D1A). */
     val NightRed = Color(0xFFFF2D1A)
 
+    /** The aura's warm amber (0.4.2). */
+    val AuraAmber = Color(0xFFFFB067)
+
     /** A lighter, softer coral for text and fills that sit on black. */
     val Salmon = Color(0xFFFF9A90)
 

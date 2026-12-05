@@ -100,7 +100,9 @@ data class DashboardUiState(
     /** Focus while docked is switched on (the Focus tile says so). */
     val focusOn: Boolean = true,
     /** A timer is on (running, paused or finished): the Timer row shows it instead of offering presets. */
-    val timerRunning: Boolean = false
+    val timerRunning: Boolean = false,
+    /** A focus session started from the dashboard: when it ends, or null (0.4.2). */
+    val focusSessionEndsAt: Long? = null
 )
 
 /** What the user can do on the dashboard. */
@@ -116,6 +118,8 @@ data class DashboardActions(
     val onDockNow: () -> Unit = {},
     /** A preset on the Timer sheet: start the timer and open the dock. */
     val onStartTimer: (minutes: Int) -> Unit = {},
+    val onStartFocus: (minutes: Int) -> Unit = {},
+    val onEndFocus: () -> Unit = {},
     /** The Timer row while a timer is on: open the dock on it. */
     val onShowTimer: () -> Unit = {},
     val onEnableCalendarAccess: () -> Unit = {},
@@ -146,6 +150,7 @@ fun DashboardScreen(
     // Task list add/edit sheet. -1 means "new task"; null means the sheet is closed.
     var sheetTaskId by rememberSaveable { mutableStateOf<Long?>(null) }
     var timerSheet by rememberSaveable { mutableStateOf(false) }
+    var focusSheet by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
     Column(
@@ -207,10 +212,21 @@ fun DashboardScreen(
                 else NavTiles(templateCount = DockTemplate.available.size, focusText = focusTileText(state.focusOn), onOpenTemplates = actions.onOpenTemplates, onOpenFocus = actions.onOpenFocus)
                 // Build 4: start a timer from the app. Not in the handoff.
                 TimerRow(running = state.timerRunning, onClick = { if (state.timerRunning) actions.onShowTimer() else timerSheet = true })
+                // 0.4.2: a focus session for a set time, started here.
+                FocusRow(text = focusRowText(state.focusSessionEndsAt, timeMillis), onClick = { focusSheet = true })
                 // Not in the handoff: the only way back to Setup, so a skipped permission can still be fixed.
                 GreyTextButton(text = "Setup", onClick = actions.onOpenSetup, modifier = Modifier.fillMaxWidth())
             }
         }
+    }
+    if (focusSheet) {
+        FocusSheet(
+            endsAtMs = state.focusSessionEndsAt,
+            nowMs = timeMillis,
+            onStart = { minutes -> focusSheet = false; actions.onStartFocus(minutes) },
+            onEnd = { focusSheet = false; actions.onEndFocus() },
+            onDismiss = { focusSheet = false }
+        )
     }
     if (timerSheet) {
         TimerSheet(onStart = { minutes -> timerSheet = false; actions.onStartTimer(minutes) }, onDismiss = { timerSheet = false }, inexact = !state.exactAlarmsAllowed)

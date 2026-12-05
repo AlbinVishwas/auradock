@@ -192,4 +192,44 @@ object AuraDockMotion {
 
     /** Solar (StandBy Build 2): on opening, the sky fades in from black over this, on [EasingStandBy]. */
     const val SolarFadeIn = 600
+
+    // ── The aura (0.4.2): the glow that plays on entering the dock, starting Focus, and real waits. See docs/design/STYLE_GUIDE.md "Aura". ──
+
+    /** Full sequence: the content behind blurs and dims to [AuraDimTo] (measured from the reference clip, 0–0.4 s). */
+    const val AuraDim = 400
+    /** Full sequence: the glow rises from the origin edge (0.4–0.75 s). */
+    const val AuraRise = 350
+    /** Full sequence: the swirl lasts at least this long, whatever the wait (the clip swirls 0.75–2.5 s). */
+    const val AuraSwirlMin = 800
+    /** Starting Focus: the swirl waits at most this long for Do Not Disturb; past it the glow fades out as on a failure. */
+    const val AuraSwirlMaxFocus = 2000
+    /** Full sequence, on success: the glow blooms upward to fill the screen (2.5–2.9 s). */
+    const val AuraBloom = 400
+    /** Full sequence: the bloom collapses to black, leaving a dot and the result line (2.9–3.3 s). */
+    const val AuraCollapse = 400
+    /** Full sequence: the dot and the result line stay this long before the whole layer fades away. */
+    const val AuraResultHold = 1200
+    /** Full sequence: the last fade (after the result, or the glow fading out after a failure). */
+    const val AuraExit = 400
+
+    /** Dock entry (about 1.5 s): the glow rises from the bottom edge, where the charging port is. */
+    const val AuraEntryRise = 300
+    /** Dock entry: the swirl. */
+    const val AuraEntrySwirl = 400
+    /** Dock entry: the bloom. */
+    const val AuraEntryBloom = 350
+    /** Dock entry: the glow fades out while the clock fades in; by its end the clock is fully readable. */
+    const val AuraEntryFade = 450
+
+    /** A wait shorter than this shows nothing; past it, the aura plays. */
+    const val AuraWaitThreshold = 600L
+    /** Coming back to the dock within this long of leaving it plays no entry aura (five minutes). */
+    const val AuraDockRepeatGapMs = 5 * 60 * 1000L
+
+    /** How dark the content behind gets during the full sequence (the clip dims it to about 30% brightness). */
+    const val AuraDimTo = 0.7f
+    /** The swirl's own clock: one second of animation per this many ms of time (lower is faster). Slow, like liquid light. */
+    const val AuraSwirlTimeScale = 1000f
+    /** The small spinner turns once in this long. */
+    const val AuraSpinnerTurn = 1100
 }

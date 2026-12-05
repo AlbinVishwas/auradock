@@ -15,6 +15,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import com.auradock.ui.aura.auraBackdrop
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
@@ -292,7 +293,11 @@ class MainActivity : ComponentActivity() {
                 )
 
                 val screenRisePx = with(androidx.compose.ui.platform.LocalDensity.current) { AuraDockMotion.ScreenRiseDp.dp.roundToPx() }
+                // The aura over real waits (photo import, finishing setup): it blurs and dims what is behind it (0.4.2).
+                val nightRedNow by dockData.nightRed.collectAsState()
+                val auraWait = com.auradock.ui.aura.rememberAuraWaitRun(com.auradock.ui.aura.AuraWaits.app, nightRedNow)
                 Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().auraBackdrop(auraWait?.second)) {
                 DockMorphHost {
                 AnimatedContent(
                     targetState = targetState,
@@ -341,6 +346,8 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 }
+                }
+                com.auradock.ui.aura.AuraWaitOverlay(com.auradock.ui.aura.AuraWaits.app, auraWait)
                 // A PostHog survey ("What's missing?") appears on the dashboard only, never on the dock.
                 if (!dockVisible && !previewing && onboardingDone && page == "dashboard" && permissionPrompt == null) {
                     com.auradock.ui.components.SurveyHost()

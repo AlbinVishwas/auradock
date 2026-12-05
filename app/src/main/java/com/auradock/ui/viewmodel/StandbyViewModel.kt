@@ -76,6 +76,7 @@ class StandbyViewModel @Inject constructor(
     private val events: com.auradock.analytics.EventLog,
     private val dockWatcher: DockWatcherController,
     private val onboardingState: OnboardingState,
+    private val focusSession: com.auradock.focus.FocusSession,
     private val sessions: SessionTracker,
     private val intentions: IntentionRepository,
     private val dockHints: DockHintStore,
@@ -509,7 +510,14 @@ class StandbyViewModel @Inject constructor(
 
     fun finishOnboarding() {
         events.log(AnalyticsEvents.ONBOARDING_STEP, "done")
-        onboardingState.complete()
+        // The first setup. It is quick today (one saved flag), so under the aura's 600 ms threshold nothing shows; if it ever grows past
+        // that, "Setting up your dock" plays over the app (0.4.2).
+        com.auradock.ui.aura.AuraWaits.app.run(
+            scope = viewModelScope,
+            status = "Setting up your dock",
+            resultOf = { _: Unit -> "Your dock is ready" },
+            block = { onboardingState.complete() }
+        )
     }
 
     /** The walkthrough moved to [step] (welcome, preview, template, screensaver, anywhere). */
@@ -567,6 +575,30 @@ class StandbyViewModel @Inject constructor(
             askOnFirstUse(*ask.toTypedArray())
         }
     }
+    /** A focus session started from the dashboard (0.4.2): when it ends, or null. */
+    val focusSessionEndsAt: StateFlow<Long?> = focusSession.endsAt
+
+    /**
+     * The Focus sheet's Start: turns Do Not Disturb on for [minutes], under the aura ("Turning on Focus", then "Focus on · 50 min"). Without
+     * Do Not Disturb access the existing permission card shows instead. If Do Not Disturb does not come on, the glow fades with no bloom.
+     */
+    fun startFocusSession(minutes: Int) {
+        if (!focusSession.hasAccess()) {
+            enqueue(SetupPermission.DND_ACCESS)
+            return
+        }
+        com.auradock.ui.aura.AuraWaits.app.runNow(
+            scope = viewModelScope,
+            status = "Turning on Focus",
+            swirlMaxMs = com.auradock.ui.theme.AuraDockMotion.AuraSwirlMaxFocus.toLong(),
+            resultOf = { on: Boolean -> if (on) com.auradock.focus.focusOnLine(minutes) else null },
+            block = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { focusSession.start(minutes) } }
+        )
+    }
+
+    /** Ends the running focus session now. */
+    fun endFocusSession() = focusSession.end()
+
     /** The Timer sheet's preset: starts the timer and opens the dock on it ("Dock now"). */
     fun startTimerAndDock(minutes: Int, timers: com.auradock.dock.live.TimerEntry = com.auradock.dock.live.LiveActivities.timerEntry) {
         com.auradock.ui.screens.dashboard.startTimerAndDock(timers, minutes, ::dockNow)

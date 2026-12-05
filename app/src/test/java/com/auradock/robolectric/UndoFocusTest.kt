@@ -59,7 +59,8 @@ class UndoFocusTest {
         focus = DockFocusController(
             context, settings, DndController(context),
             SessionTracker(context, localDb.focusSessionDao(), db.taskDao(), events),
-            VipContacts(context, settings)
+            VipContacts(context, settings),
+            com.auradock.focus.FocusSessionStore(context)
         )
     }
 

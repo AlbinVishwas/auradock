@@ -90,10 +90,14 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
     /** [addPhotos] without waiting: what the picker's result calls. */
     fun addPhotosInBackground(albumId: String?, uris: List<Uri>) {
         if (uris.isEmpty()) return
-        copyScope.launch {
-            val added = runCatching { addPhotos(albumId, uris) }.getOrDefault(0)
-            android.util.Log.d("PhotoLibrary", "added $added of ${uris.size}") // counts only
-        }
+        // A copy that takes longer than the aura's threshold shows "Bringing in your photos" over the app; it blooms only if photos came in.
+        com.auradock.ui.aura.AuraWaits.app.run(
+            scope = copyScope,
+            status = IMPORT_STATUS,
+            resultOf = { added: Int -> if (added > 0) importResult(added) else null },
+            block = { runCatching { addPhotos(albumId, uris) }.getOrDefault(0) },
+            onDone = { added -> android.util.Log.d("PhotoLibrary", "added $added of ${uris.size}") } // counts only
+        )
     }
 
     /**
@@ -125,6 +129,10 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
         const val PREFS_NAME = "auradock_photos"
         private const val KEY_LIBRARY = "library"
         private const val KEY_SHOW_PLACES = "show_places"
+
+        /** The aura's lines while photos are copied in, and after (0.4.2). */
+        const val IMPORT_STATUS = "Bringing in your photos"
+        fun importResult(added: Int): String = if (added == 1) "1 photo added" else "$added photos added"
 
         /** The album made when photos are chosen from an empty dock. */
         const val DEFAULT_ALBUM = "Photos"
