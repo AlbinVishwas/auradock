@@ -1,7 +1,7 @@
 package com.auradock.dock.split
 
 /** The groups the Add widget sheet lists the widgets under, in the frame's order. */
-enum class WidgetGroup(val label: String) { TIME("Time"), DATE("Date"), INFO("Info"), APP("App") }
+enum class WidgetGroup(val label: String) { TIME("Time"), DATE("Date"), INFO("Info"), APP("Apps") }
 
 /** One thing a half of the Split dock can show. Every widget works on either side. */
 enum class WidgetKind(val label: String, val group: WidgetGroup, val blurb: String) {
@@ -15,7 +15,9 @@ enum class WidgetKind(val label: String, val group: WidgetGroup, val blurb: Stri
     NOW_PLAYING("Now playing", WidgetGroup.INFO, "Hides when nothing plays"),
     PHOTO("Photo", WidgetGroup.INFO, "A photo from your album"),
     TASKS("Tasks", WidgetGroup.INFO, "What is left today"),
-    FOCUS("Focus", WidgetGroup.INFO, "This session, and what was held");
+    FOCUS("Focus", WidgetGroup.INFO, "This session, and what was held"),
+    /** Another app's widget (Build 5). A stack holds at most one; its AppWidgetHost id is kept beside the stack ([SplitStacks.appIdOf]). */
+    APP_WIDGET("App widget", WidgetGroup.APP, "Another app's widget");
 
     /** Time widgets: at least one side shows one, or the small corner time appears. */
     val showsTime: Boolean get() = group == WidgetGroup.TIME
@@ -27,31 +29,93 @@ enum class WidgetKind(val label: String, val group: WidgetGroup, val blurb: Stri
 
 enum class SplitSide { LEFT, RIGHT }
 
-/** The two independent stacks. Default: the Dial on the left, the Month on the right. */
+/**
+ * The two independent stacks. Default: the Dial on the left and the Month on the right.
+ * Build 5 adds, per side: the AppWidgetHost id of the stack's [WidgetKind.APP_WIDGET] (at most one per stack) and whether Smart Rotate is on.
+ */
 data class SplitStacks(
     val left: List<WidgetKind> = listOf(WidgetKind.DIAL),
-    val right: List<WidgetKind> = listOf(WidgetKind.MONTH)
+    val right: List<WidgetKind> = listOf(WidgetKind.MONTH),
+    val leftApp: Int? = null,
+    val rightApp: Int? = null,
+    val smartLeft: Boolean = false,
+    val smartRight: Boolean = false
 ) {
     fun of(side: SplitSide): List<WidgetKind> = if (side == SplitSide.LEFT) left else right
-    fun with(side: SplitSide, stack: List<WidgetKind>): SplitStacks = if (side == SplitSide.LEFT) copy(left = stack) else copy(right = stack)
+    fun appIdOf(side: SplitSide): Int? = if (side == SplitSide.LEFT) leftApp else rightApp
+    fun smartOf(side: SplitSide): Boolean = if (side == SplitSide.LEFT) smartLeft else smartRight
+
+    /** Replaces one stack. An app widget id goes with its widget: with no [WidgetKind.APP_WIDGET] in the new stack the side keeps no id. */
+    fun with(side: SplitSide, stack: List<WidgetKind>): SplitStacks {
+        val keepApp = WidgetKind.APP_WIDGET in stack
+        return if (side == SplitSide.LEFT) copy(left = stack, leftApp = leftApp.takeIf { keepApp }) else copy(right = stack, rightApp = rightApp.takeIf { keepApp })
+    }
+
+    fun withApp(side: SplitSide, id: Int?): SplitStacks = if (side == SplitSide.LEFT) copy(leftApp = id) else copy(rightApp = id)
+    fun withSmart(side: SplitSide, on: Boolean): SplitStacks = if (side == SplitSide.LEFT) copy(smartLeft = on) else copy(smartRight = on)
+
+    /** Every app widget id the stacks use. */
+    val appIds: Set<Int> get() = setOfNotNull(leftApp.takeIf { WidgetKind.APP_WIDGET in left }, rightApp.takeIf { WidgetKind.APP_WIDGET in right })
 }
 
-/** Saved form: "L:DIAL,BIG_DATE|R:MONTH". Anything unknown or empty falls back to the default for that side, so a stale value cannot break the dock. */
+/** What "Done" in Split's edit panel saves for one stack: the widgets in order, the app widget's id (when [WidgetKind.APP_WIDGET] is in it) and Smart Rotate. */
+data class StackEdit(val kinds: List<WidgetKind>, val appId: Int? = null, val smart: Boolean = false)
+
+/**
+ * Saves [edit] for [side]. A widget lives on one side only (what this stack now holds is taken out of the other, which keeps at least its
+ * first widget), except app widgets: each side may hold its own. An app widget without an id cannot be drawn, so it is dropped.
+ */
+fun applyEdit(stacks: SplitStacks, side: SplitSide, edit: StackEdit): SplitStacks {
+    val otherSide = if (side == SplitSide.LEFT) SplitSide.RIGHT else SplitSide.LEFT
+    val kinds = if (edit.appId == null) edit.kinds - WidgetKind.APP_WIDGET else edit.kinds
+    val stack = kinds.ifEmpty { stacks.of(side).take(1) }
+    val other = stacks.of(otherSide)
+    fun shared(k: WidgetKind) = k !in stack || k == WidgetKind.APP_WIDGET
+    val trimmed = other.filter(::shared).ifEmpty { other.take(1).filter(::shared) }.ifEmpty { other.take(1) }
+    val app = edit.appId.takeIf { WidgetKind.APP_WIDGET in stack }
+    return stacks.with(side, stack).withApp(side, app).withSmart(side, edit.smart && stack.size > 1).with(otherSide, trimmed)
+}
+
+/** The app widget ids [before] used that [after] no longer does: their AppWidgetHost ids can be freed. */
+fun releasedAppIds(before: SplitStacks, after: SplitStacks): Set<Int> = before.appIds - after.appIds
+
+/**
+ * Saved form: "L:DIAL,BIG_DATE|R:MONTH". An app widget adds "AL:<id>" / "AR:<id>" for its host id, and Smart Rotate "SL:1" / "SR:1";
+ * a value saved before Build 5 has none of them and reads as before. Anything unknown or empty falls back to the default for that side, so a stale
+ * value cannot break the dock.
+ */
 fun encodeStacks(stacks: SplitStacks): String =
-    "L:" + stacks.left.joinToString(",") { it.name } + "|R:" + stacks.right.joinToString(",") { it.name }
+    "L:" + stacks.left.joinToString(",") { it.name } + "|R:" + stacks.right.joinToString(",") { it.name } +
+        (stacks.leftApp?.takeIf { WidgetKind.APP_WIDGET in stacks.left }?.let { "|AL:$it" } ?: "") +
+        (stacks.rightApp?.takeIf { WidgetKind.APP_WIDGET in stacks.right }?.let { "|AR:$it" } ?: "") +
+        (if (stacks.smartLeft) "|SL:1" else "") + (if (stacks.smartRight) "|SR:1" else "")
 
 fun decodeStacks(stored: String?): SplitStacks {
     val default = SplitStacks()
     if (stored.isNullOrBlank()) return default
-    fun side(tag: String, fallback: List<WidgetKind>): List<WidgetKind> {
-        val part = stored.split("|").firstOrNull { it.startsWith("$tag:") } ?: return fallback
-        val kinds = part.removePrefix("$tag:").split(",").mapNotNull { WidgetKind.parse(it.trim()) }.distinct()
+    val parts = stored.split("|")
+    fun value(tag: String): String? = parts.firstOrNull { it.startsWith("$tag:") }?.removePrefix("$tag:")
+    fun appId(tag: String): Int? = value(tag)?.trim()?.toIntOrNull()
+    fun side(tag: String, fallback: List<WidgetKind>, app: Int?): List<WidgetKind> {
+        val part = value(tag) ?: return fallback
+        // An app widget with no id (damaged value) cannot be drawn.
+        val kinds = part.split(",").mapNotNull { WidgetKind.parse(it.trim()) }.distinct().filter { it != WidgetKind.APP_WIDGET || app != null }
         return kinds.ifEmpty { fallback }
     }
-    val left = side("L", default.left)
-    // A widget lives on one side only: anything saved on both sides stays on the left.
-    val right = side("R", default.right).filter { it !in left }.ifEmpty { default.right.filter { it !in left }.ifEmpty { listOf(side("R", default.right).first()) } }
-    return SplitStacks(left, right)
+    val appLeft = appId("AL")
+    val appRight = appId("AR")
+    val left = side("L", default.left, appLeft)
+    // A widget lives on one side only: anything saved on both sides stays on the left (app widgets are per side).
+    fun shared(k: WidgetKind) = k !in left || k == WidgetKind.APP_WIDGET
+    val rightSaved = side("R", default.right, appRight)
+    val right = rightSaved.filter(::shared).ifEmpty { default.right.filter(::shared).ifEmpty { listOf(rightSaved.first()) } }
+    return SplitStacks(
+        left, right,
+        leftApp = appLeft.takeIf { WidgetKind.APP_WIDGET in left },
+        rightApp = appRight.takeIf { WidgetKind.APP_WIDGET in right },
+        smartLeft = value("SL") == "1" && left.size > 1,
+        smartRight = value("SR") == "1" && right.size > 1
+    )
 }
 
 /** The widgets a stack really shows: Now playing is left out while nothing plays. Never empty. */
@@ -73,7 +137,8 @@ fun needsCornerTime(left: WidgetKind?, right: WidgetKind?): Boolean = left?.show
  */
 fun availableToAdd(stacks: SplitStacks, side: SplitSide): List<WidgetKind> {
     val other = stacks.of(if (side == SplitSide.LEFT) SplitSide.RIGHT else SplitSide.LEFT)
-    return WidgetKind.entries.filter { it !in stacks.of(side) && it !in other }
+    // App widgets are added from the sheet's Apps section (one per stack), not as a plain tile.
+    return WidgetKind.entries.filter { it != WidgetKind.APP_WIDGET && it !in stacks.of(side) && it !in other }
 }
 
 /** Adds a widget to the end of a stack (not twice). */

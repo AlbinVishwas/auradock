@@ -55,9 +55,12 @@ data class WidgetEnv(
     val onToggleTask: ((com.auradock.tasks.TaskEntity) -> Unit)? = null
 )
 
-/** One widget, filling a 405 x 364 half. Each is self-contained, so it works on either side. */
+/**
+ * One widget, filling a 405 x 364 half. Each is self-contained, so it works on either side.
+ * [appWidgetId] is the host id of the stack's app widget (only [WidgetKind.APP_WIDGET] reads it; null draws the thumbnail's stand-in).
+ */
 @Composable
-fun SplitWidget(kind: WidgetKind, env: WidgetEnv, modifier: Modifier = Modifier) {
+fun SplitWidget(kind: WidgetKind, env: WidgetEnv, modifier: Modifier = Modifier, appWidgetId: Int? = null) {
     when (kind) {
         WidgetKind.DIAL -> DialWidget(env, modifier)
         WidgetKind.MONTH -> MonthWidget(env, modifier)
@@ -70,6 +73,7 @@ fun SplitWidget(kind: WidgetKind, env: WidgetEnv, modifier: Modifier = Modifier)
         WidgetKind.PHOTO -> com.auradock.dock.photos.PhotoWidget(env, modifier)
         WidgetKind.TASKS -> TasksWidget(env, modifier)
         WidgetKind.FOCUS -> FocusWidget(env, modifier)
+        WidgetKind.APP_WIDGET -> AppWidgetCard(appWidgetId, env, modifier)
     }
 }
 

@@ -41,6 +41,14 @@
         <intent>
             <action android:name="android.speech.action.WEB_SEARCH" />
         </intent>
+        <!-- Other apps' widgets (Add widget sheet, Apps) and the calendar app a tap on Up next opens: both are found by what they offer. -->
+        <intent>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.APP_CALENDAR" />
+        </intent>
     </queries>
 
     <application

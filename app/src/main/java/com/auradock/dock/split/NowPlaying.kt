@@ -33,7 +33,9 @@ data class NowPlayingState(
     /** Where the track was at [positionAt] (an elapsedRealtime value) and how fast it moves, so progress can be worked out without asking again. */
     val positionMs: Long,
     val positionAt: Long,
-    val speed: Float
+    val speed: Float,
+    /** The playing app's package, so a tap can offer to open it. Not logged or sent anywhere. */
+    val packageName: String? = null
 ) {
     /** How far through the track it is, 0..1 (0 when the length is unknown). */
     fun progress(nowElapsed: Long): Float {
@@ -126,7 +128,8 @@ class NowPlayingRepository @Inject constructor(@ApplicationContext private val c
             durationMs = meta.getLong(MediaMetadata.METADATA_KEY_DURATION),
             positionMs = ps?.position ?: 0L,
             positionAt = ps?.lastPositionUpdateTime ?: SystemClock.elapsedRealtime(),
-            speed = ps?.playbackSpeed ?: 1f
+            speed = ps?.playbackSpeed ?: 1f,
+            packageName = c.packageName
         )
     }
 
