@@ -342,7 +342,7 @@ object AuraDockTypography {
     val ClockCaption = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
 
     /** The Bold clock's digits: Fredoka at its heaviest weight, Bold (700). The size is worked out from the screen; this sets the face. */
-    val BoldDigits = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.Bold)
+    val BoldDigits = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.Black)
 
     /** The Bold clock's 1 keeps its Fredoka shape: no foot on the 1. */
     val BoldDigitOne = TextStyle(fontFamily = FredokaFamily, fontWeight = FontWeight.Bold)
