@@ -1,5 +1,21 @@
 # Release notes
 
+## 0.4.2 (19)
+
+**New:**
+- A Focus row on the dashboard starts Do Not Disturb for 25, 50 or 90 minutes, with a soft glow while it turns on.
+- A glow when the dock opens, and while photos are brought in or setup finishes.
+- The timer keeps running when the app is closed, with a countdown notification.
+
+**Fixed:**
+- The timer could not ring if Android closed the app.
+
+**Privacy:**
+- No new permissions, no new data, no new analytics events.
+
+**For release:**
+- `docs/specs/0.4.2/AURA_CHECK.md` has the measured animation timings.
+
 ## 0.4.1 (18)
 
 **New:**
