@@ -45,6 +45,7 @@ import com.auradock.dock.FaceAccents
 import com.auradock.dock.live.TimerPresetsMinutes
 import com.auradock.ui.components.AccentDots
 import com.auradock.ui.theme.AuraDockColors
+import com.auradock.ui.theme.AuraDockLive
 import com.auradock.ui.theme.AuraDockEdit
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockRadii
@@ -190,7 +191,10 @@ fun DockEditOverlay(
         val band = maxHeight * ((1f - AuraDockMotion.EditScale) / 2f)
         // Every clock face takes an accent (StandBy Build 2); Split keeps its own tones.
         val showDots = palette != null && !state.photos && FaceAccents.takesAccent(state.template)
-        val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight
+        // With the timer's presets up and only an inexact alarm possible, a one-line note sits under them (see [TIMER_INEXACT_NOTE]).
+        val note = presets && onTimer != null && state.timerInexact
+        val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight +
+            (if (note) AuraDockLive.TimerNoteHeight else AuraDockSizes.none)
         // Just under the card, or higher on a short screen so the actions are never cut off.
         val rowsTop = minOf(maxHeight - band + AuraDockEdit.RowsGap, maxHeight - rowsHeight)
 
@@ -252,9 +256,21 @@ fun DockEditOverlay(
                     }
                 }
             }
+            if (note) {
+                Text(
+                    text = TIMER_INEXACT_NOTE,
+                    style = AuraDockTypography.Caption,
+                    color = AuraDockColors.EditAction,
+                    maxLines = 1,
+                    modifier = Modifier.graphicsLayer { alpha = labels() }
+                )
+            }
         }
     }
 }
+
+/** Shown under the Timer presets (edit mode and the dashboard's sheet) when Android will not let the alarm be exact: it can ring a few minutes late. */
+const val TIMER_INEXACT_NOTE = "May ring a little late"
 
 internal fun DockMenuAction.label(): String = when (this) {
     DockMenuAction.EXIT -> "Exit dock"

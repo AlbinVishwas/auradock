@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The things that can take the whole dock: the timer, the focus session, and the track that is playing. */
 enum class LiveKind { TIMER, FOCUS, MUSIC }
@@ -68,7 +70,12 @@ class RingtoneAlarmPlayer(private val context: () -> Context?) : AlarmPlayer {
 class LiveActivityHub(
     private val clock: () -> Long,
     private val scope: CoroutineScope,
-    private val alarm: AlarmPlayer
+    private val alarm: AlarmPlayer,
+    /**
+     * The saved side of the timer (state that outlives the process, the end alarm and the notification), or null where there is none (tests, previews).
+     * The hub tells it what the user does and, when the process starts or the notification acts, [restore]s or [syncFromStore]s from it.
+     */
+    private val sync: TimerSync? = null
 ) {
     val timer = TimerMachine(clock)
 
@@ -84,6 +91,19 @@ class LiveActivityHub(
 
     private var finishJob: Job? = null
 
+    private val layers = AtomicInteger(0)
+
+    /** True while a dock is on screen with the live activity layer in it (in the app, started, or as the screensaver). The ringer is decided by this, see [Ringer]. */
+    val timerOnScreen: Boolean get() = layers.get() > 0
+
+    /** The layer reports that it is on screen (true) or gone (false); one count for each dock that is up. */
+    fun setLayerVisible(visible: Boolean) {
+        if (visible) layers.incrementAndGet() else layers.updateAndGet { (it - 1).coerceAtLeast(0) }
+    }
+
+    /** True if only an inexact end alarm can be set: the timer can ring a little late. */
+    val inexactOnly: Boolean get() = sync?.inexactOnly == true
+
     /** The current monotonic reading, for the screens that draw from it. */
     fun now(): Long = clock()
 
@@ -91,6 +111,7 @@ class LiveActivityHub(
     fun startTimer(minutes: Int): Boolean {
         alarm.stop()
         if (!timer.start(minutes)) return false
+        sync?.started(TimeUnit.MINUTES.toMillis(minutes.toLong()))
         _fullScreen.value = LiveKind.TIMER
         scheduleFinish()
         return true
@@ -99,8 +120,17 @@ class LiveActivityHub(
     /** The round button in the fill: pause a running timer, resume a paused one. */
     fun togglePause() {
         when (timer.snapshot.phaseAt(clock())) {
-            TimerPhase.RUNNING -> { finishJob?.cancel(); timer.pause() }
-            TimerPhase.PAUSED -> { timer.resume(); scheduleFinish() }
+            TimerPhase.RUNNING -> {
+                finishJob?.cancel()
+                timer.pause()
+                if (timer.snapshot.phase == TimerPhase.PAUSED) sync?.paused(timer.snapshot.pausedLeft)
+            }
+            TimerPhase.PAUSED -> {
+                val left = timer.snapshot.pausedLeft
+                timer.resume()
+                sync?.resumed(left)
+                scheduleFinish()
+            }
             else -> Unit
         }
     }
@@ -110,6 +140,7 @@ class LiveActivityHub(
         finishJob?.cancel()
         alarm.stop()
         timer.cancel()
+        sync?.cancelled()
         if (_fullScreen.value == LiveKind.TIMER) _fullScreen.value = null
     }
 
@@ -120,11 +151,72 @@ class LiveActivityHub(
                 val left = timer.snapshot.remaining(clock())
                 delay(if (left <= 0L) 1L else left)
             }
+            finishTail()
+        }
+    }
+
+    /**
+     * The timer is over: open it full screen and flash. The ringtone starts after the flashes, but only if the dock is the one ringing: the saved
+     * timer says who (see [Ringer]; the notification rings instead when the dock was not showing at the end). Without a saved side, the dock rings.
+     */
+    private suspend fun finishTail() {
+        val ringer = sync?.finished(timerOnScreen) ?: Ringer.APP
+        _fullScreen.value = LiveKind.TIMER
+        delay(AuraDockLive.FlashTotalMs)
+        if (ringer == Ringer.APP) alarm.start()
+        delay(AuraDockLive.AlarmMaxMs)
+        cancelTimer()
+    }
+
+    /**
+     * Takes the timer the phone has saved (when the hub is made in a new process): a running one keeps counting and ends on its clock, a paused
+     * one waits, one that ended while the app was away comes up full screen as done (without a sound: the notification has already rung), until
+     * [AuraDockLive.AlarmMaxMs] after its end.
+     */
+    fun restore() {
+        val stored = sync?.load() ?: return
+        if (stored.phase == TimerPhase.FINISHED) {
+            timer.restore(TimerSnapshot(TimerPhase.FINISHED, stored.totalMs, endAt = clock() + stored.leftMs))
             _fullScreen.value = LiveKind.TIMER
-            delay(AuraDockLive.FlashTotalMs)
-            alarm.start()
-            delay(AuraDockLive.AlarmMaxMs)
-            cancelTimer()
+            finishJob?.cancel()
+            finishJob = scope.launch {
+                delay((AuraDockLive.AlarmMaxMs + stored.leftMs).coerceAtLeast(0L))
+                cancelTimer()
+            }
+        } else {
+            apply(stored)
+        }
+    }
+
+    /** Reads the saved timer again, after the notification's buttons or the end alarm changed it behind the hub's back. */
+    fun syncFromStore() {
+        if (sync != null) apply(sync.load())
+    }
+
+    private fun apply(stored: StoredTimer?) {
+        val current = timer.snapshot
+        when (stored?.phase) {
+            null, TimerPhase.IDLE -> if (current.phase != TimerPhase.IDLE) {
+                finishJob?.cancel()
+                alarm.stop()
+                timer.cancel()
+                if (_fullScreen.value == LiveKind.TIMER) _fullScreen.value = null
+            }
+            TimerPhase.PAUSED -> {
+                finishJob?.cancel()
+                alarm.stop()
+                timer.restore(TimerSnapshot(TimerPhase.PAUSED, stored.totalMs, pausedLeft = stored.leftMs))
+            }
+            TimerPhase.RUNNING -> {
+                alarm.stop()
+                timer.restore(TimerSnapshot(TimerPhase.RUNNING, stored.totalMs, endAt = clock() + stored.leftMs))
+                scheduleFinish()
+            }
+            TimerPhase.FINISHED -> if (current.phase != TimerPhase.FINISHED) {
+                finishJob?.cancel()
+                timer.restore(TimerSnapshot(TimerPhase.FINISHED, stored.totalMs, endAt = clock() + stored.leftMs))
+                finishJob = scope.launch { finishTail() }
+            }
         }
     }
 
@@ -158,6 +250,10 @@ class LiveActivityHub(
  */
 interface TimerEntry {
     val running: Boolean
+
+    /** True if only an inexact end alarm can be set (Android 12+ without exact alarms): the timer can ring a little late, and the entry points say so. */
+    val inexactOnly: Boolean get() = false
+
     /** Starts a timer of [minutes] and shows it full screen. False if the length is not allowed. */
     fun start(minutes: Int): Boolean
     /** Brings the running timer full screen. */
@@ -167,6 +263,7 @@ interface TimerEntry {
 /** [TimerEntry] over the shared hub. */
 class HubTimerEntry(private val hub: LiveActivityHub) : TimerEntry {
     override val running: Boolean get() = hub.timer.snapshot.phase != TimerPhase.IDLE
+    override val inexactOnly: Boolean get() = hub.inexactOnly
     override fun start(minutes: Int): Boolean = hub.startTimer(minutes)
     override fun show() = hub.openFullScreen(LiveKind.TIMER)
 }
@@ -182,13 +279,21 @@ object LiveActivities {
         appContext = context.applicationContext
     }
 
-    val hub: LiveActivityHub by lazy {
+    private val hubHolder = lazy {
+        // The saved timer (state, alarm, notification) needs a context; before init (tests, previews) the hub is the in-memory one.
+        val sync = appContext?.let { TimerController(it).also { c -> c.reconcile(boot = false) } }
         LiveActivityHub(
             clock = SystemClock::elapsedRealtime,
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
-            alarm = RingtoneAlarmPlayer { appContext }
-        )
+            alarm = RingtoneAlarmPlayer { appContext },
+            sync = sync
+        ).also { it.restore() }
     }
+
+    val hub: LiveActivityHub get() = hubHolder.value
+
+    /** The hub if it has been made in this process, else null (the timer's receiver asks, so it never starts a hub just to find there is none). */
+    fun peekHub(): LiveActivityHub? = if (hubHolder.isInitialized()) hubHolder.value else null
 
     /** Starts a timer of [minutes] (the presets are [TimerPresetsMinutes]) and opens it full screen. False if the length is not allowed. */
     fun startTimer(minutes: Int): Boolean = hub.startTimer(minutes)

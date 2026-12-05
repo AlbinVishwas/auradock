@@ -38,11 +38,11 @@ class DashboardTimerTest {
     private val startedFromSheet = mutableListOf<Int>()
     private var shownFromRow = 0
 
-    private fun host(timerRunning: Boolean = false) {
+    private fun host(timerRunning: Boolean = false, exactAlarmsAllowed: Boolean = true) {
         rule.setContent {
             AuraDockTheme {
                 DashboardScreen(
-                    state = DashboardUiState(template = DockTemplate.default, timeMillis = 1_700_000_000_000L, timerRunning = timerRunning),
+                    state = DashboardUiState(template = DockTemplate.default, timeMillis = 1_700_000_000_000L, timerRunning = timerRunning, exactAlarmsAllowed = exactAlarmsAllowed),
                     actions = DashboardActions(onStartTimer = { startedFromSheet += it }, onShowTimer = { shownFromRow++ })
                 )
             }
@@ -56,6 +56,23 @@ class DashboardTimerTest {
         rule.onNodeWithText("Timer").performScrollTo().performClick()
         rule.waitForIdle()
         listOf("5 min", "15 min", "25 min", "50 min").forEach { rule.onNodeWithText(it).assertExists() }
+    }
+
+    @Test
+    fun `without exact alarms the sheet says the timer may ring a little late`() {
+        host(exactAlarmsAllowed = false)
+        rule.onNodeWithText("Timer").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("May ring a little late").assertExists()
+    }
+
+    @Test
+    fun `with exact alarms the sheet has no note`() {
+        host(exactAlarmsAllowed = true)
+        rule.onNodeWithText("Timer").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("25 min").assertExists()
+        rule.onNodeWithText("May ring a little late").assertDoesNotExist()
     }
 
     @Test

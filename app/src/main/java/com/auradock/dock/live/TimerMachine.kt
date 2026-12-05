@@ -83,6 +83,11 @@ class TimerMachine(private val clock: () -> Long) {
         _state.value = s.copy(phase = TimerPhase.RUNNING, endAt = clock() + s.pausedLeft, pausedLeft = 0L)
     }
 
+    /** Puts the timer back as it was saved (after the process restarted, or the notification changed it): the times are on this machine's clock. */
+    fun restore(snapshot: TimerSnapshot) {
+        _state.value = snapshot
+    }
+
     /** Cancels whatever is going on (a running, paused or finished timer) and goes back to idle. */
     fun cancel() {
         _state.value = TimerSnapshot()

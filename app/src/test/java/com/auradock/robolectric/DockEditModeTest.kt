@@ -60,8 +60,8 @@ class DockEditModeTest {
     private val timers = mutableListOf<Int>()
     private var shownTimer = 0
 
-    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true, voice: Boolean = false, timer: Boolean = false, timerRunning: Boolean = false) {
-        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template, voice = voice, timer = timer, timerRunning = timerRunning)
+    private fun host(open: Boolean = true, template: DockTemplate = DockTemplate.SPLIT, focusOn: Boolean = true, voice: Boolean = false, timer: Boolean = false, timerRunning: Boolean = false, timerInexact: Boolean = false) {
+        val state = DockMenuState(open = open, actions = dockMenuActions(focusOn, template, splitEditing = false), template = template, voice = voice, timer = timer, timerRunning = timerRunning, timerInexact = timerInexact)
         rule.setContent {
             AuraDockTheme {
                 DockEditOverlay(
@@ -112,6 +112,24 @@ class DockEditModeTest {
         host(timer = true)
         listOf("Exit dock", "Undo focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("5 min").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with only an inexact alarm possible the presets say the timer may ring a little late`() {
+        host(timer = true, timerInexact = true)
+        rule.onNodeWithText("May ring a little late").assertDoesNotExist() // not on the actions row
+        rule.onNodeWithText("Timer").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("May ring a little late").assertExists()
+    }
+
+    @Test
+    fun `with exact alarms the presets carry no note`() {
+        host(timer = true, timerInexact = false)
+        rule.onNodeWithText("Timer").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("25 min").assertExists()
+        rule.onNodeWithText("May ring a little late").assertDoesNotExist()
     }
 
     @Test

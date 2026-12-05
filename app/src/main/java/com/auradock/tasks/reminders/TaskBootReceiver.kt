@@ -2,6 +2,7 @@ package com.auradock.tasks.reminders
 
 import android.content.Context
 import android.content.Intent
+import com.auradock.dock.live.TimerController
 import com.auradock.focus.DockFocusController
 import com.auradock.watch.DockWatcherController
 import dagger.hilt.android.AndroidEntryPoint
@@ -15,6 +16,9 @@ import javax.inject.Inject
  *  - the phone restarted (BOOT_COMPLETED): Android forgets all alarms on shutdown;
  *  - AuraDock was updated (MY_PACKAGE_REPLACED);
  *  - the user just allowed exact alarms (SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED): upgrade inexact alarms.
+ *
+ * A running timer is set again too (its alarm and its countdown notification), a paused one gets its notification back, and one that already
+ * ended is cleared without a sound: a "Timer done" that rings after the phone was off is noise (see [TimerController.reconcile]).
  */
 @AndroidEntryPoint
 class TaskBootReceiver : HiltBroadcastReceiver() {
@@ -28,6 +32,7 @@ class TaskBootReceiver : HiltBroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 scheduler.rescheduleAll()
+                TimerController(context.applicationContext).reconcile(boot = true)
                 dockWatcher.sync() // "Dock from anywhere" starts again after a restart or an update
                 dockFocus.refresh() // after a restart no dock is showing: undo any Do Not Disturb we had switched on
             } finally {
