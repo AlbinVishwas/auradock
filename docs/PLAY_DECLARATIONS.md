@@ -266,12 +266,12 @@ Points for the Console form, from the code:
   position is read from the photo's private copy (`PhotoLibrary.kt`, `ExifInterface.getLatLong`) and `android.location.Geocoder`
   returns a place name. On most phones Google's location service answers, so the position may leave the phone through the OS,
   not through an AuraDock request.
-- The position is **not rounded** before the call (weather rounds to 2 decimals). Only the cache key is rounded. The position and
+- Since 0.4.1 the position is rounded to 2 decimals (about 1 km) before the call, as weather does. The position and
   the name are not logged or sent by AuraDock. The photos are left out of backups.
 - Whether the photo picker hands over the location tag is the system's choice. No `ACCESS_MEDIA_LOCATION` is declared.
 - No new permission: the Geocoder needs none, and `INTERNET` is already declared.
 - Play form: none for the permission. Whether this counts as approximate or precise location for Data safety, and whether an OS
-  service call counts as collection: to check in Console. The cautious fix is to round before the call, as weather does.
+  service call counts as collection: to check in Console. With the rounding it is approximate at most.
 
 ## Data safety form (not a permission, but linked)
 
@@ -301,7 +301,7 @@ Permissions in this app touch these Data safety areas. Check each against what `
 9. Photos use the photo picker (no media permission). Calls use the phone app's own intents (no phone permission). Voice opens the
    phone's assistant (no microphone permission). Other apps' widgets use the system consent dialog and `<queries>` (no `BIND_APPWIDGET`,
    no `QUERY_ALL_PACKAGES`).
-10. Photo places send an unrounded position to the OS Geocoder. See "Geocoder for photo places".
+10. Photo places send a position, rounded to about 1 km, to the OS Geocoder. See "Geocoder for photo places".
 
 ## To check in Console
 
@@ -314,7 +314,7 @@ Permissions in this app touch these Data safety areas. Check each against what `
 - Whether `ACCESS_NOTIFICATION_POLICY` and the notification listener service need any form.
 - Whether foreground-only `ACCESS_COARSE_LOCATION` needs any form.
 - How Open-Meteo (rounded location) and Sentry/PostHog data are classified in Data safety (collected or shared).
-- Whether the photo-places Geocoder call (unrounded position, OS service, switch off by default) needs a Data safety answer.
+- Whether the photo-places Geocoder call (position rounded to about 1 km, OS service, switch off by default) needs a Data safety answer.
 - Whether the `<queries>` entries (launcher apps, widget providers, assistant, calendar app) need any package-visibility justification.
 - Whether the incoming-call screen, which depends on notification access, needs more than the existing notification listener answers.
 - Whether the in-process timer raises any question. It should not.
