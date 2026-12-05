@@ -41,6 +41,11 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | `widget_added` | `widget`: dial, bold_time, digital, month, big_date, up_next, weather, now_playing, photo, tasks, focus, app_widget; `side`: left, right | a widget added to a Split stack |
 | `widget_removed` | `widget`, `side` | a widget removed |
 | `widget_reordered` | `side` | a stack reordered |
+| `call_shown` | none | the dock's call screen appeared for a ringing call (app and screensaver) |
+| `call_answered` | none | Answer on the dock's call screen |
+| `call_declined` | none | Decline on the dock's call screen |
+| `notification_arrival_shown` | none | a new notification popped up on the dock |
+| `notification_details_opened` | none | a tap opened a notification's details on the dock (only possible with message text allowed) |
 
 Checked on the release build (0.3.2, emulator, no PostHog key so nothing is delivered): a full onboarding plus one 150 s dock session produced, in order,
 `permission_granted`, `onboarding_step` (several), `template_changed`, `task_added`, `permission_skipped`, `session_start`, `first_dock`, `intention_set`,

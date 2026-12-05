@@ -182,4 +182,17 @@ class AnalyticsScrubberTest {
         assertTrue(names.isNotEmpty())
         names.forEach { assertTrue("$it is not in the allow-list", AnalyticsScrubber.isAllowedEvent(it)) }
     }
+
+    @Test fun `the call and arrival events go out with no properties, never a name, number or message`() {
+        val build6 = listOf(
+            AnalyticsEvents.CALL_SHOWN, AnalyticsEvents.CALL_ANSWERED, AnalyticsEvents.CALL_DECLINED,
+            AnalyticsEvents.NOTIFICATION_ARRIVAL_SHOWN, AnalyticsEvents.NOTIFICATION_DETAILS_OPENED
+        )
+        val leak = mapOf("caller" to "Priya Sharma", "number" to "+91 98765 43210", "text" to "Dinner at 8?", "app" to "whatsapp", "count" to 1)
+        for (event in build6) {
+            assertTrue(AnalyticsScrubber.isAllowedEvent(event))
+            assertEquals("$event carries nothing", emptyMap<String, Any>(), AnalyticsScrubber.clean(event, leak))
+            assertEquals(emptyMap<String, Any?>(), AnalyticsScrubber.fromLocalEvent(event, "Priya Sharma"))
+        }
+    }
 }

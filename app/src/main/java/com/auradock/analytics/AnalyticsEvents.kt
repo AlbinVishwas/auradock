@@ -26,6 +26,11 @@ package com.auradock.analytics
  * | widget_added         | widget: WidgetKind, side: left or right     |
  * | widget_removed       | widget, side                                |
  * | widget_reordered     | side                                        |
+ * | call_shown           | (none)                                      |
+ * | call_answered        | (none)                                      |
+ * | call_declined        | (none)                                      |
+ * | notification_arrival_shown  | (none)                               |
+ * | notification_details_opened | (none)                               |
  *
  * Since 0.3.2 the same events are also forwarded to PostHog (see [Analytics]) with enums, counts and duration buckets only.
  */
@@ -49,4 +54,11 @@ object AnalyticsEvents {
     const val WIDGET_ADDED = "widget_added"
     const val WIDGET_REMOVED = "widget_removed"
     const val WIDGET_REORDERED = "widget_reordered"
+
+    // Build 6: notifications and calls. No parameters: never who called or wrote, never what was said.
+    const val CALL_SHOWN = "call_shown"
+    const val CALL_ANSWERED = "call_answered"
+    const val CALL_DECLINED = "call_declined"
+    const val NOTIFICATION_ARRIVAL_SHOWN = "notification_arrival_shown"
+    const val NOTIFICATION_DETAILS_OPENED = "notification_details_opened"
 }

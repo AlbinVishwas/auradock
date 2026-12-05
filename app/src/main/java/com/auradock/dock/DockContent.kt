@@ -119,7 +119,8 @@ fun DockContent(
         }
         val lines = stripLines(state.notifications, state.showMessageText)
         val caption = state.session?.let { heldCaption(it.held, it.through) }
-        val rows = maxOf(lines.size, if (caption != null) 1 else 0)
+        // The strip is one row (Build 6): chips, the newest sender, the counts.
+        val rows = if (lines.isNotEmpty() || caption != null) 1 else 0
         // The strip's own room under the template (Bold draws its strip inside the clock, so it needs none here).
         val stripRoom = if (rows == 0 || template == DockTemplate.BOLD || template == DockTemplate.WORLD || template == DockTemplate.SPLIT) AuraDockSizes.none else AuraDockDockLayout.stripBase + AuraDockDockLayout.stripLine * rows
         // The quiet lines (intention, ...) sit just above the strip and the session line; the template leaves room for them too.
@@ -225,10 +226,14 @@ fun DockContent(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.sessionLineBottom)
             )
         }
+        val ownStrip = template == DockTemplate.BOLD || template == DockTemplate.WORLD || template == DockTemplate.SPLIT
         NotificationStrip(
-            lines = if (template == DockTemplate.BOLD || template == DockTemplate.WORLD || template == DockTemplate.SPLIT) emptyList() else lines,
-            caption = if (template == DockTemplate.BOLD || template == DockTemplate.WORLD || template == DockTemplate.SPLIT) null else caption,
+            items = if (ownStrip) emptyList() else state.notifications,
+            showText = state.showMessageText,
+            caption = if (ownStrip) null else caption,
             dimmed = template == DockTemplate.MINIMAL,
+            // A tap opens the newest one's details, only when message text is allowed; otherwise the row takes no taps.
+            onTap = actions.onStripTap?.takeIf { state.showMessageText },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
         DockCaption(text = bottomCaption)
@@ -275,7 +280,9 @@ data class DockActions(
     val onSaveIntention: (String) -> Unit = {},
     val onSkipIntention: () -> Unit = {},
     /** Build 5: what Split's smart widgets need (Smart Rotate, the launch pill, other apps' widgets). */
-    val split: com.auradock.dock.split.SplitActions = com.auradock.dock.split.SplitActions()
+    val split: com.auradock.dock.split.SplitActions = com.auradock.dock.split.SplitActions(),
+    /** Build 6: a tap on the notification strip (used only when message text is allowed): the newest one's details. */
+    val onStripTap: (() -> Unit)? = null
 )
 
 /** Keeps a template inside the safe zone: 40 dp at the sides, 24 dp at the top and bottom. */

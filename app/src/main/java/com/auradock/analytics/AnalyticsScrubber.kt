@@ -74,7 +74,12 @@ object AnalyticsScrubber {
         AnalyticsEvents.REMINDER_FIRED to setOf("kind"),
         AnalyticsEvents.WIDGET_ADDED to setOf("widget", "side"),
         AnalyticsEvents.WIDGET_REMOVED to setOf("widget", "side"),
-        AnalyticsEvents.WIDGET_REORDERED to setOf("side")
+        AnalyticsEvents.WIDGET_REORDERED to setOf("side"),
+        AnalyticsEvents.CALL_SHOWN to emptySet(),
+        AnalyticsEvents.CALL_ANSWERED to emptySet(),
+        AnalyticsEvents.CALL_DECLINED to emptySet(),
+        AnalyticsEvents.NOTIFICATION_ARRIVAL_SHOWN to emptySet(),
+        AnalyticsEvents.NOTIFICATION_DETAILS_OPENED to emptySet()
     )
 
     fun isAllowedEvent(name: String): Boolean = name in EVENT_PROPERTIES
