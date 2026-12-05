@@ -1,6 +1,7 @@
 package com.auradock.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * Every colour AuraDock uses. Nothing outside this file writes a colour literal (see docs/DESIGN.md).
@@ -76,6 +77,12 @@ object AuraDockPalette {
 
     /** The aura's warm amber (0.4.2). */
     val AuraAmber = Color(0xFFFFB067)
+
+    /** The app icon's warm peach highlight, sampled from the symbol (0.4.3): the colour of the frosted surfaces' hairline. */
+    val IconPeach = Color(0xFFF0D0B0)
+
+    /** The frosted surfaces' warm charcoal fill (0.4.3), a step lighter than the icon's background (#0E0D0C to #1C1A17). */
+    val IconFrost = Color(0xFF26211D)
 
     /** A lighter, softer coral for text and fills that sit on black. */
     val Salmon = Color(0xFFFF9A90)
@@ -322,4 +329,41 @@ object AuraDockNight {
     /** The brightness curve fed to the red: gain and offset (offset is a share of full brightness). */
     const val ContrastGain = 1.3f
     const val ContrastOffset = -0.3f
+}
+
+/**
+ * The app's own screens (not the dock) in the app icon's colours (0.4.3): warm charcoal, frosted surfaces, a cream-white text scale and coral
+ * used sparingly. The dock stays pure black. Rules and contrast ratios: docs/specs/0.4.3/UI_RULES.md.
+ */
+object AuraDockUi {
+    /** Screen background: the icon's warm charcoal, never a neutral grey. */
+    val SurfaceBase = Color(0xFF0E0D0C)
+    /** A raised plane (a sheet, a pinned bar) where the frosted fill is not used. */
+    val SurfaceRaised = Color(0xFF1C1A17)
+
+    /** The frosted fill: translucent warm charcoal over the blurred background layer (API 31+). */
+    val FrostedFill = AuraDockPalette.IconFrost.copy(alpha = 0.62f)
+    /** On API 26 to 30 there is no blur, so the same fill is a little more opaque to stay legible. */
+    val FrostedFillNoBlur = AuraDockPalette.IconFrost.copy(alpha = 0.82f)
+    /** The 1 dp edge of a frosted surface: the icon's peach at low alpha. */
+    val Hairline = AuraDockPalette.IconPeach.copy(alpha = 0.16f)
+
+    /** Text, the same tones as the dock's text. */
+    val TextPrimary = AuraDockColors.DockTextPrimaryDay
+    val TextSecondary = AuraDockColors.DockTextSecondaryDay
+    val TextTertiary = AuraDockColors.DockTextTertiaryDay
+
+    /** Coral: the primary action, an active toggle, a selection or a focus ring. Nothing else. */
+    val AccentCoral = AuraDockPalette.Coral
+    val AccentCoralLight = AuraDockPalette.CoralLight
+    /** Text and icons on a coral fill. */
+    val OnAccent = SurfaceBase
+
+    /** The glow behind a header or hero: light coral at low alpha, and the strength it is drawn at ([AuraGlow] intensity). */
+    val AuraTint = AuraDockPalette.CoralLight.copy(alpha = 0.14f)
+    const val AuraIntensity = 0.35f
+
+    /** Corner radius of a frosted surface, and the hairline's width. */
+    val FrostedRadius = 28.dp
+    val HairlineWidth = 1.dp
 }
