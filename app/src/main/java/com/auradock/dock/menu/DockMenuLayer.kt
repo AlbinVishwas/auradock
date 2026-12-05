@@ -2,12 +2,16 @@ package com.auradock.dock.menu
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import com.auradock.dock.DockData
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.auradock.dock.FaceAccents
 
 /**
@@ -24,6 +28,14 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
     val focusManager = LocalFocusManager.current
     LaunchedEffect(state.open) { if (state.open) focusManager.clearFocus() }
     BackHandler(enabled = state.open) { menu.dismiss() }
+    // The assistant closed and the dock is in front again: the orb goes (the screensaver's lifecycle never pauses, so only the timeout ends it there).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, menu) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) menu.onResumed() }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    val listening by menu.listening.collectAsState()
     DockEditOverlay(
         state = state,
         onAction = menu::choose,
@@ -32,6 +44,9 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
         onGone = menu::onSheetGone,
         palette = palette,
         onPickPalette = { dockData?.setAccent(state.template, it) },
+        onVoice = menu::openVoice,
         modifier = modifier
     )
+    // While the phone's assistant listens (Build 8): the orb, bottom centre. The assistant draws over the dock, so it shows only where that is translucent.
+    VoiceOrb(visible = listening, modifier = modifier)
 }

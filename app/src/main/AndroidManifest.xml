@@ -31,6 +31,16 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <!-- Build 8: the phone's assistant, which the edit-mode mic button opens (Android 11+ hides other apps unless asked for here). -->
+        <intent>
+            <action android:name="android.intent.action.VOICE_COMMAND" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.ASSIST" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.WEB_SEARCH" />
+        </intent>
         <!-- Other apps' widgets (Add widget sheet, Apps) and the calendar app a tap on Up next opens: both are found by what they offer. -->
         <intent>
             <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

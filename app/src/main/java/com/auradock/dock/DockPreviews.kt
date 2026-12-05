@@ -162,7 +162,7 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
         com.auradock.dock.menu.DockEditFrame(open = { true }, startSettled = true) { DockContent(template, PreviewData.dockFull) }
         com.auradock.dock.menu.DockEditOverlay(
             state = menu, onAction = {}, onDone = {}, onTouched = {}, onGone = {},
-            palette = com.auradock.ui.theme.BoldPalette.default, startSettled = true
+            palette = com.auradock.ui.theme.BoldPalette.default, startSettled = true, onVoice = {}
         )
     }
 }
@@ -172,6 +172,17 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
 
 /** Edit mode on Bold with Focus off: Cancel and Done, "BOLD", the eleven colour dots with Coral ringed, and Exit dock. */
 @PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
+
+/** Edit mode with the phone's assistant available (Build 8): the round mic button just left of Done. */
+@PreviewLandscape @Composable private fun DockMenuWithMic() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu.copy(voice = true)) }
+
+/** The orb shown while the assistant listens (Build 8): 64 dp at the bottom centre of the dock. */
+@PreviewLandscape @Composable private fun DockVoiceOrb() = AuraDockTheme {
+    androidx.compose.foundation.layout.Box {
+        DockContent(DockTemplate.BOLD, PreviewData.dockFull)
+        com.auradock.dock.menu.VoiceOrb(visible = true)
+    }
+}
 
 /** Edit mode on Analog (StandBy Build 2): the same eleven dots, here for Analog's own accent (its second hand). */
 @PreviewLandscape @Composable private fun DockMenuAnalog() = AuraDockTheme {

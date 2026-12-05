@@ -342,6 +342,18 @@ object AuraDockEdit {
     val RowsGap: Dp = AuraDockSpacing.xxs
 }
 
+/** The voice button in edit mode and the orb shown while the assistant listens (STANDBY_BUILDS Build 8). */
+object AuraDockVoice {
+    /** The orb: 64 dp across, at the bottom centre of the dock. */
+    val Orb: Dp = 64.dp
+    /** The orb sits this far above the bottom edge. */
+    val OrbInset: Dp = AuraDockSpacing.lg
+    /** The mic glyph inside the round edit-mode button (which is [AuraDockSizes.smallPill] across, in a 48 dp touch target). */
+    val MicIcon: Dp = 20.dp
+    /** How far the blob's radius swings: the sum of its three sine terms, as a share of the radius. */
+    const val Wobble = 0.12f
+}
+
 /** Page dots (STANDBY_BUILDS shared rules): vertical on the outer edge, 5 dp; the current one near-white, the others at 35%. */
 object AuraDockStackDots {
     val Dot: Dp = 5.dp

@@ -43,6 +43,13 @@ object AuraDockMotion {
     /** How long the dock menu stays open with no touch on it: five seconds. */
     const val DockMenuIdle = 5000
 
+    /** Build 8: the voice orb stays at most this long after the assistant was opened, if the dock has not resumed by then: 30 s. */
+    const val VoiceListeningTimeout = 30_000
+
+    /** Build 8: the voice orb's blob goes round its shape once in this long (slow), and its colours turn once in [VoiceOrbSpin]. */
+    const val VoiceOrbMorph = 9000
+    const val VoiceOrbSpin = 14000
+
     /** The first-dock hint: how long after the dock is showing (with nothing else up) it appears. */
     const val DockHintDelay = 1500
 
