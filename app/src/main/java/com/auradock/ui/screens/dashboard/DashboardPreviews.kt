@@ -15,7 +15,7 @@ import com.auradock.ui.theme.AuraDockTheme
 import com.auradock.ui.viewmodel.CalendarPermissionUiState
 
 private val Full = DashboardUiState(
-    template = DockTemplate.PRODUCTIVITY,
+    template = DockTemplate.FOCUS,
     timeMillis = PreviewData.now,
     weather = PreviewData.weather,
     events = PreviewData.events,

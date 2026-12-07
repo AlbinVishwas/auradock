@@ -33,34 +33,6 @@ private val withAlarm = PreviewData.dockFull.copy(nextAlarmMillis = PreviewData.
 @PreviewLandscape @Composable private fun FocusFull() = AuraDockTheme { DockContent(DockTemplate.FOCUS, PreviewData.dockFull) }
 @PreviewLandscape @Composable private fun FocusEmpty() = AuraDockTheme { DockContent(DockTemplate.FOCUS, PreviewData.dockEmpty) }
 
-@PreviewLandscape @Composable private fun MinimalFull() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, PreviewData.dockFull) }
-@PreviewLandscape @Composable private fun MinimalEmpty() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, PreviewData.dockEmpty) }
-
-@PreviewLandscape @Composable private fun ProductivityFull() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, PreviewData.dockFull) }
-
-/** Many tasks and events, to see "+N more". */
-@PreviewLandscape
-@Composable
-private fun ProductivityBusy() = AuraDockTheme {
-    DockContent(
-        DockTemplate.PRODUCTIVITY,
-        PreviewData.dockFull.copy(tasks = PreviewData.tasks + PreviewData.tasks.map { it.copy(id = it.id + 10, done = false) })
-    )
-}
-
-/** A task just ticked: its row is struck and still in place (for 600 ms on the phone), and the circle is filled. */
-@PreviewLandscape
-@Composable
-private fun ProductivityTicking() = AuraDockTheme {
-    DockContent(
-        DockTemplate.PRODUCTIVITY,
-        PreviewData.dockFull.copy(tasks = PreviewData.tasks.map { if (it.id == 2L) it.copy(done = true, completedAt = PreviewData.dockFull.timeMillis) else it }),
-        settlingOverride = setOf(2L)
-    )
-}
-
-@PreviewLandscape @Composable private fun ProductivityEmpty() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, PreviewData.dockEmpty) }
-
 /** The Split dock with the Tasks widget on one side, and one task just ticked. */
 @PreviewLandscape
 @Composable
@@ -76,13 +48,11 @@ private fun SplitTasks() = AuraDockTheme {
 }
 
 @PreviewPortrait @Composable private fun ClassicPortrait() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, PreviewData.dockFull) }
-@PreviewPortrait @Composable private fun ProductivityPortrait() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, PreviewData.dockFull) }
 
 // The focus session line: a session 25 minutes in, on the templates that carry it, and a fresh one (nothing filled yet).
 private val inSession = PreviewData.dockFull.copy(session = SessionSnapshot(startedAt = PreviewData.dockFull.timeMillis - 25 * 60_000L))
 @PreviewLandscape @Composable private fun BoldSession() = AuraDockTheme { DockContent(DockTemplate.BOLD, inSession) }
 @PreviewLandscape @Composable private fun ClassicSession() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, inSession) }
-@PreviewLandscape @Composable private fun MinimalSession() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, inSession) }
 @PreviewLandscape @Composable private fun BoldSessionJustStarted() = AuraDockTheme {
     DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(session = SessionSnapshot(startedAt = PreviewData.dockFull.timeMillis)))
 }
@@ -91,7 +61,6 @@ private val inSession = PreviewData.dockFull.copy(session = SessionSnapshot(star
 private val heldSession = SessionSnapshot(startedAt = PreviewData.dockFull.timeMillis - 40 * 60_000L, held = 6, through = 2)
 @PreviewLandscape @Composable private fun BoldHeld() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(session = heldSession)) }
 @PreviewLandscape @Composable private fun ClassicHeld() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, PreviewData.dockFull.copy(session = heldSession)) }
-@PreviewLandscape @Composable private fun MinimalHeld() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, PreviewData.dockFull.copy(session = heldSession)) }
 @PreviewLandscape @Composable private fun BoldQuietSession() = AuraDockTheme {
     DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(session = heldSession.copy(held = 0, through = 0)))
 }
@@ -103,8 +72,6 @@ private val withIntentionDone = PreviewData.dockFull.copy(lines = com.auradock.d
 @PreviewLandscape @Composable private fun BoldIntentionDone() = AuraDockTheme { DockContent(DockTemplate.BOLD, withIntentionDone) }
 @PreviewLandscape @Composable private fun ClassicIntention() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, withIntention) }
 @PreviewLandscape @Composable private fun FocusIntention() = AuraDockTheme { DockContent(DockTemplate.FOCUS, withIntention) }
-@PreviewLandscape @Composable private fun ProductivityIntention() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, withIntention) }
-@PreviewLandscape @Composable private fun MinimalIntention() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, withIntention) }
 @PreviewLandscape @Composable private fun IntentionQuestion() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(intentionPrompt = "")) }
 @PreviewLandscape @Composable private fun IntentionQuestionSuggested() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(intentionPrompt = "Draft the Q1 plan")) }
 
@@ -119,8 +86,6 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
 @PreviewLandscape @Composable private fun BoldMeetingPulsing() = AuraDockTheme { DockContent(DockTemplate.BOLD, withMeeting(2)) }
 @PreviewLandscape @Composable private fun ClassicMeeting() = AuraDockTheme { DockContent(DockTemplate.CLASSIC, withMeeting(8)) }
 @PreviewLandscape @Composable private fun FocusMeeting() = AuraDockTheme { DockContent(DockTemplate.FOCUS, withMeeting(8)) }
-@PreviewLandscape @Composable private fun ProductivityMeeting() = AuraDockTheme { DockContent(DockTemplate.PRODUCTIVITY, withMeeting(8)) }
-@PreviewLandscape @Composable private fun MinimalMeeting() = AuraDockTheme { DockContent(DockTemplate.MINIMAL, withMeeting(8, intention = false)) }
 
 // "Pick up: <task>" as the first line, with a meeting and the intention below it (the busiest the stack gets).
 @PreviewLandscape @Composable private fun BoldPickUp() = AuraDockTheme {

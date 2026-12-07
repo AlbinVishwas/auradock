@@ -7,28 +7,26 @@ import com.auradock.dock.DockTemplate.DIGITAL
 import com.auradock.dock.DockTemplate.SOLAR
 import com.auradock.dock.DockTemplate.CLASSIC
 import com.auradock.dock.DockTemplate.FOCUS
-import com.auradock.dock.DockTemplate.MINIMAL
-import com.auradock.dock.DockTemplate.PRODUCTIVITY
 import com.auradock.dock.DockTemplate.SPLIT
 import com.auradock.dock.DockTemplate.WORLD
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DockNavTest {
-    private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
+    private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, WORLD, SPLIT)
     private val withoutWorld = all - WORLD
 
     // ── Page and face order ───────────────────────────────────────────────────
 
     @Test fun `faces are the gallery's templates in order, without Split`() =
-        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD), clockFaces(all))
+        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, WORLD), clockFaces(all))
 
     @Test fun `World is not a face while its flag is off`() =
-        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY), clockFaces(withoutWorld))
+        assertEquals(listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS), clockFaces(withoutWorld))
 
     @Test fun `Coming soon cards are never faces`() {
-        // They are not DockTemplates at all: every face is a real, built template, and there are exactly nine (StandBy Build 2 added Digital, Analog and Solar).
-        assertEquals(9, clockFaces(all).size)
+        // They are not DockTemplates at all: every face is a real, built template, and there are exactly seven (StandBy Build 2 added Digital, Analog and Solar).
+        assertEquals(7, clockFaces(all).size)
         assertEquals(clockFaces(all).toSet(), DockTemplate.entries.toSet() - SPLIT)
     }
 
@@ -67,7 +65,7 @@ class DockNavTest {
         assertEquals(DockNavState(DockPage.PHOTOS, FOCUS), navFromStored("PHOTOS", "FOCUS", null, faces))
         assertEquals(DockPage.CLOCKS, DockPage.parse("CLOCKS"))
         assertEquals(DockPage.WIDGETS, DockPage.parse("WIDGETS"))
-        assertEquals(DockNavState(DockPage.CLOCKS, MINIMAL), navFromStored("CLOCKS", "MINIMAL", "MINIMAL", faces))
+        assertEquals(DockNavState(DockPage.CLOCKS, CLASSIC), navFromStored("CLOCKS", "CLASSIC", "CLASSIC", faces))
         assertEquals(null, DockPage.parse("SIDEWAYS"))
     }
 
@@ -80,7 +78,7 @@ class DockNavTest {
         assertEquals(DIGITAL, faceAfter(BOLD, 1, faces))
         assertEquals(BOLD, faceAfter(BOLD, -1, faces))
         assertEquals(WORLD, faceAfter(WORLD, 1, faces))
-        assertEquals(PRODUCTIVITY, faceAfter(WORLD, -1, faces))
+        assertEquals(FOCUS, faceAfter(WORLD, -1, faces))
     }
 
     @Test fun `a saved World face falls back to the first face when World is switched off`() {
@@ -92,7 +90,7 @@ class DockNavTest {
 
     @Test fun `the last page and face are restored`() {
         val faces = clockFaces(all)
-        assertEquals(DockNavState(DockPage.WIDGETS, MINIMAL), navFromStored("WIDGETS", "MINIMAL", "SPLIT", faces))
+        assertEquals(DockNavState(DockPage.WIDGETS, CLASSIC), navFromStored("WIDGETS", "CLASSIC", "SPLIT", faces))
         assertEquals(DockNavState(DockPage.CLOCKS, FOCUS), navFromStored("CLOCKS", "FOCUS", "FOCUS", faces))
     }
 
@@ -104,8 +102,8 @@ class DockNavTest {
     }
 
     @Test fun `the template in use is Split on the Widgets page, else the face`() {
-        assertEquals(SPLIT, DockNavState(DockPage.WIDGETS, MINIMAL).selected)
-        assertEquals(MINIMAL, DockNavState(DockPage.CLOCKS, MINIMAL).selected)
+        assertEquals(SPLIT, DockNavState(DockPage.WIDGETS, CLASSIC).selected)
+        assertEquals(CLASSIC, DockNavState(DockPage.CLOCKS, CLASSIC).selected)
     }
 
     @Test fun `the gallery's choice maps to a page or a face`() {

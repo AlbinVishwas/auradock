@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -73,13 +74,13 @@ private fun MorphOverlay(from: Rect, onFilled: () -> Unit) {
                 .offset { IntOffset(left.toInt(), top.toInt()) }
                 .size(with(density) { w.toDp() }, with(density) { h.toDp() })
                 .clip(RoundedCornerShape(with(density) { radius.toDp() }))
-                .background(lerp(AuraDockColors.Accent, AuraDockColors.Background, p)),
+                .background(lerp(AuraDockUi.AccentCoral, AuraDockColors.Background, p)),
             contentAlignment = Alignment.Center
         ) {
             Text(
                 text = "Dock now",
                 style = AuraDockTypography.Button,
-                color = AuraDockColors.OnAccent,
+                color = AuraDockUi.OnAccent,
                 modifier = Modifier.alpha((1f - p * 2.5f).coerceIn(0f, 1f))
             )
         }

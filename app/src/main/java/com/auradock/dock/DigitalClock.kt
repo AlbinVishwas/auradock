@@ -60,15 +60,12 @@ fun digitalColumn(
  * The stretched-digit face, as StandBy's: the time in tall, narrow digits (Oswald Regular) in a light [accent] on the left, filling about 75% of the
  * height; the minutes roll as Bold's do. On the right a column lines up with the digits' top and bottom: the weekday and day ("THU 17") over the
  * temperature at the top, and, at the bottom, a small alarm clock icon over the next alarm time (hidden when none is set). The column is white.
- *
- * Digital draws it at full brightness; Minimal draws it [dimmed] for OLED night use (grey digits, quiet column).
  */
 @Composable
-fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: DigitalColumn, modifier: Modifier = Modifier, dimmed: Boolean = false) {
+fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: DigitalColumn, modifier: Modifier = Modifier) {
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val measurer = rememberTextMeasurer()
-    val digitColor = if (dimmed) accent.copy(alpha = AuraDockColors.DimStretchAlpha) else accent
-    val columnColor = if (dimmed) AuraDockColors.DimStretchColumn else AuraDockColors.DockText
+    val columnColor = AuraDockColors.DockText
     BoxWithConstraints(modifier = modifier.fillMaxSize().padding(horizontal = AuraDockDockLayout.screenPadding, vertical = AuraDockDockLayout.safeVertical)) {
     // The column's top and bottom line up with the digits': they are centred and take this share of the height.
     val edge = maxHeight * ((1f - AuraDockDigital.DigitsHeightShare) / 2f)
@@ -88,7 +85,7 @@ fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: Di
             val capPx = em * AuraDockDigital.CapEm
             RollingText(
                 text = text,
-                style = style.copy(fontSize = with(fixed) { em.toSp() }, color = digitColor),
+                style = style.copy(fontSize = with(fixed) { em.toSp() }, color = accent),
                 softWrap = false,
                 maxLines = 1,
                 // Cut to the height of the digits themselves, so the roll travels the digit's height and stays inside its own line.

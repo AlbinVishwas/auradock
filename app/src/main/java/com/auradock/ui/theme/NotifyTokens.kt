@@ -88,9 +88,6 @@ object AuraDockNotify {
     val ChipTextGap: Dp = 8.dp
     const val MaxChips = 4
 
-    /** On the dimmed Minimal face the chips sit back as far as its grey text does. */
-    const val DimChipAlpha = 0.4f
-
     /** The call: the photo is this share of the screen height; the screen's side padding and the gap between photo and text. */
     const val CallPhotoShare = 0.4f
     /** The top share of the call screen kept clear, so the phone app's own call banner (which other apps cannot hide) never covers the name. */

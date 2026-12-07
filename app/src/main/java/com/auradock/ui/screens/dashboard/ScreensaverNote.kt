@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -28,19 +29,19 @@ fun ScreensaverNote(banner: ScreensaverBanner, onDone: () -> Unit, onTryAgain: (
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
         if (banner == ScreensaverBanner.APPEARED) {
-            Text(text = "✓ AuraDock appeared on its own", style = AuraDockTypography.Secondary, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+            Text(text = "✓ AuraDock appeared on its own", style = AuraDockTypography.Secondary, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
             Text(
                 text = "Done",
                 style = AuraDockTypography.SmallAction,
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 modifier = Modifier.clickable(role = Role.Button, onClick = onDone).padding(vertical = AuraDockSpacing.sm, horizontal = AuraDockSpacing.xs)
             )
         } else {
-            Text(text = "The screensaver hasn't started yet.", style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(text = "The screensaver hasn't started yet.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary, modifier = Modifier.weight(1f))
             Text(
                 text = "Try again",
                 style = AuraDockTypography.SmallAction,
-                color = AuraDockColors.OnBackground,
+                color = AuraDockUi.TextPrimary,
                 modifier = Modifier.clickable(role = Role.Button, onClick = onTryAgain).padding(vertical = AuraDockSpacing.sm, horizontal = AuraDockSpacing.xs)
             )
         }

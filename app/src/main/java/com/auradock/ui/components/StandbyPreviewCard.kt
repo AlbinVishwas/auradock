@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockRadii
 import androidx.compose.foundation.border
@@ -30,7 +31,7 @@ fun StandbyPreviewCard(
     val shape = RoundedCornerShape(AuraDockRadii.widget)
     val selectionModifier = if (selected) {
         Modifier
-            .border(width = AuraDockSizes.line, color = AuraDockColors.Accent, shape = shape)
+            .border(width = AuraDockSizes.line, color = AuraDockUi.AccentCoral, shape = shape)
     } else {
         Modifier
     }

@@ -1,5 +1,8 @@
 package com.auradock.ui.screens
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -125,7 +128,7 @@ fun TemplateGalleryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .padding(top = if (walkthrough) fromScreenTop(AuraDockSpacing.huge) else fromScreenTop(AuraDockSpacing.sm), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm))
     ) {
         if (!walkthrough) {
@@ -135,14 +138,14 @@ fun TemplateGalleryScreen(
                     .size(AuraDockSizes.touchTarget)
                     .clickable(role = Role.Button) { back?.onBackPressed() },
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.icon)) }
+            ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.icon)) }
         }
         Column(modifier = Modifier.padding(horizontal = AuraDockSpacing.xl - AuraDockSpacing.xs).padding(top = if (walkthrough) AuraDockSizes.none else AuraDockSpacing.sm)) {
-            Text(text = title, color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
+            Text(text = title, color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
             if (walkthrough) {
                 Text(
                     text = "Swipe to preview. Change it any time.",
-                    color = AuraDockColors.OnSurfaceVariant,
+                    color = AuraDockUi.TextSecondary,
                     style = AuraDockTypography.Secondary,
                     modifier = Modifier.padding(top = AuraDockSpacing.smd)
                 )
@@ -178,13 +181,13 @@ fun TemplateGalleryScreen(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd - AuraDockSpacing.xxs)) {
                     when (shown) {
                         is GalleryPage.Real -> {
-                            Text(text = shown.template.label, color = AuraDockColors.OnBackground, style = AuraDockTypography.TemplateName)
+                            Text(text = shown.template.label, color = AuraDockUi.TextPrimary, style = AuraDockTypography.TemplateName)
                             if (walkthrough) {
                                 if (shown.template == DockTemplate.default) Badge("Default")
                             } else if (shown.template == selected) Badge("In use", checked = true)
                         }
                         is GalleryPage.Soon -> {
-                            Text(text = shown.card.title, color = AuraDockColors.OnBackground, style = AuraDockTypography.TemplateName)
+                            Text(text = shown.card.title, color = AuraDockUi.TextPrimary, style = AuraDockTypography.TemplateName)
                             Badge("Coming soon")
                         }
                     }
@@ -198,7 +201,7 @@ fun TemplateGalleryScreen(
                 if (walkthrough) {
                     Text(
                         text = "${pagerState.currentPage + 1} of ${templates.size} · ${templates.joinToString { it.label }}",
-                        color = AuraDockColors.Tertiary,
+                        color = AuraDockUi.TextTertiary,
                         style = AuraDockTypography.RowCaption,
                         modifier = Modifier.padding(top = AuraDockSpacing.smd - AuraDockSpacing.xxs)
                     )
@@ -251,7 +254,7 @@ fun TemplateGalleryScreen(
 private fun DescriptionText(text: String, fixedSlot: Boolean) {
     Text(
         text = text,
-        color = AuraDockColors.OnSurfaceVariant,
+        color = AuraDockUi.TextSecondary,
         style = AuraDockTypography.Secondary,
         minLines = if (fixedSlot) 2 else 1,
         maxLines = if (fixedSlot) 2 else Int.MAX_VALUE
@@ -264,8 +267,7 @@ private fun FactsCard(template: DockTemplate, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AuraDockRadii.row))
-            .background(AuraDockColors.Surface)
+            .frosted(RoundedCornerShape(AuraDockRadii.row))
             .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.xs)
     ) {
         FactRow("Shows", template.shows, divider = false)
@@ -277,13 +279,13 @@ private fun FactsCard(template: DockTemplate, modifier: Modifier = Modifier) {
 @Composable
 private fun FactRow(label: String, value: String, divider: Boolean) {
     Column {
-        if (divider) Box(Modifier.fillMaxWidth().size(AuraDockSizes.line).background(AuraDockColors.RowDivider))
+        if (divider) Box(Modifier.fillMaxWidth().size(AuraDockSizes.line).background(AuraDockUi.Hairline))
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(text = label, color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary)
-            Text(text = value, color = AuraDockColors.OnBackground, style = AuraDockTypography.Secondary)
+            Text(text = label, color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary)
+            Text(text = value, color = AuraDockUi.TextPrimary, style = AuraDockTypography.Secondary)
         }
     }
 }
@@ -336,7 +338,7 @@ private fun TemplateCard(template: DockTemplate, state: DockUiState, inUse: Bool
             .size(AuraDockGallery.cardWidth, AuraDockGallery.cardHeight)
             .clip(shape)
             .background(AuraDockColors.Background)
-            .border(if (current) AuraDockSizes.lineThick else AuraDockSizes.line, if (current) AuraDockColors.Accent else AuraDockColors.Field, shape)
+            .border(if (current) AuraDockSizes.lineThick else AuraDockSizes.line, if (current) AuraDockUi.AccentCoral else AuraDockUi.Hairline, shape)
     ) {
         // The real dock for this template, shrunk to the card.
         ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxSize()) {
@@ -354,11 +356,11 @@ private fun ComingSoonCard(card: ComingSoonTemplate, modifier: Modifier = Modifi
             .size(AuraDockGallery.cardWidth, AuraDockGallery.cardHeight)
             .clip(shape)
             .background(AuraDockColors.Background)
-            .border(if (current) AuraDockSizes.lineThick else AuraDockSizes.line, if (current) AuraDockColors.Accent else AuraDockColors.Field, shape)
+            .border(if (current) AuraDockSizes.lineThick else AuraDockSizes.line, if (current) AuraDockUi.AccentCoral else AuraDockUi.Hairline, shape)
             .clickable(enabled = current, role = Role.Button) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        Text(text = card.title, color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Section)
+        Text(text = card.title, color = AuraDockUi.TextSecondary, style = AuraDockTypography.Section)
     }
 }
 
@@ -372,7 +374,7 @@ internal fun PaletteDots(current: BoldPalette, visible: Boolean, onPick: (BoldPa
         dot = AuraDockBold.PaletteDot,
         gap = AuraDockBold.PaletteDotGap,
         hitHeight = AuraDockBold.PaletteHit,
-        ringColor = AuraDockColors.OnBackground,
+        ringColor = AuraDockUi.TextPrimary,
         enabled = visible,
         modifier = modifier.alpha(if (visible) 1f else 0f).horizontalScroll(rememberScrollState())
     )

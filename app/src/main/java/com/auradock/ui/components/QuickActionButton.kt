@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockRadii
@@ -41,13 +42,13 @@ fun QuickActionButton(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     isActive: Boolean = false,
-    contentColor: Color = AuraDockColors.OnBackground
+    contentColor: Color = AuraDockUi.TextPrimary
 ) {
     val spacing = LocalAuraDockSpacing.current
     val shape = RoundedCornerShape(AuraDockRadii.pill)
-    val background = if (isActive) AuraDockColors.Accent else AuraDockColors.QuietPill
+    val background = if (isActive) AuraDockUi.AccentCoral else AuraDockUi.Hairline
     val interactionSource = remember { MutableInteractionSource() }
-    val resolvedContentColor = if (isActive) AuraDockColors.OnAccent else contentColor
+    val resolvedContentColor = if (isActive) AuraDockUi.OnAccent else contentColor
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = if (isPressed) AuraDockMotion.PressScale else 1f,

@@ -1,5 +1,8 @@
 package com.auradock.ui.debug
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import com.auradock.ui.theme.fromScreenBottom
 import android.text.format.DateFormat
@@ -41,29 +44,29 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
     ) {
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
         Column(modifier = Modifier.padding(start = AuraDockSpacing.sm, end = AuraDockSpacing.sm, bottom = AuraDockSpacing.md)) {
-            Text(text = "Debug", color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
-            Text(text = "AuraDock $version. Counted on this phone only.", color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary, modifier = Modifier.padding(top = AuraDockSpacing.sm))
+            Text(text = "Debug", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
+            Text(text = "AuraDock $version. Counted on this phone only.", color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary, modifier = Modifier.padding(top = AuraDockSpacing.sm))
         }
         if (com.auradock.BuildConfig.DEBUG) {
             // Debug builds only: sends a test crash and a non-fatal report to Sentry's dev environment (nothing personal in either).
             Row(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AuraDockRadii.card)).background(AuraDockColors.Surface)
+                modifier = Modifier.fillMaxWidth().frosted()
                     .clickable(onClick = onSendTestEvents).padding(AuraDockSpacing.md),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Send test events", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
-                Text(text = "dev environment", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+                Text(text = "Send test events", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
+                Text(text = "dev environment", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
             }
         }
         if (summary == null) {
-            Text(text = "Loading…", color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary, modifier = Modifier.padding(horizontal = AuraDockSpacing.sm))
+            Text(text = "Loading…", color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary, modifier = Modifier.padding(horizontal = AuraDockSpacing.sm))
         } else {
             Metric(
                 title = "Activated within 24 h",
@@ -76,15 +79,15 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
                 lines = listOf("${summary.dockedDays} of $DOCKED_DAYS_WINDOW days")
             )
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AuraDockRadii.card)).background(AuraDockColors.Surface).padding(AuraDockSpacing.md),
+                modifier = Modifier.fillMaxWidth().frosted().padding(AuraDockSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
             ) {
-                Text(text = "Events (${summary.total})", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
-                if (summary.counts.isEmpty()) Text(text = "None yet.", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+                Text(text = "Events (${summary.total})", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
+                if (summary.counts.isEmpty()) Text(text = "None yet.", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
                 summary.counts.forEach { (name, count) ->
                     Row(modifier = Modifier.fillMaxWidth()) {
-                        Text(text = name, style = AuraDockTypography.Meta, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-                        Text(text = count.toString(), style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+                        Text(text = name, style = AuraDockTypography.Meta, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                        Text(text = count.toString(), style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
                     }
                 }
             }
@@ -95,13 +98,13 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
 @Composable
 private fun Metric(title: String, value: String, lines: List<String>) {
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(AuraDockRadii.card)).background(AuraDockColors.Surface).padding(AuraDockSpacing.md),
+        modifier = Modifier.fillMaxWidth().frosted().padding(AuraDockSpacing.md),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)
     ) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-            Text(text = value, style = AuraDockTypography.Section, color = if (value == "Yes") AuraDockColors.Accent else AuraDockColors.OnSurfaceVariant)
+            Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+            Text(text = value, style = AuraDockTypography.Section, color = if (value == "Yes") AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
         }
-        lines.forEach { Text(text = it, style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant) }
+        lines.forEach { Text(text = it, style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary) }
     }
 }

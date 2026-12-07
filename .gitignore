@@ -33,3 +33,6 @@ dist/
 
 # Raw device captures from the 0.3.4 test runs (no doc links to them)
 docs/specs/0.3.4/screenshots/
+
+# A mockup background that is not to be committed
+docs/design/backgrounds/auradock_bg_dotmatrix_blue.png

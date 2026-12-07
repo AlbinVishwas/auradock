@@ -21,7 +21,7 @@ import javax.inject.Singleton
  * The user's chosen dock template, saved to the phone so it survives restarts.
  *
  * It is stored in SharedPreferences, Android's tiny key/value file for app settings: one entry,
- * "dock_template" = the enum name (for example "MINIMAL"). On creation we read it back into [selected]; every
+ * "dock_template" = the enum name (for example "FOCUS"). On creation we read it back into [selected]; every
  * [select] updates [selected] (so every screen reacts at once) and writes it to the file. As a singleton, the
  * app and the screensaver share the same instance and always agree.
  */

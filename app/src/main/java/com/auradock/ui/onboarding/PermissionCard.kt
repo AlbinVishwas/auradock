@@ -1,5 +1,7 @@
 package com.auradock.ui.onboarding
 
+import androidx.compose.foundation.border
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,7 +60,7 @@ fun PermissionCard(
     granted: Boolean,
     onAllow: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = AuraDockColors.Surface,
+    containerColor: Color = AuraDockUi.SurfaceRaised,
     onSkip: (() -> Unit)? = null,
     skipped: Boolean = false,
     /** The Setup page's version: a status line under the reason, and "Manage" instead of the round check once allowed. */
@@ -69,27 +71,28 @@ fun PermissionCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(AuraDockRadii.row))
             .background(containerColor)
+            .border(AuraDockUi.HairlineWidth, AuraDockUi.Hairline, RoundedCornerShape(AuraDockRadii.row))
             .padding(start = AuraDockSpacing.md, end = AuraDockSpacing.smd + AuraDockSpacing.xxs, top = AuraDockSpacing.smd + AuraDockSpacing.xxs, bottom = AuraDockSpacing.smd + AuraDockSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
         Box(
-            modifier = Modifier.size(AuraDockSizes.iconDisc).clip(RoundedCornerShape(AuraDockRadii.iconTile)).background(AuraDockColors.IconTile),
+            modifier = Modifier.size(AuraDockSizes.iconDisc).clip(RoundedCornerShape(AuraDockRadii.iconTile)).background(AuraDockUi.Hairline),
             contentAlignment = Alignment.Center
         ) {
-            Icon(permission.icon, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.tileIcon))
+            Icon(permission.icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.tileIcon))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = permission.title, style = AuraDockTypography.RowTitle, color = AuraDockColors.OnBackground)
-            Text(text = permission.why, style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
-            Text(text = permission.trust, style = AuraDockTypography.RowCaption, color = AuraDockColors.Tertiary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+            Text(text = permission.title, style = AuraDockTypography.RowTitle, color = AuraDockUi.TextPrimary)
+            Text(text = permission.why, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+            Text(text = permission.trust, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextTertiary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
             if (showStatus) {
                 Row(modifier = Modifier.padding(top = AuraDockSpacing.sm - AuraDockSpacing.xxs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-                    if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.statusIcon))
+                    if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
                     Text(
                         text = if (granted) "Allowed" else "Not allowed",
                         style = AuraDockTypography.SmallBadge,
-                        color = if (granted) AuraDockColors.OnBackground else AuraDockColors.Accent
+                        color = if (granted) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary
                     )
                 }
             }
@@ -101,16 +104,16 @@ fun PermissionCard(
                     .clickable(role = Role.Button, onClick = onAllow)
                     .padding(horizontal = AuraDockSpacing.smd - AuraDockSpacing.xxs),
                 contentAlignment = Alignment.Center
-            ) { Text(text = "Manage", style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant) }
+            ) { Text(text = "Manage", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary) }
         } else if (granted) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm - AuraDockSpacing.xxs)) {
-                Box(Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(AuraDockColors.Field), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
+                Box(Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(AuraDockUi.Hairline), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
                 }
-                Text(text = "Allowed", style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant)
+                Text(text = "Allowed", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary)
             }
         } else if (skipped) {
-            Text(text = "Skipped", style = AuraDockTypography.RowCaption, color = AuraDockColors.Tertiary)
+            Text(text = "Skipped", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextTertiary)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
                 if (onSkip != null) {
@@ -120,17 +123,17 @@ fun PermissionCard(
                             .clickable(role = Role.Button, onClick = onSkip)
                             .padding(horizontal = AuraDockSpacing.sm),
                         contentAlignment = Alignment.Center
-                    ) { Text(text = "Skip", style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant) }
+                    ) { Text(text = "Skip", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary) }
                 }
                 Box(
                     modifier = Modifier
                         .heightIn(min = AuraDockSizes.smallPill)
                         .clip(RoundedCornerShape(AuraDockSizes.smallPill / 2))
-                        .background(AuraDockColors.QuietPill)
+                        .background(AuraDockUi.Hairline)
                         .clickable(role = Role.Button, onClick = onAllow)
                         .padding(horizontal = AuraDockSpacing.md),
                     contentAlignment = Alignment.Center
-                ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockColors.OnBackground) }
+                ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockUi.TextPrimary) }
             }
         }
     }

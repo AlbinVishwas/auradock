@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,8 +86,8 @@ fun UndockSummaryCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(AuraDockColors.SurfaceRaised)
-                .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                .background(AuraDockUi.SurfaceRaised)
+                .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
                 .padding(AuraDockSpacing.mdl),
             verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
         ) {
@@ -95,7 +96,7 @@ fun UndockSummaryCard(
                     modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = ::next),
                     verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
                 ) {
-                    Text(text = "Focus session", style = AuraDockTypography.Caption, color = AuraDockColors.Tertiary)
+                    Text(text = "Focus session", style = AuraDockTypography.Caption, color = AuraDockUi.TextTertiary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
                         Stat(formatFocusTime(summary.durationMs), "focused", Modifier.weight(1.4f))
                         Stat(summary.tasksCompleted.toString(), tasksDoneLabel(summary.tasksCompleted), Modifier.weight(1f))
@@ -128,7 +129,7 @@ private fun TomorrowStep(nowMillis: Long, onSave: (title: String, dueAt: Long?) 
         Unit
     }
 
-    Text(text = "Tomorrow's top task?", style = AuraDockTypography.SheetTitle, color = AuraDockColors.OnBackground)
+    Text(text = "Tomorrow's top task?", style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
     AuraTextField(value = title, onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it }, hint = "One task", onDone = { save() })
     TimeChip(
         label = if (hasTime) formatChipTime(hour, minute, is24Hour) else "No time",
@@ -150,17 +151,17 @@ private fun TimeChip(label: String, active: Boolean, onClick: () -> Unit, onClea
         Row(
             modifier = Modifier
                 .clip(RoundedCornerShape(AuraDockRadii.pill))
-                .background(AuraDockColors.Field)
+                .background(AuraDockUi.Hairline)
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
         ) {
-            Icon(Icons.Outlined.Schedule, contentDescription = null, tint = AuraDockColors.OnSurfaceVariant, modifier = Modifier.size(AuraDockSizes.iconSmall))
-            Text(text = label, style = AuraDockTypography.Secondary, color = if (active) AuraDockColors.OnBackground else AuraDockColors.OnSurfaceVariant)
+            Icon(Icons.Outlined.Schedule, contentDescription = null, tint = AuraDockUi.TextSecondary, modifier = Modifier.size(AuraDockSizes.iconSmall))
+            Text(text = label, style = AuraDockTypography.Secondary, color = if (active) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
         }
         if (onClear != null) {
-            Text(text = "Remove", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.clickable(role = Role.Button, onClick = onClear).padding(AuraDockSpacing.sm))
+            Text(text = "Remove", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary, modifier = Modifier.clickable(role = Role.Button, onClick = onClear).padding(AuraDockSpacing.sm))
         }
     }
 }
@@ -173,7 +174,7 @@ private fun formatChipTime(hour: Int, minute: Int, is24Hour: Boolean): String =
 @Composable
 private fun Stat(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
-        Text(text = value, style = AuraDockTypography.SummaryValue, color = AuraDockColors.OnBackground, maxLines = 1)
-        Text(text = label, style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+        Text(text = value, style = AuraDockTypography.SummaryValue, color = AuraDockUi.TextPrimary, maxLines = 1)
+        Text(text = label, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
     }
 }

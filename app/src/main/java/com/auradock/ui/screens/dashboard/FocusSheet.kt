@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,14 +31,14 @@ fun FocusSheet(endsAtMs: Long?, nowMs: Long, onStart: (minutes: Int) -> Unit, on
         Text(
             text = "Focus",
             style = AuraDockTypography.SheetTitle,
-            color = AuraDockColors.OnBackground,
+            color = AuraDockUi.TextPrimary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)
         )
         if (running) {
-            Text(text = focusRowText(endsAtMs, nowMs), style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = focusRowText(endsAtMs, nowMs), style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             QuietPill(text = "End focus", onClick = onEnd)
         } else {
-            Text(text = "Do Not Disturb for a set time. Your VIPs still ring.", style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Do Not Disturb for a set time. Your VIPs still ring.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
                 FocusSessionMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
             }

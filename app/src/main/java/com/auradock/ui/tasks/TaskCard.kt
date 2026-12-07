@@ -1,5 +1,7 @@
 package com.auradock.ui.tasks
 
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -77,20 +79,19 @@ fun TaskCard(
     val settling = rememberSettlingDone(tasks)
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(AuraDockRadii.card))
-            .background(AuraDockColors.Surface)
+            .frosted()
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = AuraDockSpacing.mdl, bottom = AuraDockSpacing.sm)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Text(text = "Today", style = AuraDockTypography.Section, color = AuraDockColors.OnBackground)
-            if (tasks != null && tasks.isNotEmpty()) Text(text = "$left left", style = AuraDockTypography.Meta, color = AuraDockColors.Tertiary)
+            Text(text = "Today", style = AuraDockTypography.Section, color = AuraDockUi.TextPrimary)
+            if (tasks != null && tasks.isNotEmpty()) Text(text = "$left left", style = AuraDockTypography.Meta, color = AuraDockUi.TextTertiary)
         }
         if (intention != null) IntentionRow(intention, onToggleIntention, divider = false)
         if (tasks != null && tasks.isEmpty()) {
             Text(
                 text = "Nothing planned.\nEnjoy the quiet.",
                 style = AuraDockTypography.EmptyState,
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 modifier = Modifier.padding(top = AuraDockSpacing.xl - AuraDockSpacing.xs, bottom = AuraDockSpacing.lg - AuraDockEmptyDay.TodayBottomTrim)
             )
         } else if (tasks != null) {
@@ -124,11 +125,11 @@ private fun IntentionRow(intention: IntentionLine, onToggle: (Boolean) -> Unit, 
         Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
             CheckCircle(done = intention.done, highlight = false, onClick = { if (!intention.done) tick(); onToggle(!intention.done) })
             Column(modifier = Modifier.weight(1f).padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs)) {
-                Text(text = "The one thing", style = AuraDockTypography.Caption, color = AuraDockColors.Tertiary)
-                StrikeText(text = intention.text, struck = intention.done, style = AuraDockTypography.Body, color = AuraDockColors.OnBackground)
+                Text(text = "The one thing", style = AuraDockTypography.Caption, color = AuraDockUi.TextTertiary)
+                StrikeText(text = intention.text, struck = intention.done, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
             }
         }
-        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockColors.RowDivider))
+        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
     }
 }
 
@@ -136,16 +137,16 @@ private fun IntentionRow(intention: IntentionLine, onToggle: (Boolean) -> Unit, 
 @Composable
 private fun AddRow(onAdd: () -> Unit, divider: Boolean) {
     Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onAdd)) {
-        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockColors.RowDivider))
+        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md - AuraDockSpacing.xxs)
         ) {
             Box(Modifier.size(AuraDockSizes.icon), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Add, contentDescription = null, tint = AuraDockColors.OnSurfaceVariant, modifier = Modifier.size(AuraDockSizes.tileIcon))
+                Icon(Icons.Outlined.Add, contentDescription = null, tint = AuraDockUi.TextSecondary, modifier = Modifier.size(AuraDockSizes.tileIcon))
             }
-            Text(text = "Add", style = AuraDockTypography.Body, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Add", style = AuraDockTypography.Body, color = AuraDockUi.TextSecondary)
         }
     }
 }
@@ -182,15 +183,17 @@ private fun TaskRow(
             // Only drawn while the row is being swiped, so it never peeks out from behind a resting row.
             if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                 Box(
-                    modifier = Modifier.fillMaxSize().background(AuraDockColors.Inactive).padding(end = AuraDockSpacing.mdl),
+                    modifier = Modifier.fillMaxSize().background(AuraDockUi.Hairline).padding(end = AuraDockSpacing.mdl),
                     contentAlignment = Alignment.CenterEnd
-                ) { Text(text = "Delete", color = AuraDockColors.OnBackground, style = AuraDockTypography.Caption) }
+                ) { Text(text = "Delete", color = AuraDockUi.TextPrimary, style = AuraDockTypography.Caption) }
             }
         }
     ) {
         val highlight = overdue && !task.done
-        Column(modifier = Modifier.fillMaxWidth().background(AuraDockColors.Surface)) {
-            if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockColors.RowDivider))
+        // Opaque only while swiped (it has to cover "Delete"); at rest the frosted card shows through.
+        val swiped = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart
+        Column(modifier = Modifier.fillMaxWidth().background(if (swiped) AuraDockUi.SurfaceRaised else androidx.compose.ui.graphics.Color.Transparent)) {
+            if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
             Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
                 CheckCircle(done = task.done, highlight = highlight, onClick = { if (!task.done) tick(); onToggle() })
                 Column(
@@ -199,18 +202,18 @@ private fun TaskRow(
                         .clickable(onClick = onEdit)
                         .padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs)
                 ) {
-                    StrikeText(text = task.title, struck = task.done, style = AuraDockTypography.Body, color = AuraDockColors.OnBackground)
+                    StrikeText(text = task.title, struck = task.done, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
                     if (highlight && dueLabel != null) {
                         Text(
                             text = "Overdue · $dueLabel",
                             style = AuraDockTypography.Caption,
-                            color = AuraDockColors.Overdue,
+                            color = AuraDockUi.TextPrimary,
                             modifier = Modifier.padding(top = AuraDockSpacing.xxs + AuraDockSpacing.hairline)
                         )
                     }
                 }
                 if (!highlight && dueLabel != null && !task.done) {
-                    Text(text = dueLabel, style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+                    Text(text = dueLabel, style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
                 }
             }
         }
@@ -221,14 +224,14 @@ private fun TaskRow(
 @Composable
 private fun CheckCircle(done: Boolean, highlight: Boolean, onClick: () -> Unit) {
     val fill by animateColorAsState(
-        targetValue = if (done) AuraDockColors.DoneCircle else androidx.compose.ui.graphics.Color.Transparent,
+        targetValue = if (done) AuraDockUi.Hairline else androidx.compose.ui.graphics.Color.Transparent,
         animationSpec = AuraDockMotion.tween(AuraDockMotion.Check),
         label = "checkFill"
     )
     val tick by animateFloatAsState(if (done) 1f else 0f, AuraDockMotion.tween(AuraDockMotion.Check), label = "checkTick")
     val ring = when {
-        done -> AuraDockColors.DoneCircle
-        highlight -> AuraDockColors.Overdue
+        done -> AuraDockUi.Hairline
+        highlight -> AuraDockUi.TextPrimary
         else -> AuraDockColors.Outline
     }
     Box(
@@ -246,7 +249,7 @@ private fun CheckCircle(done: Boolean, highlight: Boolean, onClick: () -> Unit) 
             if (tick > 0f) Icon(
                 Icons.Rounded.Check,
                 contentDescription = null,
-                tint = AuraDockColors.OnBackground.copy(alpha = tick),
+                tint = AuraDockUi.TextPrimary.copy(alpha = tick),
                 modifier = Modifier.size(AuraDockSizes.allowedCheckIcon)
             )
         }

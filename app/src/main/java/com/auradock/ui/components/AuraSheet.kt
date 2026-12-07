@@ -1,8 +1,10 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
@@ -96,7 +98,8 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                         }
                     )
                     .clip(RoundedCornerShape(topStart = AuraDockRadii.sheet, topEnd = AuraDockRadii.sheet))
-                    .background(AuraDockColors.SurfaceRaised)
+                    .background(AuraDockUi.SurfaceRaised)
+                    .border(AuraDockUi.HairlineWidth, AuraDockUi.Hairline, RoundedCornerShape(topStart = AuraDockRadii.sheet, topEnd = AuraDockRadii.sheet))
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(start = AuraDockSpacing.lg, end = AuraDockSpacing.lg, top = AuraDockSpacing.smd, bottom = AuraDockSpacing.xl + AuraDockSpacing.sm),

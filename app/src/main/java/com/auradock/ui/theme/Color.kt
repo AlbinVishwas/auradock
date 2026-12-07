@@ -205,36 +205,18 @@ object AuraDockColors {
     val DockOverdue = AuraDockPalette.Coral
     /** The "6 held · 2 through" caption: one step quieter than the notification strip. */
     val HeldCaption = DockTextTertiaryDay // the "held · through" caption: dock text (0.3.6)
-    val HeldCaptionDim = AuraDockPalette.Inactive
 
     /** The line that shows how long this focus session has gone on: quiet greys, never coral. */
     val SessionFill = AuraDockPalette.Tertiary
     val SessionTrack = AuraDockPalette.Outline.copy(alpha = 0.4f)
 
-    /** The same line on Minimal, which is dimmed for OLED: one step darker. */
-    val SessionFillDim = AuraDockPalette.Outline
-    val SessionTrackDim = AuraDockPalette.Inactive.copy(alpha = 0.6f)
-    val DockDivider = AuraDockPalette.Inactive
 
     /** The quiet lines under the clock (morning intention, next meeting, pick up): grey, with the ring and the done state a step quieter. */
     val DockLine = DockTextSecondaryDay
     val DockLineDone = AuraDockPalette.Outline
     val DockLineRing = AuraDockPalette.Outline
-    val DockLineDim = AuraDockPalette.Outline
-    val DockLineDoneDim = AuraDockPalette.Inactive
-    val DockLineRingDim = AuraDockPalette.Inactive
-    /** Minimal: OLED-dim grey digits. */
-    val DimDigits = AuraDockPalette.Outline
-    val DimColon = AuraDockPalette.Inactive
-    val DimLabel = AuraDockPalette.Inactive
-    /** Minimal's colon in a picked accent: the accent at this opacity, about as quiet as [DimColon]. */
-    const val DimAccentAlpha = 0.3f
-    /** Minimal's stretched digits in a picked or default accent: the accent at this opacity, and its date and temperature column in this grey. */
-    const val DimStretchAlpha = 0.45f
-    val DimStretchColumn = AuraDockPalette.Inactive
     /** The notification strip: grey, quieter than anything else. */
     val StripText = DockTextTertiaryDay
-    val StripTextDim = AuraDockPalette.Inactive
 
     // StandBy edit mode and page dots (STANDBY_BUILDS shared rules and Build 1). After the dock text tones, which they use.
     /** Edit mode: the ground lifts from black to this behind the face card. */

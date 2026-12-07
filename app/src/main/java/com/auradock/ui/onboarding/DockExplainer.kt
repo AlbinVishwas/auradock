@@ -1,5 +1,6 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockIllustration
 import com.auradock.ui.theme.AuraDockSpacing
@@ -56,12 +57,12 @@ fun DockAnimation(modifier: Modifier = Modifier) {
             Crossfade(targetState = frame, animationSpec = AuraDockMotion.tween(AuraDockMotion.Slow), label = "dockFrame") { shown ->
                 Box(Modifier.fillMaxWidth().height(AuraDockIllustration.height), contentAlignment = Alignment.Center) {
                     Canvas(Modifier.fillMaxWidth().height(AuraDockIllustration.height)) { drawFrame(shown, ring.value) }
-                    if (shown == 2) Text("10:42", color = AuraDockColors.OnBackground, style = AuraDockTypography.IllustrationClock)
+                    if (shown == 2) Text("10:42", color = AuraDockUi.TextPrimary, style = AuraDockTypography.IllustrationClock)
                 }
             }
         }
         Crossfade(targetState = frame, animationSpec = AuraDockMotion.tween(AuraDockMotion.Slow), label = "dockCaption") {
-            Text(CAPTIONS[it], style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+            Text(CAPTIONS[it], style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
         }
     }
 }
@@ -95,7 +96,7 @@ private fun DrawScope.drawFrame(frame: Int, ringProgress: Float) {
             val ringSize = AuraDockIllustration.ring.toPx()
             val ringTopLeft = Offset(size.width / 2 - ringSize / 2, top + phoneH / 2 - ringSize / 2)
             drawArc(AuraDockColors.IllustrationRingTrack, 0f, 360f, false, ringTopLeft, Size(ringSize, ringSize), style = Stroke(AuraDockIllustration.ringStroke.toPx()))
-            drawArc(AuraDockColors.Accent, -90f, 360f * ringProgress, false, ringTopLeft, Size(ringSize, ringSize), style = Stroke(AuraDockIllustration.ringStroke.toPx(), cap = StrokeCap.Round))
+            drawArc(AuraDockUi.AccentCoral, -90f, 360f * ringProgress, false, ringTopLeft, Size(ringSize, ringSize), style = Stroke(AuraDockIllustration.ringStroke.toPx(), cap = StrokeCap.Round))
         }
         else -> drawRoundRect(AuraDockColors.Background, screenTopLeft, screenSize, screenRadius) // the dock; the clock is drawn on top
     }
@@ -115,13 +116,13 @@ fun DockExplainer(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
         if (showTitle) {
-            Text("Dock it, and AuraDock appears", color = AuraDockColors.OnBackground, style = AuraDockTypography.ScreenTitle)
+            Text("Dock it, and AuraDock appears", color = AuraDockUi.TextPrimary, style = AuraDockTypography.ScreenTitle)
         }
         Text(
             text = "Place your phone sideways on a charger. When the screen times out, AuraDock takes over automatically. " +
                 "Upright or lying flat? It stays out of the way.",
             style = AuraDockTypography.Secondary,
-            color = AuraDockColors.OnSurfaceVariant
+            color = AuraDockUi.TextSecondary
         )
         DockAnimation()
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
@@ -129,14 +130,14 @@ fun DockExplainer(
                 text = if (screensaverSelected) "✓ AuraDock is your screensaver" else "Choose AuraDock as screensaver",
                 onClick = onChooseScreensaver
             )
-            Text("Select AuraDock in the list.", style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+            Text("Select AuraDock in the list.", style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
             QuietPill(text = "Set screen timeout", onClick = onSetScreenTimeout)
             Text(
                 "A shorter timeout, like 30 seconds, makes AuraDock appear faster.",
                 style = AuraDockTypography.Caption,
-                color = AuraDockColors.OnSurfaceVariant
+                color = AuraDockUi.TextSecondary
             )
         }
     }

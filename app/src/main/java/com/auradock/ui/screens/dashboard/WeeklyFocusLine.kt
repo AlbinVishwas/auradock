@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -33,9 +34,9 @@ fun WeeklyFocusLine(weekly: WeeklyFocus, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
     ) {
         if (weekly.isEmpty) {
-            Text(text = "Dock your phone to start a focus session.", style = AuraDockTypography.Secondary, color = AuraDockColors.Tertiary)
+            Text(text = "Dock your phone to start a focus session.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextTertiary)
         } else {
-            Text(text = "${formatFocusTime(weekly.totalMillis)} focused this week", style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "${formatFocusTime(weekly.totalMillis)} focused this week", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             WeekBars(weekly.perDayMillis)
         }
     }
@@ -55,9 +56,9 @@ private fun WeekBars(perDayMillis: List<Long>) {
         perDayMillis.forEachIndexed { i, value ->
             val height = if (value <= 0L) AuraDockSizes.weekBarEmpty.toPx() else min + (max - min) * (value.toFloat() / widest)
             val color = when {
-                value <= 0L -> AuraDockColors.Inactive
-                i == perDayMillis.lastIndex -> AuraDockColors.Accent
-                else -> AuraDockColors.Tertiary
+                value <= 0L -> AuraDockUi.Hairline
+                i == perDayMillis.lastIndex -> AuraDockUi.TextPrimary
+                else -> AuraDockUi.TextTertiary
             }
             drawRoundRect(color, Offset(i * (barWidth + gap), max - height), Size(barWidth, height), CornerRadius(barWidth / 2f))
         }

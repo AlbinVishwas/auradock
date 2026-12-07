@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,5 +22,5 @@ fun BackArrow(modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     Box(
         modifier = modifier.size(AuraDockSizes.touchTarget).clickable(role = Role.Button) { if (onBack != null) onBack() else dispatcher?.onBackPressed() },
         contentAlignment = Alignment.Center
-    ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.icon)) }
+    ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.icon)) }
 }

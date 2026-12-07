@@ -74,7 +74,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.weather.WeatherIcon
-import com.auradock.ui.widgets.ClockWidget
 import com.auradock.weather.Weather
 import com.auradock.weather.conditionLine
 import com.auradock.weather.temperatureLabel
@@ -200,19 +199,7 @@ fun DockContent(
                 settling = settling,
                 onToggle = onToggle
             )
-            // Minimal: the stretched digits of Digital, dimmed for OLED night use.
-            DockTemplate.MINIMAL -> {
-                val use24Hour = DateFormat.is24HourFormat(LocalContext.current)
-                DigitalClock(
-                    timeMillis = state.timeMillis,
-                    use24Hour = use24Hour,
-                    accent = state.accents.of(template).light,
-                    column = digitalColumn(state.timeMillis, state.weather?.temperatureC, state.nextAlarmMillis, use24Hour, zone),
-                    dimmed = true
-                )
-            }
             DockTemplate.FOCUS -> SafeZone { FocusLayout(state, settling, onToggle, accentColor) }
-            DockTemplate.PRODUCTIVITY -> SafeZone { ProductivityLayout(state, settling, onToggle, state.accents.picked(template)?.tone(0)) }
             DockTemplate.CLASSIC -> SafeZone { ClassicLayout(state, accentColor) }
         }
         }
@@ -220,7 +207,6 @@ fun DockContent(
         if (state.intentionPrompt == null && !splitEditing && template != DockTemplate.SPLIT) {
             DockLineStack(
                 lines = state.lines,
-                dimmed = template == DockTemplate.MINIMAL,
                 actions = actions.lines,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = linesBottom)
             )
@@ -234,7 +220,6 @@ fun DockContent(
         if (bottomCaption == null) state.session?.let {
             SessionLine(
                 elapsedMillis = state.timeMillis - it.startedAt,
-                dimmed = template == DockTemplate.MINIMAL,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.sessionLineBottom)
             )
         }
@@ -243,7 +228,6 @@ fun DockContent(
             items = if (ownStrip) emptyList() else state.notifications,
             showText = state.showMessageText,
             caption = if (ownStrip) null else caption,
-            dimmed = template == DockTemplate.MINIMAL,
             // A tap opens the newest one's details, only when message text is allowed; otherwise the row takes no taps.
             onTap = actions.onStripTap?.takeIf { state.showMessageText },
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -395,7 +379,7 @@ private fun FocusLine(label: String, text: String, labelColor: Color = AuraDockC
 }
 
 /**
- * The Focus task: a small grey label, then the tick circle and the text (struck once ticked). As in Productivity, the whole line, at least
+ * The Focus task: a small grey label, then the tick circle and the text (struck once ticked). The whole line, at least
  * 48 dp high, takes the tap and the circle itself takes none; the line takes taps only.
  */
 @Composable
@@ -455,149 +439,6 @@ private data class DockDate(val weekday: String, val month: String, val day: Str
                 monthShort = DateTimeFormatter.ofPattern("MMM", locale).format(t).trimEnd('.')
             )
         }
-    }
-}
-
-/**
- * Productivity: the clock and weather on the left; on the right, up to three of today's open tasks ("+N more" for the
- * rest) and up to three upcoming events. Only text and one hairline on black, so nothing stays lit as a big block on an OLED.
- */
-@Composable
-private fun ProductivityLayout(state: DockUiState, settling: Set<Long>, onToggle: ((TaskEntity) -> Unit)?, accent: Color?) {
-    val context = LocalContext.current
-    val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
-    val shownTasks = dockTaskOrder(state.tasks, state.timeMillis, settling).take(PRODUCTIVITY_TASKS)
-    val moreTasks = priorityOrder(state.tasks, state.timeMillis).size - shownTasks.count { !it.done }
-    val events = upcomingEvents(state.events, state.timeMillis).take(PRODUCTIVITY_EVENTS)
-
-    Row(modifier = Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-        Column(
-            modifier = Modifier.weight(0.42f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(AuraDockDockLayout.listGap, Alignment.CenterVertically)
-        ) {
-            ClockWidget(timeMillis = state.timeMillis, accent = accent)
-            WeatherBlock(state.weather)
-        }
-
-        // one thin line between the two halves
-        Box(Modifier.padding(horizontal = AuraDockDockLayout.columnGap).width(AuraDockSizes.line).fillMaxHeight(0.7f).background(AuraDockColors.DockDivider))
-
-        Column(
-            modifier = Modifier.weight(0.58f),
-            verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xxs, Alignment.CenterVertically)
-        ) {
-            SectionLabel("Today")
-            if (shownTasks.isEmpty()) {
-                QuietLine("Nothing left to do")
-            } else {
-                shownTasks.forEach { task ->
-                    TaskLine(
-                        title = task.title,
-                        due = task.dueAt?.let { timeFormat.format(Date(it)) },
-                        overdue = isOverdue(task, state.timeMillis),
-                        done = task.done,
-                        onToggle = onToggle?.let { toggle -> { toggle(task) } }
-                    )
-                }
-                if (moreTasks > 0) QuietLine("+$moreTasks more")
-            }
-
-            Spacer(Modifier.height(AuraDockSpacing.smd))
-            SectionLabel("Up next")
-            if (events.isEmpty()) {
-                QuietLine("No more events today")
-            } else {
-                events.forEach { event ->
-                    EventLine(time = timeFormat.format(Date(event.startTime)), title = event.title)
-                }
-            }
-        }
-    }
-}
-
-private const val PRODUCTIVITY_TASKS = 3
-private const val PRODUCTIVITY_EVENTS = 3
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(text = dockCaps(text), color = AuraDockColors.DockLabel, style = AuraDockTypography.DockLabel)
-}
-
-@Composable
-private fun QuietLine(text: String) {
-    Text(text = text, color = AuraDockColors.DockLabel, style = AuraDockTypography.DockSecondary, modifier = Modifier.padding(vertical = AuraDockSpacing.xxs))
-}
-
-/**
- * A task row: the tick circle, the title (struck once ticked) and its due time on the right (coral once it is overdue). The whole row, at
- * least 48 dp high, takes the tap (the circle itself takes none, so no two targets overlap); the row takes taps only.
- */
-@Composable
-private fun TaskLine(title: String, due: String?, overdue: Boolean, done: Boolean, onToggle: (() -> Unit)?) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = AuraDockSizes.touchTarget)
-            .then(
-                if (onToggle == null) Modifier
-                else Modifier.toggleable(
-                    value = done,
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    role = Role.Checkbox,
-                    onValueChange = { onToggle() }
-                )
-            )
-    ) {
-        DockTaskCheck(
-            done = done,
-            overdue = overdue,
-            size = AuraDockDockLayout.taskRing,
-            stroke = AuraDockDockLayout.strokeRing,
-            checkSize = AuraDockDockLayout.taskRingCheck,
-            overdueColor = AuraDockColors.DockOverdue,
-            onClick = null,
-            tapArea = AuraDockDockLayout.taskRing
-        )
-        Spacer(Modifier.width(AuraDockDockLayout.taskRingGap))
-        StrikeText(
-            text = title,
-            struck = done,
-            style = AuraDockTypography.DockTask,
-            color = AuraDockColors.DockText,
-            maxLines = 1,
-            modifier = Modifier.weight(1f, fill = false)
-        )
-        if (due != null) {
-            Spacer(Modifier.width(AuraDockDockLayout.taskRingGap))
-            Text(text = due, color = if (overdue) AuraDockColors.DockOverdue else AuraDockColors.DockSecondary, style = AuraDockTypography.DockSecondary)
-        }
-    }
-}
-
-@Composable
-private fun EventLine(time: String, title: String) {
-    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(vertical = AuraDockSizes.line)) {
-        Text(text = time, color = AuraDockColors.DockSecondary, style = AuraDockTypography.DockSecondary, modifier = Modifier.width(AuraDockDockLayout.timeColumn))
-        Text(text = title, color = AuraDockColors.DockText, style = AuraDockTypography.DockBody, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** Icon and temperature with the condition under it, or a quiet dash. */
-@Composable
-private fun WeatherBlock(weather: Weather?) {
-    if (weather == null) {
-        Text(text = "—", color = AuraDockColors.DockLabel, style = AuraDockTypography.DockTemperature)
-        return
-    }
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.weatherGap)) {
-            WeatherIcon(weather.condition.icon, AuraDockColors.DockSecondary, size = AuraDockDockLayout.weatherIcon)
-            Text(text = temperatureLabel(weather.temperatureC), color = AuraDockColors.DockText, style = AuraDockTypography.DockTemperature)
-        }
-        Text(text = conditionLine(weather), color = AuraDockColors.DockSecondary, style = AuraDockTypography.DockCondition)
     }
 }
 

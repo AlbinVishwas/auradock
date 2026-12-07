@@ -8,8 +8,6 @@ enum class DockTemplate(val label: String, val description: String, val shows: S
     SOLAR("Solar", "A soft gradient that follows the sun where you are.", "Time, sun or moon", "Feeling the time of day"),
     CLASSIC("Classic", "A huge date, with your city, the temperature and the high and low.", "Date, city, temperature", "A glance at the day"),
     FOCUS("Focus", "Giant digits, your next event and top task.", "Time, next event, top task", "Working at a desk"),
-    MINIMAL("Minimal", "The same tall digits, dimmed for OLED at night.", "Time, dimmed", "The bedside at night"),
-    PRODUCTIVITY("Productivity", "Clock, tasks, events and weather.", "Time, tasks, events, weather", "Planning the day"),
     WORLD("World", "A dotted map with day and night, and your time.", "Time, map, up to two more cities", "Keeping in touch across time zones"),
     SPLIT("Split", "Two halves, each its own stack of widgets.", "Dial, month, weather, tasks and more", "Making the dock your own");
 
@@ -17,7 +15,7 @@ enum class DockTemplate(val label: String, val description: String, val shows: S
         val default = BOLD
 
         /** Templates the gallery offers, Bold first, then the StandBy faces (Build 2), then the older ones; Split last. */
-        private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, MINIMAL, PRODUCTIVITY, WORLD, SPLIT)
+        private val all = listOf(BOLD, DIGITAL, ANALOG, SOLAR, CLASSIC, FOCUS, WORLD, SPLIT)
 
         /** The templates on offer. World can be switched off remotely (feature flag `world_template`; on whenever the flag cannot be read). */
         val available: List<DockTemplate>

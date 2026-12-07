@@ -20,7 +20,7 @@ enum class BoldPalette(val label: String, val tones: List<Color>) {
     Pink("Pink", listOf(Color(0xFFFF3D8B), Color(0xFFFF7AB0))),
     Mono("Mono", listOf(Color(0xFFEDEDED), Color(0xFFBDBDBD)));
 
-    /** The lightest tone: the stretched-digit faces (Digital, Minimal) draw their time in it, as StandBy's blue digits are the light blue. */
+    /** The lightest tone: the stretched-digit face (Digital) draws their time in it, as StandBy's blue digits are the light blue. */
     val light: Color get() = tones.last()
 
     /** The tone for the [index]th digit. */

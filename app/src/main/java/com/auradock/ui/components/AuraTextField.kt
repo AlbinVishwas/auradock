@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -52,7 +53,7 @@ fun AuraTextField(
             .fillMaxWidth()
             .height(AuraDockSizes.field)
             .clip(shape)
-            .background(AuraDockColors.Field)
+            .background(if (LocalAppUi.current) AuraDockUi.Hairline else AuraDockColors.Field)
             .border(AuraDockSizes.lineThick, if (focused) AuraDockColors.OnBackground else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused },
         decorationBox = { inner ->

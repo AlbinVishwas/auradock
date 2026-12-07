@@ -63,30 +63,30 @@ data class DockLineActions(
 
 /** The stack of [lines], one row each, centred. Draws nothing when there are none. */
 @Composable
-fun DockLineStack(lines: DockLines, dimmed: Boolean, actions: DockLineActions, modifier: Modifier = Modifier) {
+fun DockLineStack(lines: DockLines, actions: DockLineActions, modifier: Modifier = Modifier) {
     if (lines.count == 0) return
     Column(modifier = modifier.widthIn(max = AuraDockDockLayout.lineMaxWidth), horizontalAlignment = Alignment.CenterHorizontally) {
-        lines.resume?.let { ResumeDockLine(it, dimmed) }
-        lines.meeting?.let { MeetingDockLine(it, dimmed) }
-        lines.intention?.let { IntentionDockLine(it, dimmed, actions.onToggleIntention) }
+        lines.resume?.let { ResumeDockLine(it) }
+        lines.meeting?.let { MeetingDockLine(it) }
+        lines.intention?.let { IntentionDockLine(it, actions.onToggleIntention) }
     }
 }
 
 /** The morning intention: a circle and the one thing, quiet. Ticking it strikes it through; it stays, dimmed. */
 @Composable
-fun IntentionDockLine(line: IntentionLine, dimmed: Boolean, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun IntentionDockLine(line: IntentionLine, onToggle: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.heightIn(min = AuraDockDockLayout.lineRow),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.lineGap)
     ) {
-        LineCircle(done = line.done, dimmed = dimmed, onClick = { onToggle(!line.done) })
+        LineCircle(done = line.done, onClick = { onToggle(!line.done) })
         StrikeText(
             text = line.text,
             struck = line.done,
             style = AuraDockTypography.DockLine,
-            color = if (dimmed) AuraDockColors.DockLineDim else AuraDockColors.DockLine,
-            struckColor = if (dimmed) AuraDockColors.DockLineDoneDim else AuraDockColors.DockLineDone,
+            color = AuraDockColors.DockLine,
+            struckColor = AuraDockColors.DockLineDone,
             maxLines = 1
         )
     }
@@ -94,8 +94,8 @@ fun IntentionDockLine(line: IntentionLine, dimmed: Boolean, onToggle: (Boolean) 
 
 /** The circle checkbox of a dock line. */
 @Composable
-private fun LineCircle(done: Boolean, dimmed: Boolean, onClick: () -> Unit) {
-    val ring = if (dimmed) AuraDockColors.DockLineRingDim else AuraDockColors.DockLineRing
+private fun LineCircle(done: Boolean, onClick: () -> Unit) {
+    val ring = AuraDockColors.DockLineRing
     val fill by animateColorAsState(if (done) ring else Color.Transparent, AuraDockMotion.tween(AuraDockMotion.Check), label = "lineFill")
     val tick by animateFloatAsState(if (done) 1f else 0f, AuraDockMotion.tween(AuraDockMotion.Check), label = "lineTick")
     Box(
@@ -122,7 +122,7 @@ private fun LineCircle(done: Boolean, dimmed: Boolean, onClick: () -> Unit) {
  * movement, no sound).
  */
 @Composable
-fun MeetingDockLine(meeting: MeetingCountdown, dimmed: Boolean, modifier: Modifier = Modifier) {
+fun MeetingDockLine(meeting: MeetingCountdown, modifier: Modifier = Modifier) {
     val pulse = rememberInfiniteTransition(label = "meetingPulse")
     val breathing by pulse.animateFloat(
         initialValue = 1f,
@@ -143,7 +143,7 @@ fun MeetingDockLine(meeting: MeetingCountdown, dimmed: Boolean, modifier: Modifi
         Text(
             text = meeting.title,
             style = AuraDockTypography.DockLine,
-            color = if (dimmed) AuraDockColors.DockLineDim else AuraDockColors.DockLine,
+            color = AuraDockColors.DockLine,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)
@@ -154,17 +154,17 @@ fun MeetingDockLine(meeting: MeetingCountdown, dimmed: Boolean, modifier: Modifi
 
 /** "Pick up: <task>": where you left off, for the first half minute of a dock. Quiet grey, no circle, no touch. */
 @Composable
-fun ResumeDockLine(title: String, dimmed: Boolean, modifier: Modifier = Modifier) {
+fun ResumeDockLine(title: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier.heightIn(min = AuraDockDockLayout.lineRow),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.lineGap / 2)
     ) {
-        Text(text = "Pick up:", style = AuraDockTypography.DockLine, color = if (dimmed) AuraDockColors.DockLineDoneDim else AuraDockColors.DockLineDone, maxLines = 1)
+        Text(text = "Pick up:", style = AuraDockTypography.DockLine, color = AuraDockColors.DockLineDone, maxLines = 1)
         Text(
             text = title,
             style = AuraDockTypography.DockLine,
-            color = if (dimmed) AuraDockColors.DockLineDim else AuraDockColors.DockLine,
+            color = AuraDockColors.DockLine,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false)

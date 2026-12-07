@@ -1,5 +1,7 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.theme.AuraDockUi
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -149,7 +151,7 @@ fun OnboardingScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .padding(start = horizontal, end = horizontal, top = fromScreenTop(top), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm))
     ) {
         Column(modifier = Modifier.weight(1f).then(if (step == Step.ANYWHERE) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
@@ -194,14 +196,14 @@ private fun DockPreview(state: OnboardingUiState, actions: OnboardingActions, on
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDone)
     ) {
         DockContent(template = DockTemplate.BOLD, state = state.gallery.dockState)
         BlurIn {
             Text(
                 text = "This is AuraDock",
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 style = AuraDockTypography.Secondary,
                 modifier = Modifier.align(Alignment.TopStart).padding(start = AuraDockSpacing.xl, top = AuraDockSpacing.xl)
             )
@@ -223,10 +225,10 @@ private fun StepContent(step: Step, state: OnboardingUiState, actions: Onboardin
 @Composable
 private fun DockFromAnywhereStep(state: OnboardingUiState, actions: OnboardingActions) {
     Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
-        Text(text = "Start it from anywhere", color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
+        Text(text = "Start it from anywhere", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
         Text(
             text = "Optional. You can turn this on later in Focus settings.",
-            color = AuraDockColors.OnSurfaceVariant,
+            color = AuraDockUi.TextSecondary,
             style = AuraDockTypography.StepBody
         )
         DockFromAnywhereCard(
@@ -241,10 +243,10 @@ private fun DockFromAnywhereStep(state: OnboardingUiState, actions: OnboardingAc
 @Composable
 private fun Welcome(state: OnboardingUiState) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(text = "AuraDock", color = AuraDockColors.OnBackground, style = AuraDockTypography.WelcomeTitle)
+        Text(text = "AuraDock", color = AuraDockUi.TextPrimary, style = AuraDockTypography.WelcomeTitle)
         Text(
             text = "Your phone, calm and useful on the desk",
-            color = AuraDockColors.OnSurfaceVariant,
+            color = AuraDockUi.TextSecondary,
             style = AuraDockTypography.WelcomeSubtitle,
             modifier = Modifier.padding(top = AuraDockSpacing.md).widthIn(max = AuraDockGallery.welcomeSubtitleWidth)
         )
@@ -255,22 +257,22 @@ private fun Welcome(state: OnboardingUiState) {
                 modifier = Modifier
                     .size(AuraDockGallery.deviceWidth, AuraDockGallery.deviceHeight)
                     .clip(device)
-                    .border(AuraDockGallery.deviceBorder, AuraDockColors.SurfaceRaised, device)
-                    .background(AuraDockColors.Background)
+                    .border(AuraDockGallery.deviceBorder, AuraDockUi.SurfaceRaised, device)
+                    .screenBackground()
                     .padding(AuraDockGallery.deviceBorder)
             ) { DockContent(template = DockTemplate.BOLD, state = state.gallery.dockState) }
             Box(
                 Modifier
                     .size(AuraDockGallery.deviceNeckWidth, AuraDockGallery.deviceNeck)
                     .clip(RoundedCornerShape(bottomStart = AuraDockRadii.badge, bottomEnd = AuraDockRadii.badge))
-                    .background(AuraDockColors.SurfaceRaised)
+                    .background(AuraDockUi.SurfaceRaised)
             )
             Box(
                 Modifier
                     .padding(top = AuraDockSpacing.xxs)
                     .size(AuraDockGallery.deviceBaseWidth, AuraDockGallery.deviceBaseHeight)
                     .clip(RoundedCornerShape(AuraDockSpacing.xs))
-                    .background(AuraDockColors.Surface)
+                    .background(AuraDockUi.SurfaceRaised)
             )
         }
     }
@@ -280,10 +282,10 @@ private fun Welcome(state: OnboardingUiState) {
 private fun Screensaver(state: OnboardingUiState) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().padding(top = AuraDockSpacing.sm, bottom = AuraDockSpacing.lg), contentAlignment = Alignment.Center) { ScreensaverIllustration() }
-        Text(text = "Opens on its own", color = AuraDockColors.OnBackground, style = AuraDockTypography.ScreenTitle)
+        Text(text = "Opens on its own", color = AuraDockUi.TextPrimary, style = AuraDockTypography.ScreenTitle)
         Text(
             text = "Charging, sideways on a stand, screen timed out. Three steps to see it work:",
-            color = AuraDockColors.OnSurfaceVariant,
+            color = AuraDockUi.TextSecondary,
             style = AuraDockTypography.StepBody,
             modifier = Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs, bottom = AuraDockSpacing.md)
         )
@@ -301,12 +303,12 @@ private fun ScreensaverIllustration() {
         fun p(v: Float) = v * u
         val line = Stroke(width = p(3f), cap = StrokeCap.Round)
         drawRoundRect(AuraDockColors.Background, Offset(p(44f), p(30f)), Size(p(232f), p(108f)), CornerRadius(p(18f)))
-        drawRoundRect(AuraDockColors.Inactive, Offset(p(44f), p(30f)), Size(p(232f), p(108f)), CornerRadius(p(18f)), style = line)
+        drawRoundRect(AuraDockUi.Hairline, Offset(p(44f), p(30f)), Size(p(232f), p(108f)), CornerRadius(p(18f)), style = line)
         val text = measurer.measure("12:30", style.copy(fontSize = (p(64f) / density).sp))
         drawText(text, topLeft = Offset(p(160f) - text.size.width / 2f, p(105f) - text.firstBaseline))
         val legs = Path().apply { moveTo(p(118f), p(138f)); lineTo(p(100f), p(186f)); moveTo(p(202f), p(138f)); lineTo(p(220f), p(186f)) }
-        drawPath(legs, AuraDockColors.Inactive, style = line)
-        drawRoundRect(AuraDockColors.SurfaceRaised, Offset(p(72f), p(186f)), Size(p(176f), p(10f)), CornerRadius(p(5f)))
+        drawPath(legs, AuraDockUi.Hairline, style = line)
+        drawRoundRect(AuraDockUi.SurfaceRaised, Offset(p(72f), p(186f)), Size(p(176f), p(10f)), CornerRadius(p(5f)))
         val cable = Path().apply { moveTo(p(276f), p(84f)); cubicTo(p(302f), p(84f), p(306f), p(150f), p(294f), p(206f)) }
         drawPath(cable, AuraDockColors.Outline, style = line)
     }

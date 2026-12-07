@@ -8,3 +8,10 @@
 - **Aura** is static on list screens and drifts only where nothing scrolls. It is off with "Remove animations", in red night mode and with battery saver on.
 - **Template count** is 10, from the registry. The inventory found no hidden, legacy or debug templates.
 - Not touched: the dock, any template, any screen (that is the next pass).
+- **No blur pass:** the background layer is one smooth, still gradient, so blurring it changes nothing. API 26 to 30 still gets the more opaque fill.
+- **The glow is a static radial gradient** of `AuraTint`, not the `AuraGlow` shader, on every screen (no drift on onboarding either).
+- **`AuraDockColors` is unchanged** because the dock shares it; app screens point at `AuraDockUi`. Fields, tracks and dividers use `Hairline`, so no new colour was added.
+- **Controls the dock also draws** (`QuietPill`, `AuraTextField`) switch on `LocalAppUi`.
+- **Coral text removed:** "soon", badges, permission status and today's focus bar are cream.
+- Done inline, not one subagent per screen group.
+- **Minimal and Productivity removed** (owner). A phone that had either one picked opens on Bold. Their own code (the dimmed look, the Productivity layout, `ClockWidget`) went with them.

@@ -44,7 +44,12 @@ class TemplateRepositoryTest {
     fun `garbage gives the default`() = assertEquals(DockTemplate.BOLD, parseDockTemplate("NOT_A_TEMPLATE"))
 
     @Test
-    fun `an offered template is restored`() = assertEquals(DockTemplate.MINIMAL, parseDockTemplate("MINIMAL"))
+    fun `an offered template is restored`() = assertEquals(DockTemplate.ANALOG, parseDockTemplate("ANALOG"))
+
+    @Test
+    fun `a removed template falls back to the default`() {
+        listOf("MINIMAL", "PRODUCTIVITY").forEach { assertEquals(DockTemplate.BOLD, parseDockTemplate(it)) }
+    }
 
     @Test
     fun `every template is restored`() {
@@ -52,9 +57,9 @@ class TemplateRepositoryTest {
     }
 
     @Test
-    fun `the gallery offers all ten templates, the StandBy faces after Bold`() =
+    fun `the gallery offers all eight templates, the StandBy faces after Bold`() =
         assertEquals(
-            listOf(DockTemplate.BOLD, DockTemplate.DIGITAL, DockTemplate.ANALOG, DockTemplate.SOLAR, DockTemplate.CLASSIC, DockTemplate.FOCUS, DockTemplate.MINIMAL, DockTemplate.PRODUCTIVITY, DockTemplate.WORLD, DockTemplate.SPLIT),
+            listOf(DockTemplate.BOLD, DockTemplate.DIGITAL, DockTemplate.ANALOG, DockTemplate.SOLAR, DockTemplate.CLASSIC, DockTemplate.FOCUS, DockTemplate.WORLD, DockTemplate.SPLIT),
             DockTemplate.available
         )
 
@@ -62,7 +67,7 @@ class TemplateRepositoryTest {
 
     @Test
     fun `restores the saved choice on creation`() =
-        assertEquals(DockTemplate.MINIMAL, repoWithStored("MINIMAL").selected.value)
+        assertEquals(DockTemplate.ANALOG, repoWithStored("ANALOG").selected.value)
 
     @Test
     fun `starts with the default when nothing is saved`() =
@@ -71,9 +76,9 @@ class TemplateRepositoryTest {
     @Test
     fun `selecting updates the flow and writes it to the phone`() {
         val repo = repoWithStored(null)
-        repo.select(DockTemplate.MINIMAL)
-        assertEquals(DockTemplate.MINIMAL, repo.selected.value)
-        verify(editor).putString("dock_template", "MINIMAL")
+        repo.select(DockTemplate.ANALOG)
+        assertEquals(DockTemplate.ANALOG, repo.selected.value)
+        verify(editor).putString("dock_template", "ANALOG")
         verify(editor).apply()
     }
 
@@ -100,10 +105,10 @@ class TemplateRepositoryTest {
     // ── StandBy Build 2: each face's accent ───────────────────────────────────
 
     @Test
-    fun `with nothing saved every face is Coral, but the stretched-digit faces are Blue`() {
+    fun `with nothing saved every face is Coral, but the Digital is Blue`() {
         val repo = repoWithStored(null)
         DockTemplate.entries.forEach {
-            val expected = if (it == DockTemplate.DIGITAL || it == DockTemplate.MINIMAL) BoldPalette.Blue else BoldPalette.Coral
+            val expected = if (it == DockTemplate.DIGITAL) BoldPalette.Blue else BoldPalette.Coral
             assertEquals(expected, repo.accents.value.of(it))
         }
     }

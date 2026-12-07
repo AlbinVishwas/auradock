@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.zIndex
@@ -63,14 +62,13 @@ fun stripChips(items: List<NotificationItem>): List<String> =
 fun NotificationStrip(
     items: List<NotificationItem>,
     showText: Boolean,
-    dimmed: Boolean,
     modifier: Modifier = Modifier,
     caption: String? = null,
     onTap: (() -> Unit)? = null
 ) {
     if (items.isEmpty() && caption == null) return
-    val stripColor = if (dimmed) AuraDockColors.StripTextDim else AuraDockColors.StripText
-    val captionColor = if (dimmed) AuraDockColors.HeldCaptionDim else AuraDockColors.HeldCaption
+    val stripColor = AuraDockColors.StripText
+    val captionColor = AuraDockColors.HeldCaption
     val newest = items.maxByOrNull { it.postedAt }
     Row(
         modifier = modifier
@@ -82,7 +80,7 @@ fun NotificationStrip(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (newest != null) {
-            StripChips(stripChips(items), dimmed)
+            StripChips(stripChips(items))
             Text(
                 text = stripHeadline(newest, showText), color = stripColor, style = AuraDockTypography.DockStrip, maxLines = 1,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = AuraDockNotify.ChipTextGap).weight(1f, fill = false)
@@ -99,7 +97,7 @@ fun NotificationStrip(
 
 /** The app chips, overlapping: the newest is first and on top. */
 @Composable
-private fun StripChips(packages: List<String>, dimmed: Boolean) {
+private fun StripChips(packages: List<String>) {
     Box {
         packages.forEachIndexed { i, pkg ->
             AppChip(
@@ -109,7 +107,6 @@ private fun StripChips(packages: List<String>, dimmed: Boolean) {
                 modifier = Modifier
                     .padding(start = (AuraDockNotify.Chip - AuraDockNotify.ChipOverlap) * i)
                     .zIndex((packages.size - i).toFloat())
-                    .graphicsLayer { alpha = if (dimmed) AuraDockNotify.DimChipAlpha else 1f }
             )
         }
     }

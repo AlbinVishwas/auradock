@@ -291,7 +291,7 @@ class DockEditModeTest {
 
     @Test
     fun `every clock face shows the dots (StandBy Build 2)`() {
-        host(template = DockTemplate.MINIMAL, focusOn = false)
+        host(template = DockTemplate.CLASSIC, focusOn = false)
         rule.onNodeWithContentDescription("${BoldPalette.Blue.label} colour").assertExists()
     }
 

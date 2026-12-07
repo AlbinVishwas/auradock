@@ -43,7 +43,7 @@ class NightAndChargerTest {
         repo.setChargerType(ChargerType.WIRED)
         repo.setFace(DockTemplate.CLASSIC)
         repo.setChargerType(ChargerType.WIRELESS)
-        repo.setFace(DockTemplate.MINIMAL)
+        repo.setFace(DockTemplate.ANALOG)
         repo.setPage(DockPage.WIDGETS)
 
         repo.setChargerType(ChargerType.WIRED)
@@ -53,7 +53,7 @@ class NightAndChargerTest {
 
         repo.setChargerType(ChargerType.WIRELESS)
         assertEquals(DockPage.WIDGETS, repo.nav.value.page)
-        assertEquals(DockTemplate.MINIMAL, repo.nav.value.face)
+        assertEquals(DockTemplate.ANALOG, repo.nav.value.face)
         assertEquals(DockTemplate.SPLIT, repo.selected.value)
     }
 
@@ -71,8 +71,8 @@ class NightAndChargerTest {
     @Test fun `the keys are per charger`() {
         val repo = TemplateRepository(context)
         repo.setChargerType(ChargerType.WIRELESS)
-        repo.setFace(DockTemplate.MINIMAL)
-        assertEquals("MINIMAL", prefs().getString("dock_face_wireless", null))
+        repo.setFace(DockTemplate.ANALOG)
+        assertEquals("ANALOG", prefs().getString("dock_face_wireless", null))
         assertEquals("CLOCKS", prefs().getString("dock_page_wireless", null))
         assertEquals("BOLD", prefs().getString("dock_face_wired", null)) // the other memory is written with it, from the seed
     }
@@ -80,11 +80,11 @@ class NightAndChargerTest {
     @Test fun `the gallery choice goes to the charger in use`() {
         val repo = TemplateRepository(context)
         repo.setChargerType(ChargerType.WIRELESS)
-        repo.select(DockTemplate.PRODUCTIVITY)
+        repo.select(DockTemplate.SOLAR)
         repo.setChargerType(ChargerType.WIRED)
         assertEquals(DockTemplate.BOLD, repo.selected.value)
         repo.setChargerType(ChargerType.WIRELESS)
-        assertEquals(DockTemplate.PRODUCTIVITY, repo.selected.value)
+        assertEquals(DockTemplate.SOLAR, repo.selected.value)
     }
 
     @Test fun `the 0_3_6 single place is the starting value for both chargers`() {
@@ -98,11 +98,11 @@ class NightAndChargerTest {
     }
 
     @Test fun `the 0_3_5 single template is the starting value for both chargers`() {
-        prefs().edit().putString("dock_template", "MINIMAL").commit()
+        prefs().edit().putString("dock_template", "ANALOG").commit()
         val repo = TemplateRepository(context)
-        assertEquals(DockTemplate.MINIMAL, repo.selected.value)
+        assertEquals(DockTemplate.ANALOG, repo.selected.value)
         repo.setChargerType(ChargerType.WIRELESS)
-        assertEquals(DockTemplate.MINIMAL, repo.selected.value)
+        assertEquals(DockTemplate.ANALOG, repo.selected.value)
     }
 
     @Test fun `a change on one charger does not move the other, even though the single keys follow it`() {

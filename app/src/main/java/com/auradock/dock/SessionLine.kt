@@ -24,13 +24,12 @@ fun sessionLineFill(elapsedMillis: Long, lapMillis: Long): Float {
 /**
  * A thin line under the dock that shows how long this session has gone on. Grey, never coral, so the clock stays the
  * loudest thing; it is part of the dock content, so it drifts with it (burn-in), and it only changes once a minute.
- * [dimmed] is for Minimal, which is lowered for OLED.
  */
 @Composable
-fun SessionLine(elapsedMillis: Long, dimmed: Boolean, modifier: Modifier = Modifier) {
+fun SessionLine(elapsedMillis: Long, modifier: Modifier = Modifier) {
     val fill = sessionLineFill(elapsedMillis, AuraDockDockLayout.SessionLapMinutes * 60_000L)
-    val track = if (dimmed) AuraDockColors.SessionTrackDim else AuraDockColors.SessionTrack
-    val bar = if (dimmed) AuraDockColors.SessionFillDim else AuraDockColors.SessionFill
+    val track = AuraDockColors.SessionTrack
+    val bar = AuraDockColors.SessionFill
     val minutes = (elapsedMillis / 60_000L).coerceAtLeast(0)
     Canvas(
         modifier = modifier

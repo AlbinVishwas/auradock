@@ -1,5 +1,6 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -21,10 +22,10 @@ fun PermissionSheet(permission: SetupPermission, onAllow: () -> Unit, onSkip: ()
         Text(
             text = permission.sheetTitle,
             style = AuraDockTypography.SheetTitle,
-            color = AuraDockColors.OnBackground,
+            color = AuraDockUi.TextPrimary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs, bottom = AuraDockSpacing.xs)
         )
-        PermissionCard(permission = permission, granted = false, onAllow = onAllow, onSkip = onSkip, containerColor = AuraDockColors.Surface)
+        PermissionCard(permission = permission, granted = false, onAllow = onAllow, onSkip = onSkip, containerColor = AuraDockUi.SurfaceRaised)
         GreyTextButton(text = "Privacy policy", onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth())
     }
 }

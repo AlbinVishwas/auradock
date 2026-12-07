@@ -1,5 +1,8 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -74,23 +77,22 @@ private fun TestStep(number: Int, title: String, detail: String?, done: Boolean)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AuraDockRadii.row))
-            .background(AuraDockColors.Surface)
+            .frosted(RoundedCornerShape(AuraDockRadii.row))
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
     ) {
         Box(
-            Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(if (done) AuraDockColors.Accent else AuraDockColors.Field),
+            Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(if (done) AuraDockUi.AccentCoral else AuraDockUi.Hairline),
             contentAlignment = Alignment.Center
         ) {
-            if (done) Icon(Icons.Rounded.Check, contentDescription = "Done", tint = AuraDockColors.OnAccent, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
-            else Text(text = number.toString(), style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant)
+            if (done) Icon(Icons.Rounded.Check, contentDescription = "Done", tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
+            else Text(text = number.toString(), style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary)
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = AuraDockTypography.Body, color = if (done) AuraDockColors.OnSurfaceVariant else AuraDockColors.OnBackground)
+            Text(text = title, style = AuraDockTypography.Body, color = if (done) AuraDockUi.TextSecondary else AuraDockUi.TextPrimary)
             if (detail != null) {
-                Text(text = detail, style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+                Text(text = detail, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
             }
         }
     }
@@ -106,17 +108,17 @@ fun ScreensaverTestScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
     ) {
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
         Column(modifier = Modifier.padding(horizontal = AuraDockSpacing.sm)) {
-            Text(text = "Screensaver test", color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
+            Text(text = "Screensaver test", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
             Text(
                 text = "AuraDock opens on its own when the phone is charging, sideways on a stand, and the screen times out.",
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 style = AuraDockTypography.Secondary,
                 modifier = Modifier.padding(top = AuraDockSpacing.smd)
             )

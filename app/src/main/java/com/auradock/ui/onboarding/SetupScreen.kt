@@ -1,5 +1,7 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.fromScreenBottom
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,18 +73,18 @@ fun SetupScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
     ) {
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
         Column(modifier = Modifier.padding(start = AuraDockSpacing.sm, end = AuraDockSpacing.sm, bottom = AuraDockSpacing.md)) {
-            Text(text = "Setup and permissions", color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
+            Text(text = "Setup and permissions", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
             Text(
                 text = "${state.granted.size} of ${SetupPermission.entries.size} allowed",
                 style = AuraDockTypography.Secondary,
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 modifier = Modifier.padding(top = AuraDockSpacing.smd - AuraDockSpacing.xxs)
             )
         }
@@ -101,12 +103,12 @@ fun SetupScreen(
                 .padding(top = AuraDockSpacing.sm)
                 .fillMaxWidth()
                 .clip(shape)
-                .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
                 .clickable(role = Role.Button, onClick = actions.onOpenScreensaverTest)
                 .padding(horizontal = AuraDockSpacing.md + AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Screensaver test", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+            Text(text = "Screensaver test", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
             Text(
                 text = when {
                     state.screensaverTest.appeared -> "✓ Appeared on its own"
@@ -114,24 +116,24 @@ fun SetupScreen(
                     else -> "Not set up"
                 },
                 style = AuraDockTypography.Meta,
-                color = AuraDockColors.OnSurfaceVariant
+                color = AuraDockUi.TextSecondary
             )
         }
         // "Share crash reports": crash and performance data to Sentry, never anything personal. Off closes it at once.
         Column(modifier = Modifier.padding(top = AuraDockSpacing.sm, start = AuraDockSpacing.sm, end = AuraDockSpacing.sm), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Share crash reports", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+                Text(text = "Share crash reports", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
                 com.auradock.ui.components.AuraSwitch(checked = state.shareCrashReports, onCheckedChange = actions.onShareCrashReports)
             }
-            Text(text = "Sends crash and performance data with no personal content.", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Sends crash and performance data with no personal content.", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
         }
         // "Share usage analytics": anonymous counts of how the app is used. Off calls PostHog.optOut() at once.
         Column(modifier = Modifier.padding(top = AuraDockSpacing.md, start = AuraDockSpacing.sm, end = AuraDockSpacing.sm), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "Share usage analytics", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+                Text(text = "Share usage analytics", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
                 com.auradock.ui.components.AuraSwitch(checked = state.shareAnalytics, onCheckedChange = actions.onShareAnalytics)
             }
-            Text(text = "Anonymous counts of how you use AuraDock. Never your tasks, messages or contacts.", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Anonymous counts of how you use AuraDock. Never your tasks, messages or contacts.", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
         }
         // Opens the privacy policy page in the browser.
         Row(
@@ -139,20 +141,20 @@ fun SetupScreen(
                 .padding(top = AuraDockSpacing.md)
                 .fillMaxWidth()
                 .clip(shape)
-                .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
                 .clickable(role = Role.Button, onClick = actions.onOpenPrivacy)
                 .padding(horizontal = AuraDockSpacing.md + AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Privacy policy", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-            Text(text = "Opens in your browser", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Privacy policy", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+            Text(text = "Opens in your browser", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
         }
         if (state.version.isNotEmpty()) {
             var taps by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
             Text(
                 text = "AuraDock ${state.version}",
                 style = AuraDockTypography.Meta,
-                color = AuraDockColors.Tertiary,
+                color = AuraDockUi.TextTertiary,
                 modifier = Modifier
                     .padding(top = AuraDockSpacing.md)
                     .fillMaxWidth()

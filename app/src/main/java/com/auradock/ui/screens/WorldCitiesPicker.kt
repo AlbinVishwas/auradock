@@ -1,5 +1,7 @@
 package com.auradock.ui.screens
 
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,17 +46,16 @@ fun WorldCitiesRow(cities: List<WorldCity>, onClick: () -> Unit, modifier: Modif
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AuraDockRadii.row))
-            .background(AuraDockColors.Surface)
+            .frosted(RoundedCornerShape(AuraDockRadii.row))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("More cities", color = AuraDockColors.OnBackground, style = AuraDockTypography.RowTitle)
+        Text("More cities", color = AuraDockUi.TextPrimary, style = AuraDockTypography.RowTitle)
         Text(
             if (cities.isEmpty()) "Add up to ${AuraDockWorld.MaxExtraCities}" else cities.joinToString(", ") { it.short },
-            color = AuraDockColors.OnSurfaceVariant,
+            color = AuraDockUi.TextSecondary,
             style = AuraDockTypography.Secondary
         )
     }
@@ -69,10 +70,10 @@ fun WorldCitiesSheetContent(selected: List<WorldCity>, onChange: (List<WorldCity
         modifier = Modifier.padding(horizontal = AuraDockGallery.cardPadding).padding(bottom = AuraDockSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
-        Text("More cities", color = AuraDockColors.OnBackground, style = AuraDockTypography.SheetTitle)
+        Text("More cities", color = AuraDockUi.TextPrimary, style = AuraDockTypography.SheetTitle)
         Text(
             "Up to ${AuraDockWorld.MaxExtraCities} cities show on the map with their local time.",
-            color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary
+            color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary
         )
         AuraTextField(value = query, onValueChange = { query = it }, hint = "Search cities")
         LazyColumn(modifier = Modifier.heightIn(max = AuraDockGallery.cardHeight * 2)) {
@@ -91,10 +92,10 @@ fun WorldCitiesSheetContent(selected: List<WorldCity>, onChange: (List<WorldCity
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text(city.name, color = AuraDockColors.OnBackground, style = AuraDockTypography.RowTitle)
-                        Text(city.zoneId.replace('_', ' '), color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.RowCaption)
+                        Text(city.name, color = AuraDockUi.TextPrimary, style = AuraDockTypography.RowTitle)
+                        Text(city.zoneId.replace('_', ' '), color = AuraDockUi.TextSecondary, style = AuraDockTypography.RowCaption)
                     }
-                    if (on) Icon(Icons.Rounded.Check, contentDescription = "Picked", tint = AuraDockColors.Accent, modifier = Modifier.size(AuraDockSizes.icon))
+                    if (on) Icon(Icons.Rounded.Check, contentDescription = "Picked", tint = AuraDockUi.AccentCoral, modifier = Modifier.size(AuraDockSizes.icon))
                     else Box(Modifier.size(AuraDockSizes.icon))
                 }
             }

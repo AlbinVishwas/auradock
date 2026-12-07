@@ -323,6 +323,7 @@ class MainActivity : ComponentActivity() {
                 ) { mode ->
                     // On a tablet (Android 16 ignores the portrait lock there) the app screens keep a phone-sized column in the middle; the dock fills the screen.
                     PageWidth(limit = mode != "dock") {
+                    androidx.compose.runtime.CompositionLocalProvider(com.auradock.ui.components.LocalAppUi provides (mode != "dock")) {
                     when (mode) {
                         // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
                         // here, above the dock and outside its burn-in drift.
@@ -344,13 +345,14 @@ class MainActivity : ComponentActivity() {
                         else -> DashboardRoute(standbyViewModel, navigation)
                     }
                     }
+                    }
                 }
                 }
                 }
                 com.auradock.ui.aura.AuraWaitOverlay(com.auradock.ui.aura.AuraWaits.app, auraWait)
                 // A PostHog survey ("What's missing?") appears on the dashboard only, never on the dock.
                 if (!dockVisible && !previewing && onboardingDone && page == "dashboard" && permissionPrompt == null) {
-                    com.auradock.ui.components.SurveyHost()
+                    androidx.compose.runtime.CompositionLocalProvider(com.auradock.ui.components.LocalAppUi provides true) { com.auradock.ui.components.SurveyHost() }
                 }
                 // A permission is asked when its feature is first used: its card shows as a sheet over the screen (never over the dock).
                 permissionPrompt?.let { permission ->

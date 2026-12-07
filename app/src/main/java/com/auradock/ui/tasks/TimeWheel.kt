@@ -1,5 +1,6 @@
 package com.auradock.ui.tasks
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -58,7 +59,7 @@ fun TimeWheel(hour: Int, minute: Int, is24Hour: Boolean, onChange: (hour: Int, m
             .fillMaxWidth()
             .height(AuraDockSizes.wheelHeight)
             .clip(RoundedCornerShape(AuraDockRadii.field))
-            .background(AuraDockColors.Field)
+            .background(AuraDockUi.Hairline)
             .semantics { contentDescription = "Time picker, $label" }
     ) {
         Box(
@@ -68,7 +69,7 @@ fun TimeWheel(hour: Int, minute: Int, is24Hour: Boolean, onChange: (hour: Int, m
                 .fillMaxWidth()
                 .height(AuraDockSizes.wheelRow - AuraDockSpacing.xxs - AuraDockSpacing.xxs)
                 .clip(RoundedCornerShape(AuraDockRadii.control))
-                .background(AuraDockColors.WheelHighlight)
+                .background(AuraDockUi.Hairline)
         )
         Row(modifier = Modifier.fillMaxSize()) {
             if (is24Hour) {
@@ -118,7 +119,7 @@ private fun Wheel(
                 Text(
                     text = text(index % count),
                     style = if (chosen) chosenStyle else AuraDockTypography.WheelOther,
-                    color = if (chosen) AuraDockColors.OnBackground else AuraDockColors.WheelDim
+                    color = if (chosen) AuraDockUi.TextPrimary else AuraDockColors.WheelDim
                 )
             }
         }

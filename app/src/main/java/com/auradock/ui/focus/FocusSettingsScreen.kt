@@ -1,5 +1,8 @@
 package com.auradock.ui.focus
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.components.frosted
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
@@ -146,7 +149,7 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
@@ -154,7 +157,7 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
         Text(
             text = "Focus",
-            color = AuraDockColors.OnBackground,
+            color = AuraDockUi.TextPrimary,
             style = AuraDockTypography.StepTitle,
             modifier = Modifier.padding(start = AuraDockSpacing.sm, end = AuraDockSpacing.sm, bottom = AuraDockSpacing.smd - AuraDockSpacing.xxs)
         )
@@ -172,11 +175,11 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
         }
 
         FocusCard {
-            Text(text = "Show on dock", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
+            Text(text = "Show on dock", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
             Text(
                 text = "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring.",
                 style = AuraDockTypography.Meta,
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 modifier = Modifier.padding(top = AuraDockSpacing.xs)
             )
             if (picked.isNotEmpty()) {
@@ -191,9 +194,9 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onChooseApps).padding(vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = "Choose apps", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-                Text(text = "${state.pickedApps.size} of $MAX_PICKED_APPS", style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant)
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockColors.Tertiary, modifier = Modifier.padding(start = AuraDockSpacing.smd).size(AuraDockSizes.rowChevron))
+                Text(text = "Choose apps", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                Text(text = "${state.pickedApps.size} of $MAX_PICKED_APPS", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.padding(start = AuraDockSpacing.smd).size(AuraDockSizes.rowChevron))
             }
             if (!state.hasNotificationAccess) {
                 AccessRow(Icons.Outlined.ChatBubbleOutline, "Notification access", "Needed to show their messages", actions.onOpenNotificationAccess)
@@ -232,15 +235,15 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(shape)
-                    .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                    .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
                     .clickable(role = Role.Button, onClick = onOpenPhotos)
                     .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
             ) {
-                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.iconSmall))
-                Text(text = "Photos and albums", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockColors.Tertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
+                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall))
+                Text(text = "Photos and albums", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
             }
         }
 
@@ -250,15 +253,15 @@ private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(shape)
-                    .border(AuraDockSizes.line, AuraDockColors.TileOutline, shape)
+                    .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
                     .clickable(role = Role.Button, onClick = onOpenSetup)
                     .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
             ) {
-                Icon(Icons.Outlined.Shield, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.iconSmall))
-                Text(text = "Setup and permissions", style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockColors.Tertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
+                Icon(Icons.Outlined.Shield, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall))
+                Text(text = "Setup and permissions", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
             }
         }
     }
@@ -270,15 +273,14 @@ private fun FocusCard(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AuraDockRadii.card))
-            .background(AuraDockColors.Surface)
+            .frosted()
             .padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)
     ) { content() }
 }
 
 @Composable
 private fun Divider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(AuraDockSizes.line).background(AuraDockColors.RowDivider))
+    Box(modifier.fillMaxWidth().height(AuraDockSizes.line).background(AuraDockUi.Hairline))
 }
 
 /** A title and a grey line on the left, a switch on the right. */
@@ -286,8 +288,8 @@ private fun Divider(modifier: Modifier = Modifier) {
 private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md), verticalAlignment = Alignment.Top) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
-            Text(text = body, style = AuraDockTypography.Meta, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.padding(top = AuraDockSpacing.xs))
+            Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
+            Text(text = body, style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xs))
         }
         AuraSwitch(checked = checked, onCheckedChange = onChange)
     }
@@ -302,20 +304,20 @@ private fun AccessRow(icon: ImageVector, title: String, body: String, onAllow: (
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
-        Icon(icon, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.factIcon))
+        Icon(icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.factIcon))
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = AuraDockTypography.RowLabel, color = AuraDockColors.OnBackground)
-            Text(text = body, style = AuraDockTypography.RowCaption, color = AuraDockColors.OnSurfaceVariant, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+            Text(text = title, style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary)
+            Text(text = body, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
         }
         Box(
             modifier = Modifier
                 .height(AuraDockSizes.smallPill)
                 .clip(RoundedCornerShape(AuraDockSizes.smallPill / 2))
-                .background(AuraDockColors.QuietPill)
+                .background(AuraDockUi.Hairline)
                 .clickable(role = Role.Button, onClick = onAllow)
                 .padding(horizontal = AuraDockSpacing.md),
             contentAlignment = Alignment.Center
-        ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockColors.OnBackground) }
+        ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockUi.TextPrimary) }
     }
 }
 
@@ -326,13 +328,13 @@ private fun AppChip(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?) {
         modifier = Modifier
             .height(AuraDockSizes.appChip)
             .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
-            .background(AuraDockColors.Field)
+            .background(AuraDockUi.Hairline)
             .padding(start = AuraDockSpacing.xs + AuraDockSpacing.xxs, end = AuraDockSpacing.smd + AuraDockSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
     ) {
-        AppTile(app, loadIcon, AuraDockSizes.appTile, AuraDockRadii.chipTile, AuraDockTypography.TileLetter, AuraDockColors.Inactive)
-        Text(text = app.label, style = AuraDockTypography.ChipLabel, color = AuraDockColors.OnBackground)
+        AppTile(app, loadIcon, AuraDockSizes.appTile, AuraDockRadii.chipTile, AuraDockTypography.TileLetter, AuraDockUi.Hairline)
+        Text(text = app.label, style = AuraDockTypography.ChipLabel, color = AuraDockUi.TextPrimary)
     }
 }
 
@@ -346,7 +348,7 @@ private fun AppTile(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?, s
         Image(bitmap = image, contentDescription = null, modifier = Modifier.size(size).clip(shape), alpha = if (dimmed) 0.4f else 1f)
     } else {
         Box(Modifier.size(size).clip(shape).background(background), contentAlignment = Alignment.Center) {
-            Text(text = app.label.take(1).uppercase(), style = letter, color = AuraDockColors.OnBackground)
+            Text(text = app.label.take(1).uppercase(), style = letter, color = AuraDockUi.TextPrimary)
         }
     }
 }
@@ -365,20 +367,20 @@ private fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions
         modifier = modifier
             .fillMaxSize()
             .imePadding()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm), onBack = onDone)
         Column(modifier = Modifier.padding(horizontal = AuraDockSpacing.sm)) {
-            Text(text = "Choose apps", color = AuraDockColors.OnBackground, style = AuraDockTypography.StepTitle)
+            Text(text = "Choose apps", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
             Text(
                 text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = AuraDockColors.OnBackground, fontWeight = FontWeight.SemiBold)) { append("${state.pickedApps.size} of $MAX_PICKED_APPS selected") }
+                    withStyle(SpanStyle(color = AuraDockUi.TextPrimary, fontWeight = FontWeight.SemiBold)) { append("${state.pickedApps.size} of $MAX_PICKED_APPS selected") }
                     append(if (atLimit) " · Unselect one to swap" else " · Pick up to $MAX_PICKED_APPS")
                 },
                 style = AuraDockTypography.Secondary,
-                color = AuraDockColors.OnSurfaceVariant,
+                color = AuraDockUi.TextSecondary,
                 modifier = Modifier.padding(top = AuraDockSpacing.sm)
             )
         }
@@ -387,8 +389,7 @@ private fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions
                 .padding(top = AuraDockSpacing.xs + AuraDockSpacing.xxs)
                 .fillMaxWidth()
                 .height(AuraDockSizes.searchBar)
-                .clip(RoundedCornerShape(AuraDockSizes.searchBar / 2))
-                .background(AuraDockColors.Surface)
+                .frosted(RoundedCornerShape(AuraDockSizes.searchBar / 2))
                 .padding(horizontal = AuraDockSpacing.md),
             contentAlignment = Alignment.CenterStart
         ) {
@@ -396,19 +397,19 @@ private fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
-                textStyle = AuraDockTypography.Secondary.copy(color = AuraDockColors.OnBackground),
-                cursorBrush = SolidColor(AuraDockColors.OnBackground),
+                textStyle = AuraDockTypography.Secondary.copy(color = AuraDockUi.TextPrimary),
+                cursorBrush = SolidColor(AuraDockUi.TextPrimary),
                 modifier = Modifier.fillMaxWidth(),
                 decorationBox = { inner ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) Text(text = "Search apps", style = AuraDockTypography.Secondary, color = AuraDockColors.Tertiary)
+                        if (query.isEmpty()) Text(text = "Search apps", style = AuraDockTypography.Secondary, color = AuraDockUi.TextTertiary)
                         inner()
                     }
                 }
             )
         }
         if (shown == null) {
-            Text(text = "Loading apps…", color = AuraDockColors.OnSurfaceVariant, style = AuraDockTypography.Secondary, modifier = Modifier.weight(1f))
+            Text(text = "Loading apps…", color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary, modifier = Modifier.weight(1f))
         } else {
             LazyColumn(modifier = Modifier.weight(1f)) {
                 items(shown, key = { it.packageName }) { app ->
@@ -435,15 +436,15 @@ private fun AppRow(app: AppEntry, picked: Boolean, enabled: Boolean, loadIcon: s
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
     ) {
-        AppTile(app, loadIcon, AuraDockSizes.iconDisc, AuraDockRadii.iconTile, AuraDockTypography.TileLetterLarge, AuraDockColors.Field, dimmed = false)
-        Text(text = app.label, style = AuraDockTypography.Body, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
+        AppTile(app, loadIcon, AuraDockSizes.iconDisc, AuraDockRadii.iconTile, AuraDockTypography.TileLetterLarge, AuraDockUi.Hairline, dimmed = false)
+        Text(text = app.label, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
         AuraCheckbox(checked = picked)
     }
 }
 
 @Composable
 internal fun SettingsCard(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(AuraDockRadii.card), color = AuraDockColors.Surface, modifier = Modifier.fillMaxWidth()) {
+    Box(Modifier.fillMaxWidth().frosted()) {
         Column(modifier = Modifier.padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)) { content() }
     }
 }
@@ -452,12 +453,12 @@ internal fun SettingsCard(content: @Composable () -> Unit) {
 @Composable
 fun NightModeCard(mode: NightMode, onMode: (NightMode) -> Unit) {
     SettingsCard {
-        Text(text = "Red night mode", style = AuraDockTypography.CardTitle, color = AuraDockColors.OnBackground)
+        Text(text = "Red night mode", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
         Text(
             text = "In a dark room the dock turns deep red and the screen drops to its lowest brightness, so it does not light the room. " +
                 "Auto uses the light sensor.",
             style = AuraDockTypography.Meta,
-            color = AuraDockColors.OnSurfaceVariant,
+            color = AuraDockUi.TextSecondary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)
         )
         Row(
@@ -470,12 +471,12 @@ fun NightModeCard(mode: NightMode, onMode: (NightMode) -> Unit) {
                     modifier = Modifier
                         .height(AuraDockSizes.appChip)
                         .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
-                        .background(if (selected) AuraDockColors.Accent else AuraDockColors.Field)
+                        .background(if (selected) AuraDockUi.AccentCoral else AuraDockUi.Hairline)
                         .selectable(selected = selected, role = Role.RadioButton, onClick = { onMode(option) })
                         .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(text = option.label, style = AuraDockTypography.ChipLabel, color = if (selected) AuraDockColors.OnAccent else AuraDockColors.OnBackground)
+                    Text(text = option.label, style = AuraDockTypography.ChipLabel, color = if (selected) AuraDockUi.OnAccent else AuraDockUi.TextPrimary)
                 }
             }
         }
@@ -499,7 +500,7 @@ fun DockFromAnywhereCard(
             Text(
                 text = "Dock from anywhere",
                 style = AuraDockTypography.CardTitle,
-                color = AuraDockColors.OnBackground,
+                color = AuraDockUi.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             AuraSwitch(checked = enabled, onCheckedChange = onToggle)
@@ -510,20 +511,20 @@ fun DockFromAnywhereCard(
                 "the dock without opening AuraDock. It stays out of the way while media plays or you are on a call. " +
                 "This needs \"Display over other apps\", and AuraDock shows a small permanent notification while it is on.",
             style = AuraDockTypography.Meta,
-            color = AuraDockColors.OnSurfaceVariant
+            color = AuraDockUi.TextSecondary
         )
         if (enabled && !overlayGranted) {
             Spacer(Modifier.height(AuraDockSpacing.smd))
             Text(
                 text = "Waiting for \"Display over other apps\".",
                 style = AuraDockTypography.Caption,
-                color = AuraDockColors.Accent
+                color = AuraDockUi.TextPrimary
             )
             Spacer(Modifier.height(AuraDockSpacing.sm))
             QuietPill(text = "Allow display over other apps", onClick = onAllowOverlay)
         } else if (enabled) {
             Spacer(Modifier.height(AuraDockSpacing.smd))
-            Text("On.", style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+            Text("On.", style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
         }
     }
 }

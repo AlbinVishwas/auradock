@@ -1,5 +1,6 @@
 package com.auradock.ui.tasks
 
+import com.auradock.ui.theme.AuraDockUi
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -94,27 +95,27 @@ fun TaskSheet(
         Text(
             text = if (task == null) "New task" else "Edit task",
             style = AuraDockTypography.SheetTitle,
-            color = AuraDockColors.OnBackground,
+            color = AuraDockUi.TextPrimary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)
         )
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
-            Text(text = "Title", style = AuraDockTypography.FieldLabel, color = AuraDockColors.OnSurfaceVariant)
+            Text(text = "Title", style = AuraDockTypography.FieldLabel, color = AuraDockUi.TextSecondary)
             var focused by remember { mutableStateOf(false) }
             val shape = RoundedCornerShape(AuraDockRadii.field)
             BasicTextField(
                 value = title,
                 onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it },
                 singleLine = true,
-                textStyle = AuraDockTypography.FieldText.copy(color = AuraDockColors.OnBackground),
-                cursorBrush = SolidColor(AuraDockColors.OnBackground),
+                textStyle = AuraDockTypography.FieldText.copy(color = AuraDockUi.TextPrimary),
+                cursorBrush = SolidColor(AuraDockUi.TextPrimary),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (canSave) save() }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(AuraDockSizes.field)
                     .clip(shape)
-                    .background(AuraDockColors.Field)
-                    .border(AuraDockSizes.lineThick, if (focused) AuraDockColors.OnBackground else androidx.compose.ui.graphics.Color.Transparent, shape)
+                    .background(AuraDockUi.Hairline)
+                    .border(AuraDockSizes.lineThick, if (focused) AuraDockUi.TextPrimary else androidx.compose.ui.graphics.Color.Transparent, shape)
                     .onFocusChanged { focused = it.isFocused }
                     .focusRequester(focus),
                 decorationBox = { inner -> Box(Modifier.padding(horizontal = AuraDockSpacing.md), contentAlignment = Alignment.CenterStart) { inner() } }
@@ -128,25 +129,25 @@ fun TaskSheet(
                     .fillMaxWidth()
                     .height(AuraDockSizes.field)
                     .clip(shape)
-                    .background(AuraDockColors.Field)
+                    .background(AuraDockUi.Hairline)
                     .clickable(role = Role.Button) { hasTime = true }
                     .padding(horizontal = AuraDockSpacing.md),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
             ) {
-                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = AuraDockColors.OnBackground, modifier = Modifier.size(AuraDockSizes.factIcon))
-                Text(text = "Time", style = AuraDockTypography.Body, color = AuraDockColors.OnBackground, modifier = Modifier.weight(1f))
-                Text(text = "Optional", style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant)
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockColors.Tertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
+                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.factIcon))
+                Text(text = "Time", style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                Text(text = "Optional", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = "Time", style = AuraDockTypography.FieldLabel, color = AuraDockColors.OnSurfaceVariant)
+                    Text(text = "Time", style = AuraDockTypography.FieldLabel, color = AuraDockUi.TextSecondary)
                     Text(
                         text = "Remove time",
                         style = AuraDockTypography.Meta,
-                        color = AuraDockColors.OnSurfaceVariant,
+                        color = AuraDockUi.TextSecondary,
                         modifier = Modifier.clickable(role = Role.Button) { hasTime = false }.padding(vertical = AuraDockSpacing.sm - AuraDockSpacing.xxs)
                     )
                 }
@@ -156,7 +157,7 @@ fun TaskSheet(
                     Text(
                         text = "Reminders may arrive a few minutes late. Allow exact alarms for on-the-minute reminders.",
                         style = AuraDockTypography.Caption,
-                        color = AuraDockColors.OnSurfaceVariant
+                        color = AuraDockUi.TextSecondary
                     )
                     QuietPill(text = "Allow exact alarms", onClick = onAllowExactAlarms)
                 }
@@ -174,8 +175,8 @@ fun TaskSheet(
                     horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = AuraDockColors.OnSurfaceVariant, modifier = Modifier.size(AuraDockSizes.iconSmall))
-                    Text(text = "Delete", style = AuraDockTypography.Secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = AuraDockColors.OnSurfaceVariant)
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = null, tint = AuraDockUi.TextSecondary, modifier = Modifier.size(AuraDockSizes.iconSmall))
+                    Text(text = "Delete", style = AuraDockTypography.Secondary.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium), color = AuraDockUi.TextSecondary)
                 }
             }
         }

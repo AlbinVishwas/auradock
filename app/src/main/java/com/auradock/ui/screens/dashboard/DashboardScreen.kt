@@ -1,5 +1,7 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.components.screenBackground
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockTypography
@@ -156,7 +158,7 @@ fun DashboardScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AuraDockColors.Background)
+            .screenBackground()
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.huge) - (if (emptyDay) AuraDockEmptyDay.TopTrim else 0.dp), bottom = fromScreenBottom(AuraDockSpacing.xxl)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
@@ -164,7 +166,7 @@ fun DashboardScreen(
         // Everything settles in with blur to focus, one row after the other (40 ms apart).
         BlurIn(index = 0) {
             Column(modifier = Modifier.padding(start = AuraDockSpacing.xs, end = AuraDockSpacing.xs, bottom = AuraDockSpacing.smd + (if (emptyDay) AuraDockEmptyDay.HeaderBottomExtra else 0.dp))) {
-                Text(text = greetingFor(timeMillis), color = AuraDockColors.OnBackground, style = if (emptyDay) AuraDockTypography.GreetingCompact else AuraDockTypography.Greeting)
+                Text(text = greetingFor(timeMillis), color = AuraDockUi.TextPrimary, style = if (emptyDay) AuraDockTypography.GreetingCompact else AuraDockTypography.Greeting)
                 WeatherRow(date = dateText, weather = state.weather, permission = state.locationPermission, onEnable = actions.onEnableWeather, extraTop = if (emptyDay) AuraDockEmptyDay.DateGapExtra else 0.dp)
                 // The empty-day frame has no "start a focus session" line under the date.
                 state.weeklyFocus?.takeUnless { emptyDay && it.isEmpty }?.let { WeeklyFocusLine(it) }
@@ -271,14 +273,14 @@ private fun WeatherRow(date: String, weather: Weather?, permission: CalendarPerm
         Text(
             text = if (weather != null) "$date · ${temperatureLabel(weather.temperatureC)} ${conditionLine(weather)}" else date,
             style = AuraDockTypography.Secondary,
-            color = AuraDockColors.OnSurfaceVariant
+            color = AuraDockUi.TextSecondary
         )
         if (weather == null && permission != CalendarPermissionUiState.GRANTED) {
             Text(
                 text = if (permission == CalendarPermissionUiState.PERMANENTLY_DENIED) "Allow location in Settings for weather"
                 else "Allow location for weather",
                 style = AuraDockTypography.Secondary,
-                color = AuraDockColors.Tertiary,
+                color = AuraDockUi.TextTertiary,
                 modifier = Modifier
                     .defaultMinSize(minHeight = AuraDockSizes.touchTarget)
                     .clickable(onClick = onEnable)

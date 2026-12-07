@@ -119,8 +119,8 @@ class DockGestureTest {
     }
 
     @Test
-    fun `a long press on a Productivity task row opens the menu and does not tick`() {
-        host(DockTemplate.PRODUCTIVITY, PreviewData.dockFull)
+    fun `a long press on a Focus task line opens the menu and does not tick`() {
+        host(DockTemplate.FOCUS, PreviewData.dockFull)
         rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(
             androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Checkbox
         ))[0].performTouchInput { longClick(center, durationMillis = 800) }
@@ -130,8 +130,8 @@ class DockGestureTest {
     }
 
     @Test
-    fun `a tap on a Productivity task row ticks it and opens no menu`() {
-        host(DockTemplate.PRODUCTIVITY, PreviewData.dockFull)
+    fun `a tap on a Focus task line ticks it and opens no menu`() {
+        host(DockTemplate.FOCUS, PreviewData.dockFull)
         rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.expectValue(
             androidx.compose.ui.semantics.SemanticsProperties.Role, androidx.compose.ui.semantics.Role.Checkbox
         ))[0].performClick()

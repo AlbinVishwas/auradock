@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockRadii
 import androidx.compose.foundation.layout.Column
@@ -32,21 +33,22 @@ fun TodaySnapshotCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(AuraDockRadii.card),
-        color = AuraDockColors.Surface,
+        color = AuraDockUi.SurfaceRaised,
+        border = androidx.compose.foundation.BorderStroke(AuraDockUi.HairlineWidth, AuraDockUi.Hairline),
         tonalElevation = AuraDockSizes.none
     ) {
         Column(modifier = Modifier.padding(spacing.mdl)) {
             Text(
                 text = title,
                 style = AuraDockTypography.Section,
-                color = AuraDockColors.OnBackground
+                color = AuraDockUi.TextPrimary
             )
             Spacer(modifier = Modifier.height(spacing.sm))
             if (items.isEmpty()) {
                 if (emptyStateText.isNotBlank()) Text(
                     text = emptyStateText,
                     style = AuraDockTypography.Secondary,
-                    color = AuraDockColors.OnSurfaceVariant
+                    color = AuraDockUi.TextSecondary
                 )
                 if (actionText != null) {
                     Spacer(modifier = Modifier.height(spacing.md))
@@ -57,7 +59,7 @@ fun TodaySnapshotCard(
                     Text(
                         text = item,
                         style = AuraDockTypography.Body,
-                        color = AuraDockColors.OnBackground
+                        color = AuraDockUi.TextPrimary
                     )
                     if (index != items.lastIndex) {
                         Spacer(modifier = Modifier.height(spacing.sm))

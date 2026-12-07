@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,14 +31,14 @@ fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: 
         Text(
             text = "Timer",
             style = AuraDockTypography.SheetTitle,
-            color = AuraDockColors.OnBackground,
+            color = AuraDockUi.TextPrimary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)
         )
-        Text(text = "Starts on the dock, full screen.", style = AuraDockTypography.Secondary, color = AuraDockColors.OnSurfaceVariant)
+        Text(text = "Starts on the dock, full screen.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TimerPresetsMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
         }
-        if (inexact) Text(text = TIMER_INEXACT_NOTE, style = AuraDockTypography.Caption, color = AuraDockColors.OnSurfaceVariant)
+        if (inexact) Text(text = TIMER_INEXACT_NOTE, style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
     }
 }
 

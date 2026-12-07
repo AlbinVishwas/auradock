@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.4.3 (20)
+
+**New:**
+- The app's own screens have the icon's look: warm charcoal, frosted cards and a coral main button. The dock and its templates are unchanged.
+
+**Removed:**
+- The Minimal and Productivity templates. If you used one, the dock now opens on Bold.
+
+**Privacy:**
+- No new permissions, no new data, no new analytics events.
+
 ## 0.4.2 (19)
 
 **New:**

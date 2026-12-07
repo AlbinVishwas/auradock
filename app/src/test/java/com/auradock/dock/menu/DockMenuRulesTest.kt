@@ -29,7 +29,7 @@ class DockMenuRulesTest {
     }
 
     @Test fun `one action is just exit`() {
-        assertEquals(listOf(EXIT), dockMenuActions(false, DockTemplate.PRODUCTIVITY, false))
+        assertEquals(listOf(EXIT), dockMenuActions(false, DockTemplate.FOCUS, false))
     }
 
     @Test fun `the half is chosen by the press position`() {

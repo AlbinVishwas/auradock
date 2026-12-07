@@ -42,8 +42,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
-/** Screen brightness (0..1) for the dimmed Minimal template. */
-private const val MINIMAL_BRIGHTNESS = 0.05f
 
 /** Screen brightness (0..1) while the dock is red: the lowest the window can ask for (the system holds it at its own minimum). */
 private const val NIGHT_BRIGHTNESS = 0.01f
@@ -51,7 +49,7 @@ private const val NIGHT_BRIGHTNESS = 0.01f
 /**
  * The live dock: reads the saved template and the minute clock from [DockData], draws [DockContent], keeps it
  * drifting slowly ([BurnInProtection], so no pixel stays lit in the same place on an OLED), and dims the
- * screen for Minimal.
+ * screen.
  *
  * Used by BOTH the screensaver and the in-app dock, passing their own [window]. Because there is one
  * composable, they look identical by construction.
@@ -319,8 +317,8 @@ fun DockScreen(
 }
 
 /**
- * Sets the window's brightness while the dock is showing: the system minimum in red night mode, very low for Minimal, the user's normal setting
- * for the others, and puts back what it found when the dock leaves.
+ * Sets the window's brightness while the dock is showing: the system minimum in red night mode, the user's normal setting
+ * otherwise, and puts back what it found when the dock leaves.
  */
 @Composable
 private fun DockBrightness(window: Window?, template: DockTemplate, nightRed: Boolean) {
@@ -330,7 +328,6 @@ private fun DockBrightness(window: Window?, template: DockTemplate, nightRed: Bo
         if (window != null && params != null) {
             params.screenBrightness =
                 if (nightRed) NIGHT_BRIGHTNESS
-                else if (template == DockTemplate.MINIMAL) MINIMAL_BRIGHTNESS
                 else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             window.attributes = params
             Log.d("DockScreen", "template=$template window brightness=${window.attributes.screenBrightness}")

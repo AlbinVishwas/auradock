@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
@@ -62,12 +63,12 @@ fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .fillMaxWidth()
             .height(AuraDockSizes.pill)
             .clip(RoundedCornerShape(AuraDockRadii.pill))
-            .background(if (enabled) AuraDockColors.Accent else AuraDockColors.Inactive)
+            .background(if (enabled) AuraDockUi.AccentCoral else AuraDockUi.Hairline)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd - AuraDockSpacing.xxs)) {
-            val tint = if (enabled) AuraDockColors.OnAccent else AuraDockColors.Tertiary
+            val tint = if (enabled) AuraDockUi.OnAccent else AuraDockUi.TextTertiary
             if (icon != null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(AuraDockSizes.pillIcon))
             Text(text = text, style = AuraDockTypography.Button, color = tint)
         }
@@ -87,11 +88,11 @@ fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
             modifier = Modifier
                 .height(AuraDockSizes.quietPill)
                 .clip(RoundedCornerShape(AuraDockRadii.pill))
-                .background(AuraDockColors.QuietPill)
+                .background(if (LocalAppUi.current) AuraDockUi.Hairline else AuraDockColors.QuietPill)
                 .padding(horizontal = AuraDockSpacing.md),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = text, style = AuraDockTypography.Caption, color = AuraDockColors.OnBackground, maxLines = 1)
+            Text(text = text, style = AuraDockTypography.Caption, color = AuraDockUi.TextPrimary, maxLines = 1)
         }
     }
 }
@@ -106,15 +107,15 @@ fun GreyTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
             .padding(horizontal = AuraDockSpacing.md),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, style = AuraDockTypography.Body, color = AuraDockColors.OnSurfaceVariant, maxLines = 1)
+        Text(text = text, style = AuraDockTypography.Body, color = AuraDockUi.TextSecondary, maxLines = 1)
     }
 }
 
 /** A toggle: accent track with a black thumb when on; grey track and thumb when off. */
 @Composable
 fun AuraSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val track by animateColorAsState(if (checked) AuraDockColors.Accent else AuraDockColors.Inactive, label = "track")
-    val thumb by animateColorAsState(if (checked) AuraDockColors.OnAccent else AuraDockColors.Tertiary, label = "thumb")
+    val track by animateColorAsState(if (checked) AuraDockUi.AccentCoral else AuraDockUi.Hairline, label = "track")
+    val thumb by animateColorAsState(if (checked) AuraDockUi.OnAccent else AuraDockUi.TextTertiary, label = "thumb")
     val pad = (AuraDockSizes.toggleHeight - AuraDockSizes.toggleThumb) / 2
     val x by animateDpAsState(
         if (checked) AuraDockSizes.toggleWidth - AuraDockSizes.toggleThumb - pad else pad,
@@ -156,15 +157,15 @@ fun AuraSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: M
 @Composable
 fun AuraCheckbox(checked: Boolean, modifier: Modifier = Modifier, dimmed: Boolean = false) {
     val shape = RoundedCornerShape(AuraDockRadii.checkbox)
-    val tick = AuraDockColors.OnAccent
+    val tick = AuraDockUi.OnAccent
     val strokePx = with(androidx.compose.ui.platform.LocalDensity.current) { AuraDockSizes.checkStroke.toPx() }
     Box(
         modifier = modifier
             .size(AuraDockSizes.checkbox)
             .clip(shape)
             .then(
-                if (checked) Modifier.background(AuraDockColors.Accent)
-                else Modifier.border(AuraDockSizes.lineThick, if (dimmed) AuraDockColors.Inactive else AuraDockColors.Outline, shape)
+                if (checked) Modifier.background(AuraDockUi.AccentCoral)
+                else Modifier.border(AuraDockSizes.lineThick, if (dimmed) AuraDockUi.Hairline else AuraDockColors.Outline, shape)
             )
     ) {
         if (checked) {
@@ -186,13 +187,13 @@ fun Badge(text: String, modifier: Modifier = Modifier, checked: Boolean = false)
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(AuraDockRadii.badge))
-            .border(AuraDockSizes.line, AuraDockColors.BadgeBorder, RoundedCornerShape(AuraDockRadii.badge))
+            .border(AuraDockSizes.line, AuraDockUi.Hairline, RoundedCornerShape(AuraDockRadii.badge))
             .padding(horizontal = AuraDockSpacing.sm, vertical = AuraDockSpacing.xxs + AuraDockSpacing.hairline),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)
     ) {
-        if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockColors.Accent, modifier = Modifier.size(AuraDockSizes.badgeIcon))
-        Text(text = text, style = AuraDockTypography.SmallBadge, color = AuraDockColors.Accent)
+        if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.AccentCoral, modifier = Modifier.size(AuraDockSizes.badgeIcon))
+        Text(text = text, style = AuraDockTypography.SmallBadge, color = AuraDockUi.TextSecondary)
     }
 }
 
@@ -202,7 +203,7 @@ fun ProgressDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
         repeat(count) { i ->
             val w by animateDpAsState(if (i == current) AuraDockSizes.dotCurrent else AuraDockSizes.dot, AuraDockMotion.softSpring(), label = "dotW")
-            val c by animateColorAsState(if (i == current) AuraDockColors.DotCurrent else AuraDockColors.Inactive, label = "dotC")
+            val c by animateColorAsState(if (i == current) AuraDockColors.DotCurrent else AuraDockUi.Hairline, label = "dotC")
             Box(Modifier.size(w, AuraDockSizes.dot).clip(CircleShape).background(c))
         }
     }
@@ -213,7 +214,7 @@ fun ProgressDots(count: Int, current: Int, modifier: Modifier = Modifier) {
 fun PagerDots(count: Int, current: Int, modifier: Modifier = Modifier) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs + AuraDockSpacing.xxs), verticalAlignment = Alignment.CenterVertically) {
         repeat(count) { i ->
-            Box(Modifier.size(AuraDockSizes.pagerDot).clip(CircleShape).background(if (i == current) AuraDockColors.DotCurrent else AuraDockColors.Inactive))
+            Box(Modifier.size(AuraDockSizes.pagerDot).clip(CircleShape).background(if (i == current) AuraDockColors.DotCurrent else AuraDockUi.Hairline))
         }
     }
 }

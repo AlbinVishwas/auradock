@@ -56,8 +56,7 @@ fun GlassCard(
     // Flat, as the style guide says: a solid card, no gradient, no border, no shadow.
     Box(
         modifier = modifier
-            .clip(shape)
-            .background(AuraDockColors.Surface)
+            .frosted(shape)
             .padding(padding),
         content = content
     )

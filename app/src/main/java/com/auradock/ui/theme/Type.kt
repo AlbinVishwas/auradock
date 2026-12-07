@@ -32,7 +32,7 @@ val FredokaFamily = FontFamily(
     listOf(FontWeight.Light, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold).map { weightOf(R.font.fredoka_variable, it) }
 )
 
-/** Display face for big numbers off the Bold clock: temperatures, the Classic day number, the Minimal and Productivity clocks (Host Grotesk, SIL OFL). Its heaviest weight is ExtraBold. */
+/** Display face for big numbers off the Bold clock: temperatures, the Classic day number, the clocks (Host Grotesk, SIL OFL). Its heaviest weight is ExtraBold. */
 val DisplayGrotesk = FontFamily(Weights.map { weightOf(R.font.host_grotesk_variable, it) })
 
 /** The Focus template's giant, tall digits: a condensed display face (Oswald, SIL OFL). */
@@ -196,7 +196,7 @@ object AuraDockTypography {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both)
     )
 
-    /** A medium temperature (Focus, Productivity): Host Grotesk ExtraBold 44. */
+    /** A medium temperature (Focus): Host Grotesk ExtraBold 44. */
     val DockTemperature = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp)
 
     /** The city and other short headings on the dock: Mona Sans Bold 20. */
