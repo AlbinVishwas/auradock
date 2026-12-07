@@ -1,0 +1,8 @@
+before docking: zen_mode=0
+docked, Always focus: zen_mode=1
+after Undo focus (End): zen_mode=0
+2 minutes later, still docked: zen_mode=0
+SESSION_END alarms among the pending alarms: 0 (dumpsys lists them only under removal history, as cancelled)
+focus session store after:
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map />

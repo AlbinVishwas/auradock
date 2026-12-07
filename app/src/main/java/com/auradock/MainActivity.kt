@@ -220,6 +220,7 @@ class MainActivity : ComponentActivity() {
                                 openAppSettings(this@MainActivity)
                             }
 
+                            PermissionAction.OpenBatterySettings -> com.auradock.permissions.openBatterySettings(this@MainActivity)
                             PermissionAction.RequestLocationPermission -> {
                                 locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                             }

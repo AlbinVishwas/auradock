@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.4.6 (23)
+
+**Fixed:**
+- The dock shows a focus timer only while focus is on.
+- Ending focus now ends it, and "Always focus" does not start it again until you dock again.
+- "Turn on" for battery opens Android's battery list.
+
+**Changed:**
+- Templates scrolls more smoothly.
+- A running focus session shows your people's initials.
+- Text over the background is easier to read, and some backgrounds are a little lighter.
+
 ## 0.4.5 (22)
 
 **Changed:**

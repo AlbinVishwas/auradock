@@ -1,5 +1,6 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.components.textScrim
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -108,7 +109,7 @@ fun DashboardScreen(
         ) {
             // No entrance of its own (0.4.5): a staggered blur-in held the cards back for up to half a second after the first frame.
             Box {
-                Column {
+                Column(Modifier.textScrim()) {
                     Text(text = homeGreeting(state.timeMillis, state.firstName), style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
                     Text(text = formatDashboardDate(state.timeMillis), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xs))
                     if (com.auradock.Features.FEATURE_HOME_SCREENSAVER_NOTE) ScreensaverNote(state.screensaverBanner, onDone = actions.onDismissScreensaverNote, onTryAgain = actions.onTryScreensaverAgain)

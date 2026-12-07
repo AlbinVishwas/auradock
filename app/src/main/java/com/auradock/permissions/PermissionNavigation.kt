@@ -24,6 +24,18 @@ fun openAppSettings(context: Context) {
     )
 }
 
+/**
+ * Opens the system's battery optimisation list, where the user can set AuraDock to unrestricted. Only the list: asking for the exemption
+ * directly needs a permission Google Play restricts. A phone without the page gets AuraDock's app info.
+ */
+fun openBatterySettings(context: Context) {
+    try {
+        context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (e: android.content.ActivityNotFoundException) {
+        openAppSettings(context)
+    }
+}
+
 /** True if the user has turned on AuraDock under "Notification access" in system settings. */
 fun isNotificationAccessEnabled(context: Context): Boolean {
     val enabledListeners = Settings.Secure.getString(

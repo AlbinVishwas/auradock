@@ -9,8 +9,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.auradock.sessions.LiveSession
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockDockLayout
+
+/**
+ * What the dock shows of the docked session: nothing unless focus is on. Every docking is tracked (for the weekly total), but with "Ask" or
+ * "Just dock", or after focus was ended, no focus timer may be on screen.
+ */
+fun dockSessionShown(session: LiveSession?, focusOn: Boolean): SessionSnapshot? =
+    session?.takeIf { focusOn }?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) }
 
 /**
  * How much of the line to fill: how far into the current lap the session is. One lap is [lapMillis] (an hour); after that it

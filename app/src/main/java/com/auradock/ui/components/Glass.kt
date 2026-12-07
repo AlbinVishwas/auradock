@@ -31,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.pow
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -74,13 +76,16 @@ object GlassConfig {
 }
 
 /** The still image behind a screen, and how strongly it is darkened at the top and the bottom so text stays readable. */
-enum class Backdrop(val image: Int, val dimTop: Float, val dimBottom: Float) {
+enum class Backdrop(
+    val image: Int, val dimTop: Float, val dimBottom: Float,
+    val cardDimTop: Float = dimTop, val cardDimBottom: Float = dimBottom
+) {
     /** Home and Focus. */
     DOTS(R.drawable.bg_dotmatrix_blue, AuraDockUiDims.DotsDimTop, AuraDockUiDims.DotsDimBottom),
     /** Every other app screen. */
-    HERO(R.drawable.bg_aurora, AuraDockUiDims.HeroDimTop, AuraDockUiDims.HeroDimBottom),
+    HERO(R.drawable.bg_aurora, AuraDockUiDims.HeroDimTop, AuraDockUiDims.HeroDimBottom, AuraDockUiDims.HeroCardDimTop, AuraDockUiDims.HeroCardDimBottom),
     /** Onboarding. */
-    SWEEP(R.drawable.bg_sweep_blue, AuraDockUiDims.SweepDimTop, AuraDockUiDims.SweepDimBottom)
+    SWEEP(R.drawable.bg_sweep_blue, AuraDockUiDims.SweepDimTop, AuraDockUiDims.SweepDimBottom, AuraDockUiDims.SweepCardDimTop, AuraDockUiDims.SweepCardDimBottom)
 }
 
 private val BackdropCache = HashMap<Int, ImageBitmap>()
@@ -98,10 +103,10 @@ private fun blurredImage(backdrop: Backdrop, image: ImageBitmap): ImageBitmap = 
     while (step.width / 2 > width) step = Bitmap.createScaledBitmap(step, step.width / 2, step.height / 2, true)
     val small = Bitmap.createScaledBitmap(step, width, width * image.height / image.width, true).copy(Bitmap.Config.ARGB_8888, true)
     // The darkening is baked in, so a card draws one bitmap and nothing else.
-    if (backdrop.dimBottom > 0f) {
+    if (backdrop.cardDimBottom > 0f) {
         val base = AuraDockUi.SurfaceBase
         val paint = Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, small.height.toFloat(), base.copy(alpha = backdrop.dimTop).toArgb(), base.copy(alpha = backdrop.dimBottom).toArgb(), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, small.height.toFloat(), base.copy(alpha = backdrop.cardDimTop).toArgb(), base.copy(alpha = backdrop.cardDimBottom).toArgb(), Shader.TileMode.CLAMP)
         }
         android.graphics.Canvas(small).drawPaint(paint)
     }
@@ -165,4 +170,23 @@ fun Modifier.glass(shape: Shape = GlassShape, overContent: Boolean = false): Mod
         .then(base)
         .background(Brush.verticalGradient(listOf(AuraDockUiDims.FillTop, AuraDockUiDims.FillBottom)))
         .border(AuraDockUi.HairlineWidth, Brush.linearGradient(listOf(AuraDockUiDims.EdgeBright, AuraDockUiDims.EdgeFaint)), shape)
+}
+
+/**
+ * A soft dark patch behind text that has no card, so it reaches 4.5:1 over the brightest part of the background. Evenly dark under the
+ * words and fading out around them; drawn as a few faint rounded rectangles, so nothing is blurred while the page scrolls.
+ */
+fun Modifier.textScrim(): Modifier = drawBehind {
+    val steps = AuraDockUiDims.TextScrimSteps
+    val each = 1f - (1f - AuraDockUiDims.TextScrimAlpha).pow(1f / steps)
+    val spread = AuraDockUiDims.TextScrimSpread.toPx()
+    repeat(steps) { step ->
+        val out = spread * step / steps
+        drawRoundRect(
+            AuraDockUi.SurfaceBase.copy(alpha = each),
+            topLeft = Offset(-out, -out),
+            size = Size(size.width + 2 * out, size.height + 2 * out),
+            cornerRadius = CornerRadius(spread / 2 + out)
+        )
+    }
 }

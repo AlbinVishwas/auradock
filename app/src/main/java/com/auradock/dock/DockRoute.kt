@@ -92,6 +92,7 @@ fun DockScreen(
     val notifications by dockData.stripNotifications.collectAsState(initial = emptyList())
     val showText by dockData.showMessageText.collectAsState()
     val session by dockData.session.collectAsState()
+    val focusOn by dockData.focusOn.collectAsState()
     val intention by dockData.intention.collectAsState(initial = null)
     val intentionEntry = intention?.entry
     val rituals = com.auradock.Features.FEATURE_RITUALS
@@ -275,7 +276,7 @@ fun DockScreen(
                 template = shown,
                 state = DockUiState(timeMillis = time, weather = weather.usableAt(time), events = events, tasks = tasks,
                     notifications = notifications, showMessageText = showText,
-                    session = session?.let { SessionSnapshot(it.startedAt, it.counts.held, it.counts.through) },
+                    session = dockSessionShown(session, focusOn),
                     lines = DockLines(resume = resume, meeting = meetingCountdown(events, time), intention = intentionNow),
                     intentionPrompt = prompt, accents = accents, nextAlarmMillis = nextAlarm, world = WorldUiState(worldHome, worldCities), split = SplitUiState(splitStacks, monthEventDays, nowPlaying, editing = splitEditing, smartPausedAt = smartPause), hint = hint,
                     focusOffNotice = focusOffNotice),

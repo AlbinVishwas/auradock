@@ -48,6 +48,7 @@ class DockData @Inject constructor(
     private val weatherRepository: WeatherRepository,
     taskRepository: TaskRepository,
     sessionTracker: SessionTracker,
+    dockFocus: com.auradock.focus.DockFocusController,
     private val intentions: IntentionRepository,
     private val splitRepository: com.auradock.dock.split.SplitRepository,
     private val nowPlayingRepository: com.auradock.dock.split.NowPlayingRepository,
@@ -60,7 +61,10 @@ class DockData @Inject constructor(
     val appWidgets: com.auradock.dock.split.AppWidgetController,
     private val appLauncher: com.auradock.dock.split.AppLauncher
 ) {
-    /** The focus session going on now, for the dock's ring and its "held for you" line. */
+    /** True while focus (Do Not Disturb) is on: only then does the dock show a focus timer. */
+    val focusOn: StateFlow<Boolean> = dockFocus.focusOn
+
+    /** The docked session going on now (it starts with every docking; what the dock draws of it goes through [dockSessionShown]). */
     val session: StateFlow<LiveSession?> = sessionTracker.live
 
     /** Today's morning intention (null until it has been read). */

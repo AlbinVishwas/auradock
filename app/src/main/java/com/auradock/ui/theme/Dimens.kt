@@ -243,6 +243,8 @@ object AuraDockIllustration {
 
 /** Sizes in the template gallery. */
 object AuraDockGallery {
+    /** How long a template is drawn before its picture is taken for the grid. */
+    const val snapshotSettleMs = 500L
     /** Handoff v1: the carousel card is 320 x 144, the next one peeks in after a 16 dp gap; neighbours sit at 88% and 40% opacity. */
     val cardWidth: Dp = 320.dp
     val cardHeight: Dp = 144.dp

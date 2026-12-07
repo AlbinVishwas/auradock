@@ -38,3 +38,14 @@ Glass over each image, at its brightest area:
 | Sweep | 7.9 | 5.9 | 4.8 | 4.7 |
 
 Single dots of the dot matrix, with no glass over them, can still be lower for tertiary text and links.
+
+## 0.4.6
+- Screen darkening: dot matrix 0.65 to 0.78, aurora 0.64 to 0.74, sweep 0.66 to 0.70. The cards' blurred copy stays at aurora 0.70 to 0.78 and sweep 0.70 to 0.75, so the ratios for glass above are unchanged.
+- Text with no card on Home and Focus sits on `textScrim()` (45% `SurfaceBase`, soft edge).
+
+| Text on, at the brightest pixel | primary | secondary | tertiary | links |
+|---|---|---|---|---|
+| Dot matrix, bare | 6.4 | 4.8 | 3.9 | 3.8 |
+| Dot matrix with scrim | 11.4 | 8.5 | 7.0 | 6.8 |
+| Aurora, bare | 8.4 | 6.3 | 5.2 | 5.0 |
+| Sweep, bare | 7.5 | 5.6 | 4.6 | 4.5 |

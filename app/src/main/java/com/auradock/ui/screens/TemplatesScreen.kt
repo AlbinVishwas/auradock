@@ -204,7 +204,7 @@ private fun TemplateGridCard(template: DockTemplate, state: DockUiState, inUse: 
     Box {
         GlassCard(Modifier.fillMaxWidth(), padding = AuraDockSpacing.hairline) {
             Column {
-                DockPicture(template, state, Modifier.clip(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius)))
+                DockSnapshot(template, state, Modifier.clip(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius)))
                 CardText(template.label, template.line)
             }
         }

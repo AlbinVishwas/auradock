@@ -76,8 +76,18 @@ object AuraDockUiDims {
     /** How much of [AuraDockUi.SurfaceBase] lies over a background image, top and bottom: enough for text, little enough to see the image. */
     const val DotsDimTop = 0.65f
     const val DotsDimBottom = 0.78f
-    const val HeroDimTop = 0.70f
-    const val HeroDimBottom = 0.78f
-    const val SweepDimTop = 0.70f
-    const val SweepDimBottom = 0.75f
+    const val HeroDimTop = 0.64f
+    const val HeroDimBottom = 0.74f
+    const val SweepDimTop = 0.66f
+    const val SweepDimBottom = 0.70f
+    /** The blurred copy the cards show through is darkened more than the screen (0.4.6), so text on glass keeps 4.5:1. */
+    const val HeroCardDimTop = 0.70f
+    const val HeroCardDimBottom = 0.78f
+    const val SweepCardDimTop = 0.70f
+    const val SweepCardDimBottom = 0.75f
+
+    /** Behind text that has no card (0.4.6): how dark it is under the words, and how far and in how many steps it fades out. */
+    const val TextScrimAlpha = 0.45f
+    val TextScrimSpread = 20.dp
+    const val TextScrimSteps = 8
 }

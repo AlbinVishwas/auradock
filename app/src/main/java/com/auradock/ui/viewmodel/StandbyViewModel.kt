@@ -387,7 +387,7 @@ class StandbyViewModel @Inject constructor(
                 _permissionActions.tryEmit(PermissionAction.RequestContactsRead)
             }
             SetupPermission.OVERLAY -> openOverlaySettings()
-            SetupPermission.BATTERY -> _permissionActions.tryEmit(PermissionAction.OpenAppSettings)
+            SetupPermission.BATTERY -> _permissionActions.tryEmit(PermissionAction.OpenBatterySettings)
         }
     }
 
@@ -624,7 +624,7 @@ class StandbyViewModel @Inject constructor(
     /** "Undo focus": Do Not Disturb goes back to how it was, for this dock session; the dock stays open. */
     fun undoFocus() {
         events.log(AnalyticsEvents.FOCUS_UNDONE)
-        dockFocus.undoFocus()
+        dockFocus.endFocus()
     }
 
     /** Opens the dock, after the first-dock sheets: a restricted battery, and location for a face that uses it. */

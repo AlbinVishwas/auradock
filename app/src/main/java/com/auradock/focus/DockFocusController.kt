@@ -1,6 +1,7 @@
 package com.auradock.focus
 
 import com.auradock.monitoring.Monitoring
+import android.app.AlarmManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -25,7 +26,7 @@ enum class DockSource { APP, DREAM }
  */
 @Singleton
 class DockFocusController @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val settings: FocusSettings,
     private val dnd: DndController,
     private val sessions: SessionTracker,
@@ -40,7 +41,7 @@ class DockFocusController @Inject constructor(
     val showing: StateFlow<Boolean> = _showing.asStateFlow()
     private val handler = Handler(Looper.getMainLooper())
     private var restorePending = false
-    private var undone = false // "Undo focus" was used: no Focus for the rest of this dock session
+    private var undone = false // focus was ended (or "Just dock" chosen): no docked Focus for the rest of this dock session
     private val _focusOn = MutableStateFlow(false)
 
     /** True while we have Focus (Do Not Disturb) switched on for the dock. The dock offers "Undo focus" only then. */
@@ -66,8 +67,24 @@ class DockFocusController @Inject constructor(
     @Synchronized
     fun undoFocus() {
         undone = true
-        if (sessionStore.running()) sessionStore.set(null) // a session started from the dashboard ends too (its alarm then finds nothing to end)
+        clearSession()
         refresh()
+    }
+
+    /**
+     * Ends focus: the one place every End goes through (the dock's Undo focus, End in the app, the session's end alarm). The session and its
+     * alarm are cleared and Do Not Disturb goes back to what it was. A dock that is showing now does not focus again; the next docking does.
+     */
+    @Synchronized
+    fun endFocus() {
+        if (active.isNotEmpty()) undone = true
+        clearSession()
+        refresh()
+    }
+
+    private fun clearSession() {
+        sessionStore.set(null)
+        context.getSystemService(AlarmManager::class.java).cancel(FocusSession.endIntent(context))
     }
 
     /**

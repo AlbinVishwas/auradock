@@ -161,7 +161,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
         menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
             when (action) {
                 DockMenuAction.EXIT -> finish()
-                DockMenuAction.UNDO_FOCUS -> { events.log(AnalyticsEvents.FOCUS_UNDONE); dockFocus.undoFocus() }
+                DockMenuAction.UNDO_FOCUS -> { events.log(AnalyticsEvents.FOCUS_UNDONE); dockFocus.endFocus() }
                 DockMenuAction.EDIT_WIDGETS -> Unit // the controller opens Split's edit mode itself
             }
         }

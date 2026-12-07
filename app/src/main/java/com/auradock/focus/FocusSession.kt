@@ -74,11 +74,9 @@ class FocusSession @Inject constructor(
         return on
     }
 
-    /** Ends the session now (the End button, or its alarm): Do Not Disturb goes back unless a dock still wants it. */
+    /** Ends focus now (the End button, or its alarm): see [DockFocusController.endFocus]. */
     fun end() {
-        store.set(null)
-        alarms().cancel(endIntent())
-        focus.refresh()
+        focus.endFocus()
         Monitoring.breadcrumb("focus_session", "ended")
     }
 
@@ -92,22 +90,23 @@ class FocusSession @Inject constructor(
         val am = alarms()
         val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()
         try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent())
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent())
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent(context))
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent(context))
         } catch (_: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent())
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, endMs, endIntent(context))
         }
     }
 
     private fun alarms() = context.getSystemService(AlarmManager::class.java)
 
-    private fun endIntent(): PendingIntent = PendingIntent.getBroadcast(
-        context, REQUEST_END, Intent(context, FocusSessionReceiver::class.java).setAction(ACTION_END),
-        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
-
     companion object {
         const val ACTION_END = "com.auradock.focus.SESSION_END"
         private const val REQUEST_END = 4201
+
+        /** The session's end alarm, as it is set and cancelled. */
+        fun endIntent(context: Context): PendingIntent = PendingIntent.getBroadcast(
+            context, REQUEST_END, Intent(context, FocusSessionReceiver::class.java).setAction(ACTION_END),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 }
