@@ -126,6 +126,7 @@ fun DockSettingsScreen(
         SettingsCard {
             ListRow(
                 "Screensaver test",
+                value = if (screensaverTest.appeared) null else "Fix",
                 detail = when {
                     screensaverTest.appeared -> "Appeared on its own"
                     screensaverTest.selected -> "Waiting for it"

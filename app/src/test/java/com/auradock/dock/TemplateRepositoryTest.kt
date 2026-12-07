@@ -28,6 +28,7 @@ class TemplateRepositoryTest {
         whenever(context.getSharedPreferences(any(), any())).thenReturn(prefs)
         whenever(prefs.edit()).thenReturn(editor)
         whenever(editor.putString(any(), any())).thenReturn(editor)
+        whenever(prefs.getBoolean(eq("bold_default_kept"), any())).thenReturn(true) // the one-time 0.4.5 step already ran
     }
 
     private fun repoWithStored(value: String?): TemplateRepository {
@@ -105,10 +106,10 @@ class TemplateRepositoryTest {
     // ── StandBy Build 2: each face's accent ───────────────────────────────────
 
     @Test
-    fun `with nothing saved every face is Coral, but the Digital is Blue`() {
+    fun `with nothing saved Bold and Digital are Blue and the rest Coral`() {
         val repo = repoWithStored(null)
         DockTemplate.entries.forEach {
-            val expected = if (it == DockTemplate.DIGITAL) BoldPalette.Blue else BoldPalette.Coral
+            val expected = if (it == DockTemplate.DIGITAL || it == DockTemplate.BOLD) BoldPalette.Blue else BoldPalette.Coral
             assertEquals(expected, repo.accents.value.of(it))
         }
     }
@@ -136,7 +137,7 @@ class TemplateRepositoryTest {
         repo.selectAccent(DockTemplate.DIGITAL, BoldPalette.Pink)
         assertEquals(BoldPalette.Pink, repo.accents.value.of(DockTemplate.DIGITAL))
         assertEquals(BoldPalette.Cyan, repo.accents.value.of(DockTemplate.ANALOG))
-        assertEquals(BoldPalette.Coral, repo.accents.value.of(DockTemplate.BOLD))
+        assertEquals(BoldPalette.Blue, repo.accents.value.of(DockTemplate.BOLD))
         verify(editor).putString("accent_DIGITAL", "Pink")
         verify(editor, never()).putString(eq("bold_palette"), any())
     }

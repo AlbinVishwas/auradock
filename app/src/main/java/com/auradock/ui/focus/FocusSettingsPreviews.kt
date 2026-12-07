@@ -8,7 +8,6 @@ import com.auradock.ui.preview.PreviewPortrait
 import com.auradock.ui.theme.AuraDockTheme
 
 private val Full = FocusSettingsUiState(
-    focusWhileDocked = true,
     hasDndAccess = true,
     hasNotificationAccess = true,
     apps = PreviewData.apps,
@@ -28,7 +27,6 @@ private fun FocusFull() = AuraDockTheme { FocusSettingsScreen(Full, FocusSetting
 private fun FocusPermissionsMissing() = AuraDockTheme {
     FocusSettingsScreen(
         Full.copy(
-            focusWhileDocked = true,
             hasDndAccess = false,
             hasNotificationAccess = false,
             pickedApps = emptyList(),

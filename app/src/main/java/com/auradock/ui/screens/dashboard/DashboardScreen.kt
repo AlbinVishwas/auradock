@@ -27,7 +27,6 @@ import com.auradock.sessions.summaryIsFresh
 import com.auradock.tasks.TaskEntity
 import com.auradock.time.formatDashboardDate
 import com.auradock.time.homeGreeting
-import com.auradock.ui.components.BlurIn
 import com.auradock.ui.onboarding.PermissionRows
 import com.auradock.ui.onboarding.SetupPermission
 import com.auradock.ui.theme.AuraDockSpacing
@@ -107,15 +106,15 @@ fun DashboardScreen(
                 .padding(start = AuraDockUiDims.Margin, end = AuraDockUiDims.Margin, top = fromScreenTop(AuraDockSpacing.huge), bottom = fromScreenBottom(AuraDockUiDims.SectionGap)),
             verticalArrangement = Arrangement.spacedBy(AuraDockUiDims.SectionGap)
         ) {
-            // Everything settles in with blur to focus, one block after the other.
-            BlurIn(index = 0) {
+            // No entrance of its own (0.4.5): a staggered blur-in held the cards back for up to half a second after the first frame.
+            Box {
                 Column {
                     Text(text = homeGreeting(state.timeMillis, state.firstName), style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
                     Text(text = formatDashboardDate(state.timeMillis), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xs))
-                    ScreensaverNote(state.screensaverBanner, onDone = actions.onDismissScreensaverNote, onTryAgain = actions.onTryScreensaverAgain)
+                    if (com.auradock.Features.FEATURE_HOME_SCREENSAVER_NOTE) ScreensaverNote(state.screensaverBanner, onDone = actions.onDismissScreensaverNote, onTryAgain = actions.onTryScreensaverAgain)
                 }
             }
-            BlurIn(index = 1) {
+            Box {
                 DockCard(
                     template = state.template,
                     dockState = DockUiState(state.timeMillis, state.weather, state.events.orEmpty(), state.tasks.orEmpty(), accents = state.accents, world = state.world, split = state.split),
@@ -130,7 +129,7 @@ fun DashboardScreen(
                 listOfNotNull(SetupPermission.BATTERY, SetupPermission.LOCATION.takeIf { state.template.usesLocation }).filter { it in state.refused },
                 actions.onTurnOn
             )
-            BlurIn(index = 2) {
+            Box {
                 TodayCard(
                     events = state.events,
                     tasks = state.tasks,

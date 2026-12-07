@@ -289,7 +289,6 @@ fun FocusSettingsRoute(
     onOpenScreensaverTest: () -> Unit = {}
 ) {
     LaunchedEffect(Unit) { viewModel.loadApps() }
-    val focusWhileDocked by viewModel.focusWhileDocked.collectAsState()
     val dndAccess by viewModel.dndAccessGranted.collectAsState()
     val notificationAccess by viewModel.hasNotificationAccess.collectAsState()
     val apps by viewModel.apps.collectAsState()
@@ -312,7 +311,6 @@ fun FocusSettingsRoute(
     val lastFocusMinutes by viewModel.lastFocusMinutes.collectAsState()
 
     val state = FocusSettingsUiState(
-            focusWhileDocked = focusWhileDocked,
             hasDndAccess = dndAccess,
             hasNotificationAccess = notificationAccess,
             apps = apps,
@@ -334,7 +332,6 @@ fun FocusSettingsRoute(
     )
     val actions = FocusSettingsActions(
             onTurnOn = { viewModel.allow(it) },
-            onToggleFocus = { viewModel.setFocusWhileDocked(it) },
             onOpenDndSettings = { viewModel.askPermission(SetupPermission.DND_ACCESS) },
             onOpenNotificationAccess = { viewModel.askPermission(SetupPermission.NOTIFICATION_ACCESS) },
             onToggleApp = { viewModel.toggleApp(it) },

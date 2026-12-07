@@ -50,6 +50,18 @@ class TemplateRepository @Inject constructor(
     /** The template in use: Split on the Widgets page, otherwise the clock face. What the gallery, brightness and analytics read. */
     val selected: StateFlow<DockTemplate> = _selected.asStateFlow()
 
+    init {
+        // 0.4.5 made blue Bold's default. A phone that was already set up and never picked a colour was seeing Coral: it keeps it.
+        if (!prefs.getBoolean(KEY_BOLD_DEFAULT_KEPT, false)) {
+            val edit = prefs.edit()
+            edit.putBoolean(KEY_BOLD_DEFAULT_KEPT, true)
+            if (prefs.getBoolean("onboarding_done", false) && !prefs.contains(accentKey(DockTemplate.BOLD)) && !prefs.contains(KEY_BOLD_PALETTE)) {
+                edit.putString(accentKey(DockTemplate.BOLD), BoldPalette.Coral.name)
+            }
+            edit.apply()
+        }
+    }
+
     private val _accents = MutableStateFlow(loadAccents())
 
     /**
@@ -144,6 +156,7 @@ class TemplateRepository @Inject constructor(
         fun pageKey(type: ChargerType) = "${KEY_PAGE}_${type.code}"
         fun faceKey(type: ChargerType) = "${KEY_FACE}_${type.code}"
         const val KEY_BOLD_PALETTE = "bold_palette"
+        const val KEY_BOLD_DEFAULT_KEPT = "bold_default_kept"
         fun accentKey(template: DockTemplate) = "accent_${template.name}"
         const val KEY_WORLD_CITIES = "world_cities"
 

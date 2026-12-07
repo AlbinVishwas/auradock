@@ -54,7 +54,7 @@ class UndoFocusTest {
         // The user's own state: DND off, with a policy (a real phone always has one; Robolectric starts with none).
         manager.notificationPolicy = NotificationManager.Policy(NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS, 0, 0)
         manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL)
-        val settings = FocusSettings(context)
+        val settings = FocusSettings(context).apply { setWhenIDock(com.auradock.focus.WhenIDock.ALWAYS_FOCUS) }
         val events = EventLog(context, localDb.appEventDao())
         focus = DockFocusController(
             context, settings, DndController(context),

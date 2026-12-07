@@ -10,7 +10,7 @@ import com.auradock.ui.preview.PreviewPortrait
 import com.auradock.ui.theme.AuraDockTheme
 
 private val Full = FocusSettingsUiState(
-    focusWhileDocked = true, hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
+    hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
     pickedApps = listOf("pkg.chat", "pkg.mail"), showMessageText = false, dockFromAnywhere = true, overlayGranted = true,
     nowMillis = PreviewData.weather.fetchedAt
 )

@@ -32,6 +32,8 @@ object AuraDockUiDims {
     val ChipHeight = 36.dp
     val RowHeight = 52.dp
     const val BlurSampleWidth = 40
+    /** The dark patch under onboarding's dock grid, so its labels stand clear of the sweep's light. */
+    const val GridScrim = 0.6f
     val ButtonGlow = 10.dp
 
     /** Home: the dock preview's shape and where it starts to fade into its card; the event bar and the task circle. */
@@ -74,8 +76,8 @@ object AuraDockUiDims {
     /** How much of [AuraDockUi.SurfaceBase] lies over a background image, top and bottom: enough for text, little enough to see the image. */
     const val DotsDimTop = 0.65f
     const val DotsDimBottom = 0.78f
-    const val HeroDimTop = 0.64f
-    const val HeroDimBottom = 0.74f
-    const val SweepDimTop = 0.65f
-    const val SweepDimBottom = 0.70f
+    const val HeroDimTop = 0.70f
+    const val HeroDimBottom = 0.78f
+    const val SweepDimTop = 0.70f
+    const val SweepDimBottom = 0.75f
 }

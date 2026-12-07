@@ -45,7 +45,7 @@ class DashboardTimerTest {
             AuraDockTheme {
                 FocusScreen(
                     state = FocusSettingsUiState(
-                        focusWhileDocked = true, hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = emptyList(),
+                        hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = emptyList(),
                         showMessageText = false, dockFromAnywhere = false, overlayGranted = false,
                         timerRunning = timerRunning, exactAlarmsAllowed = exactAlarmsAllowed
                     ),

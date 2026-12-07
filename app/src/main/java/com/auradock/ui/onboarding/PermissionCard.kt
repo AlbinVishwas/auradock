@@ -49,7 +49,7 @@ enum class SetupPermission(
     POST_NOTIFICATIONS("Notifications", "Task reminders", Icons.Outlined.Notifications, "Get your reminders", "So your tasks and timer can notify you."),
     EXACT_ALARMS("Alarms and reminders", "On-time reminders", Icons.Outlined.Alarm, "Ring on time", "So your timer and reminders ring at the exact minute."),
     CONTACTS("Contacts", "Calls that ring through", Icons.Outlined.People, "Choose your VIPs", "So their calls ring through. Contacts stay on this phone."),
-    OVERLAY("Display over other apps", "The dock pill", Icons.Outlined.Layers, "Dock from any app", "Shows a small Dock button when you plug in.", inSetup = false),
+    OVERLAY("Display over other apps", "The dock pill", Icons.Outlined.Layers, "Dock from any app", "Shows a small Dock button when you set your phone down sideways.", inSetup = false),
     BATTERY("unrestricted battery", "Keeps the dock open", Icons.Outlined.BatteryFull, "Keep the dock running", "Stops Android from closing AuraDock while it's docked.", inSetup = false)
 }
 

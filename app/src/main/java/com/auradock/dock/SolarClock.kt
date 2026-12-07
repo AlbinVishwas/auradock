@@ -109,8 +109,10 @@ fun solarFadeAlpha(elapsedMillis: Long): Float {
  */
 @Composable
 fun SolarSky(timeMillis: Long, point: GeoPoint, modifier: Modifier = Modifier) {
-    val sky = remember(timeMillis, point) { solarSky(sunElevation(timeMillis, point), sunRising(timeMillis, point)) }
     val still = LocalStillDock.current
+    // A preview card always shows the dusk sky: by day the real one is lime and teal, which reads as a different product in a list.
+    val picture = LocalDockPreview.current
+    val sky = remember(timeMillis, point, picture) { if (picture) skyOf(SolarPhase.DUSK) else solarSky(sunElevation(timeMillis, point), sunRising(timeMillis, point)) }
     var fade by remember { mutableFloatStateOf(if (still) 0f else 1f) }
     LaunchedEffect(Unit) {
         val start = androidx.compose.runtime.withFrameNanos { it }
@@ -128,15 +130,17 @@ fun SolarSky(timeMillis: Long, point: GeoPoint, modifier: Modifier = Modifier) {
 
 /**
  * Solar's time and glyph, over [SolarSky]: the time huge, thin (Host Grotesk Light) and centred, near-white at [AuraDockSolar.TimeAlpha],
- * rolling as the other clocks do, in the face's [accent] once one is picked; a small sun (by day) or moon (sun under the horizon) at the top centre, drawn on a Canvas.
+ * rolling as the other clocks do; a small sun (by day) or moon (sun under the horizon) at the top centre, drawn on a Canvas, in the
+ * face's [accent] once one is picked.
  */
 @Composable
 fun SolarTime(timeMillis: Long, use24Hour: Boolean, sunUp: Boolean, modifier: Modifier = Modifier, accent: Color? = null) {
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val measurer = rememberTextMeasurer()
-    val ink = (accent ?: AuraDockColors.SolarTime).copy(alpha = AuraDockSolar.TimeAlpha)
+    val ink = AuraDockColors.SolarTime.copy(alpha = AuraDockSolar.TimeAlpha)
+    val glyph = accent?.copy(alpha = AuraDockSolar.TimeAlpha) ?: ink
     Box(modifier.fillMaxSize()) {
-        SunOrMoon(sunUp, ink, Modifier.align(Alignment.TopCenter).padding(top = AuraDockSolar.GlyphTop).size(AuraDockSolar.Glyph))
+        SunOrMoon(sunUp, glyph, Modifier.align(Alignment.TopCenter).padding(top = AuraDockSolar.GlyphTop).size(AuraDockSolar.Glyph))
         BoxWithConstraints(
             Modifier.fillMaxSize().padding(horizontal = AuraDockDockLayout.screenPadding, vertical = AuraDockDockLayout.safeVertical),
             contentAlignment = Alignment.Center

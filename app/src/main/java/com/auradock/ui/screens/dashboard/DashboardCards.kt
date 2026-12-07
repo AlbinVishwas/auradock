@@ -90,7 +90,7 @@ fun DockCard(
             ) {
                 // Laid out at a real landscape size, then shrunk to the card.
                 ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxSize()) {
-                    DockContent(template = template, state = dockState)
+                    androidx.compose.runtime.CompositionLocalProvider(com.auradock.dock.LocalDockPreview provides true) { DockContent(template = template, state = dockState) }
                 }
             }
             Column(modifier = Modifier.padding(start = AuraDockUiDims.CardPadding, end = AuraDockUiDims.CardPadding, bottom = AuraDockUiDims.CardPadding)) {
@@ -118,6 +118,13 @@ fun DockCard(
 fun upcomingEvents(events: List<CalendarEvent>, nowMillis: Long): List<CalendarEvent> =
     events.filter { !it.declined && (it.allDay || it.startTime >= nowMillis) }.sortedBy { it.startTime }.take(2)
 
+/** "22:00 – 22:20"; just the start when the end is unknown or the same. */
+fun eventTimes(event: CalendarEvent, formatTime: (Long) -> String): String = when {
+    event.allDay -> "All day"
+    event.endTime > event.startTime -> "${formatTime(event.startTime)} – ${formatTime(event.endTime)}"
+    else -> formatTime(event.startTime)
+}
+
 /** Today: the next two events, the top open task, and "See all". */
 @Composable
 fun TodayCard(
@@ -144,7 +151,7 @@ fun TodayCard(
                 if (next.isEmpty()) EmptyState(Icons.Outlined.CalendarToday, "Nothing on your calendar today.")
                 next.forEachIndexed { index, event ->
                     if (index > 0) RowLine()
-                    EventRow(event.title, if (event.allDay) "All day" else formatTime(event.startTime))
+                    EventRow(event.title, eventTimes(event, formatTime))
                 }
             }
             if (tasks != null) {

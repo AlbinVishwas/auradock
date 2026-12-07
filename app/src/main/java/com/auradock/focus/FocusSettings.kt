@@ -27,21 +27,23 @@ class FocusSettings @Inject constructor(
         }
     }
 
-    private val _focusWhileDocked = MutableStateFlow(prefs.getBoolean(KEY_FOCUS, true))
-
-    /** On by default: it only does anything once the user has also granted DND access. */
-    val focusWhileDocked: StateFlow<Boolean> = _focusWhileDocked.asStateFlow()
-
-    fun setFocusWhileDocked(enabled: Boolean) {
-        _focusWhileDocked.value = enabled
-        prefs.edit().putBoolean(KEY_FOCUS, enabled).apply()
+    init {
+        // 0.4.5: "Focus while docked" became part of "When I dock". Done once, on the first start with this version.
+        if (!prefs.getBoolean(KEY_MERGED, false)) {
+            val merged = mergeWhenIDock(
+                chosen = WhenIDock.entries.firstOrNull { it.name == prefs.getString(KEY_WHEN_I_DOCK, null) },
+                focusWhileDocked = if (prefs.contains(KEY_FOCUS)) prefs.getBoolean(KEY_FOCUS, true) else null,
+                existingInstall = context.getSharedPreferences("auradock_prefs", Context.MODE_PRIVATE).getBoolean("onboarding_done", false)
+            )
+            prefs.edit().putString(KEY_WHEN_I_DOCK, merged.name).remove(KEY_FOCUS).putBoolean(KEY_MERGED, true).apply()
+        }
     }
 
     private val _whenIDock = MutableStateFlow(
         WhenIDock.entries.firstOrNull { it.name == prefs.getString(KEY_WHEN_I_DOCK, null) } ?: WhenIDock.ASK
     )
 
-    /** What Dock now does with no session running: ask (the default), always start one, or just dock. */
+    /** Ask (the default), always focus, or just dock. "Always focus" also turns Do Not Disturb on for docks that open by themselves. */
     val whenIDock: StateFlow<WhenIDock> = _whenIDock.asStateFlow()
 
     fun setWhenIDock(choice: WhenIDock) {
@@ -154,6 +156,7 @@ class FocusSettings @Inject constructor(
         const val KEY_VIP_RING = "vip_ring_through"
         const val KEY_ANYWHERE = "dock_from_anywhere"
         const val KEY_FOCUS = "focus_while_docked"
+        const val KEY_MERGED = "when_i_dock_merged"
         const val KEY_APPS = "picked_apps"
         const val KEY_TEXT = "show_message_text"
     }

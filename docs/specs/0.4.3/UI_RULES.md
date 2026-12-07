@@ -25,13 +25,16 @@ Scope: the app's own screens only. **The dock and every template stay as they ar
 - `OnAccent` on `Accent` (selected chip): 5.3.
 - Primary button label (#EEF5FF) on the gradient: 3.4 at the top (#3781FC), 5.3 at the bottom (#1951FC). The label sits mid-height, about 4.2:1, **just under AA for 15 sp**. The colours are as specified; see DECISIONS.md.
 
-## Over the real background images (measured 7 December 2026, glass = 8% white over the blurred, darkened image)
-The images are darkened so that text on glass reaches AA across 95% of each image, except the aurora's captions and links (Albin chose a lighter aurora) (darkening top to bottom: dot matrix 0.65 to 0.78, aurora 0.64 to 0.74, sweep 0.65 to 0.70). Ratios at that 95th percentile:
+## 0.4.5 (replaces the numbers above where they differ)
+- Text tertiary #B4C3DC, links and active labels #8CC4FD, primary button gradient #1951FC to #0B2CB1 with the #EEF5FF label (5.3:1 at the top, higher below).
+- Darkening, top to bottom: dot matrix 0.65 to 0.78, aurora 0.70 to 0.78, sweep 0.70 to 0.75.
 
-| Glass over | primary | secondary | tertiary | AccentLight |
+Glass over each image, at its brightest area:
+
+| Glass over | primary | secondary | tertiary | links |
 |---|---|---|---|---|
-| Dot matrix (Home, Focus) | 11.0 | 8.2 | 4.7 | 5.6 |
-| Aurora (other screens) | 7.1 | 5.3 | 3.1 | 3.6 |
-| Sweep (onboarding) | 11.2 | 8.4 | 4.8 | 5.7 |
+| Dot matrix | 7.6 | 5.7 | 4.7 | 4.5 |
+| Aurora | 7.8 | 5.8 | 4.8 | 4.7 |
+| Sweep | 7.9 | 5.9 | 4.8 | 4.7 |
 
-The brightest 5% (single dots, streaks) can be lower. The primary button label stays about 4.2:1.
+Single dots of the dot matrix, with no glass over them, can still be lower for tertiary text and links.

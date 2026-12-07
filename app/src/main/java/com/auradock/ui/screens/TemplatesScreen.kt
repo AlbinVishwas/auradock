@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -130,10 +129,11 @@ fun TemplatesScreen(
             Text("Templates", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
             GlassTextField(value = query, onValueChange = { query = it }, hint = "Search templates", onDone = { focus.clearFocus() })
         }
-        // Wraps rather than scrolls, so no chip is ever cut off at the edge.
-        FlowRow(
+        // One row that scrolls sideways (0.4.5), never wrapping.
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
                 .padding(horizontal = AuraDockUiDims.Margin, vertical = AuraDockSpacing.xs),
             horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
         ) {
@@ -194,7 +194,7 @@ internal fun DockPicture(template: DockTemplate, state: DockUiState, modifier: M
             .clearAndSetSemantics { contentDescription = "${template.label} preview" }
     ) {
         ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxSize()) {
-            DockContent(template = template, state = state)
+            CompositionLocalProvider(com.auradock.dock.LocalDockPreview provides true) { DockContent(template = template, state = state) }
         }
     }
 }

@@ -291,10 +291,9 @@ private fun TimerPane(state: FocusSettingsUiState, actions: FocusSettingsActions
         PrimaryButton("Start timer", { actions.onStartTimer(minutes) }, enabled = minutes > 0)
     }
     Quiet("Starts on the dock, full screen.")
-    if (!state.exactAlarmsAllowed) {
-        Quiet(TIMER_INEXACT_NOTE)
-        PermissionRows(listOf(SetupPermission.EXACT_ALARMS, SetupPermission.POST_NOTIFICATIONS).filter { it in state.refused }, actions.onTurnOn)
-    }
+    if (!state.exactAlarmsAllowed) Quiet(TIMER_INEXACT_NOTE)
+    // Notifications can be refused while exact alarms are allowed, so the rows do not depend on the note above.
+    PermissionRows(listOf(SetupPermission.EXACT_ALARMS, SetupPermission.POST_NOTIFICATIONS).filter { it in state.refused }, actions.onTurnOn)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

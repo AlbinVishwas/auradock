@@ -393,15 +393,9 @@ class StandbyViewModel @Inject constructor(
 
     // ── Focus (Do Not Disturb while docked) ───────────────────────────────────
 
-    val focusWhileDocked: StateFlow<Boolean> = focusSettings.focusWhileDocked
 
     private val _dndAccessGranted = MutableStateFlow(dndController.hasAccess())
     val dndAccessGranted: StateFlow<Boolean> = _dndAccessGranted.asStateFlow()
-
-    fun setFocusWhileDocked(enabled: Boolean) {
-        focusSettings.setFocusWhileDocked(enabled)
-        dockFocus.refresh() // switching it off while docked puts the user's settings back at once
-    }
 
     /** The user may have just granted DND access on the system page. */
     fun refreshDndAccess() {
@@ -643,13 +637,16 @@ class StandbyViewModel @Inject constructor(
      * once it is answered.
      */
     fun dockNow() {
-        afterAsking(PermissionPrompts.forFirstDock(focusSettings.focusWhileDocked.value, grantedPermissions(), askedPermissions())) { dockAfterAsking() }
+        afterAsking(PermissionPrompts.forFirstDock(focusSettings.whenIDock.value == com.auradock.focus.WhenIDock.ALWAYS_FOCUS, grantedPermissions(), askedPermissions())) { dockAfterAsking() }
     }
     // ── Dock now and its focus question (0.4.4) ────────────────────────────────
 
     val whenIDock: StateFlow<com.auradock.focus.WhenIDock> = focusSettings.whenIDock
     val lastFocusMinutes: StateFlow<Int> = focusSettings.lastFocusMinutes
-    fun setWhenIDock(choice: com.auradock.focus.WhenIDock) = focusSettings.setWhenIDock(choice)
+    fun setWhenIDock(choice: com.auradock.focus.WhenIDock) {
+        focusSettings.setWhenIDock(choice)
+        dockFocus.refresh() // leaving "Always focus" while docked puts the user's settings back at once
+    }
 
     /** A session asked for before Do Not Disturb access was allowed: started on the way back from Android's settings. */
     private var pendingFocusMinutes: Int? = null

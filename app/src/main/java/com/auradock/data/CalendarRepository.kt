@@ -30,7 +30,9 @@ data class CalendarEvent(
     /** The user declined it or it was cancelled: still listed, but never counted down to. */
     val declined: Boolean = false,
     /** Where it is (a room, a Meet link), if the event says. */
-    val location: String? = null
+    val location: String? = null,
+    /** End time in epoch millis, 0 when unknown. */
+    val endTime: Long = 0L
 )
 
 @Singleton

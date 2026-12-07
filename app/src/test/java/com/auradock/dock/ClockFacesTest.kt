@@ -130,17 +130,17 @@ class ClockFacesTest {
 
     // ── Accents ───────────────────────────────────────────────────────────────
 
-    @Test fun `every face but Split takes an accent, Coral until one is picked (blue for Digital)`() {
+    @Test fun `every face but Split takes an accent, blue for Bold and Digital until one is picked, Coral for the rest`() {
         val none = FaceAccents()
         val stretched = setOf(DockTemplate.DIGITAL)
         DockTemplate.entries.forEach {
-            assertEquals(if (it in stretched) com.auradock.ui.theme.BoldPalette.Blue else com.auradock.ui.theme.BoldPalette.Coral, none.of(it))
+            assertEquals(if (it in stretched || it == DockTemplate.BOLD) com.auradock.ui.theme.BoldPalette.Blue else com.auradock.ui.theme.BoldPalette.Coral, none.of(it))
         }
         assertFalse(FaceAccents.takesAccent(DockTemplate.SPLIT))
         assertTrue(DockTemplate.entries.filter { it != DockTemplate.SPLIT }.all(FaceAccents::takesAccent))
         val picked = none.with(DockTemplate.ANALOG, com.auradock.ui.theme.BoldPalette.Cyan)
         assertEquals(com.auradock.ui.theme.BoldPalette.Cyan, picked.of(DockTemplate.ANALOG))
-        assertEquals(com.auradock.ui.theme.BoldPalette.Coral, picked.of(DockTemplate.BOLD))
+        assertEquals(com.auradock.ui.theme.BoldPalette.Blue, picked.of(DockTemplate.BOLD))
         assertNull(picked.picked(DockTemplate.CLASSIC))
     }
 }

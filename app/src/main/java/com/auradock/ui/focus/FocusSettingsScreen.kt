@@ -68,7 +68,6 @@ import com.auradock.ui.theme.fromScreenTop
 
 /** Everything the Focus tab and its Focus settings page show. */
 data class FocusSettingsUiState(
-    val focusWhileDocked: Boolean,
     val hasDndAccess: Boolean,
     val hasNotificationAccess: Boolean,
     /** Null while the app list is still loading. */
@@ -98,7 +97,6 @@ data class FocusSettingsUiState(
 
 /** What the user can do in Focus settings. */
 data class FocusSettingsActions(
-    val onToggleFocus: (Boolean) -> Unit = {},
     val onOpenDndSettings: () -> Unit = {},
     val onOpenNotificationAccess: () -> Unit = {},
     val onToggleApp: (String) -> Unit = {},
@@ -124,14 +122,10 @@ fun FocusSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActio
     Box(modifier = modifier.fillMaxSize()) {
         SettingsPage("Focus") {
             SettingsCard("When I dock") {
-                Explain("What Dock now does when no focus session is running.")
+                Explain("Always focus turns on Do Not Disturb when you dock. Your Favourites and the people below can still call.")
                 WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
             }
-            SettingsCard {
-                ListRow(label = "Focus while docked", checked = state.focusWhileDocked, onCheckedChange = actions.onToggleFocus)
-                Explain("Do Not Disturb turns on when you dock. Your Favourites and the people below can still call.")
-                if (!state.hasDndAccess) PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings)
-            }
+            if (!state.hasDndAccess) SettingsCard { PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings) }
             VipCard(state.vip, actions.vip)
         }
         if (state.vip.confirming) VipConfirmSheet(onTurnOn = actions.vip.onConfirm, onCancel = actions.vip.onCancelConfirm)

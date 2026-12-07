@@ -1,5 +1,6 @@
 package com.auradock.ui.onboarding
 
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -202,7 +203,10 @@ private fun NameAndDock(state: OnboardingUiState, name: String, onName: (String)
         GlassTextField(name, onName, hint = "First name")
         Text("Optional", style = AuraDockUiType.Caption, color = AuraDockUi.TextSecondary)
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(AuraDockUi.FrostedRadius)).background(AuraDockUi.SurfaceBase.copy(alpha = AuraDockUiDims.GridScrim)).padding(AuraDockSpacing.smd),
+        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
+    ) {
         Text("Pick your first dock", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
         CompositionLocalProvider(LocalStillDock provides true) {
             FirstDocks.filter { it in DockTemplate.available }.chunked(2).forEach { pair ->

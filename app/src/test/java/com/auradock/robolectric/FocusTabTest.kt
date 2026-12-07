@@ -32,7 +32,7 @@ class FocusTabTest {
     private var ended = 0
     private val now = 1_700_000_000_000L
     private val state = FocusSettingsUiState(
-        focusWhileDocked = true, hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = listOf("a"),
+        hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = listOf("a"),
         showMessageText = false, dockFromAnywhere = false, overlayGranted = false, weeklyFocus = WeeklyFocus(List(7) { 0L })
     )
 

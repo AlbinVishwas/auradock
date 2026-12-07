@@ -1,5 +1,22 @@
 # Release notes
 
+## 0.4.5 (22)
+
+**Changed:**
+- One setting, "When I dock: Ask / Always focus / Just dock", replaces "Focus while docked". Your old choice is carried over.
+- New installs start with a blue Bold clock. Yours keeps its colour.
+- Solar's colour choice now tints only the sun and moon.
+- Home shows when events start and end.
+- Text and buttons are easier to read.
+
+**Fixed:**
+- Home appears at once when the app starts.
+- The screensaver reminder moved from Home to Settings, Dock.
+- The timer screen now offers "Turn on" when notifications are off.
+
+**Privacy:**
+- No new permissions, no new data, no new analytics events.
+
 ## 0.4.4 (21)
 
 **New:**

@@ -17,9 +17,9 @@ data class FaceAccents(private val byFace: Map<DockTemplate, BoldPalette> = empt
     fun with(template: DockTemplate, accent: BoldPalette): FaceAccents = FaceAccents(byFace + (template to accent))
 
     companion object {
-        /** What a face draws before anything is picked: Coral, except the two stretched-digit faces, which are blue as in StandBy. */
+        /** What a face draws before anything is picked: blue for Bold (since 0.4.5) and for Digital, Coral for the rest. */
         fun defaultFor(template: DockTemplate): BoldPalette =
-            if (template == DockTemplate.DIGITAL) BoldPalette.Blue else BoldPalette.default
+            if (template == DockTemplate.DIGITAL || template == DockTemplate.BOLD) BoldPalette.Blue else BoldPalette.default
 
         /** Whether [template] takes an accent (every clock face; not Split). */
         fun takesAccent(template: DockTemplate): Boolean = template != DockTemplate.SPLIT

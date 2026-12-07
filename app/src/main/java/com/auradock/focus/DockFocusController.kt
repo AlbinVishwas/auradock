@@ -111,8 +111,8 @@ class DockFocusController @Inject constructor(
     fun refresh() {
         val access = dnd.hasAccess()
         val state = load()
-        // Focus is wanted while a dock shows (with "Focus while docked" on), or while a session started from the dashboard runs (0.4.2).
-        val docked = settings.focusWhileDocked.value && active.isNotEmpty() && !undone
+        // Focus is wanted while a dock shows (with "When I dock" set to Always focus), or while a session started from the dashboard runs (0.4.2).
+        val docked = settings.whenIDock.value == WhenIDock.ALWAYS_FOCUS && active.isNotEmpty() && !undone
         val want = access && (docked || sessionStore.running())
         // Without DND access we cannot change anything, so a pending restore would fail too: keep waiting for access.
         if (!access && state.changed) {

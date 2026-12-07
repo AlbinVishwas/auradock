@@ -59,8 +59,8 @@ android {
         applicationId          = "com.auradock"
         minSdk                 = 26
         targetSdk              = 36
-        versionCode            = 21
-        versionName            = "0.4.4"
+        versionCode            = 22
+        versionName            = "0.4.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // The DSN is a public identifier (it ships in every app that uses Sentry). It is empty when sentry.properties is missing: then Sentry stays off.
@@ -94,6 +94,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // The release build as users get it (R8, not debuggable), for timing it on the emulator: signed with the debug key so it installs over
+        // a debug build, and with no Sentry or PostHog keys so test runs send nothing. Never shipped.
+        create("perf") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+            buildConfigField("String", "SENTRY_DSN", "\"\"")
+            buildConfigField("String", "POSTHOG_KEY", "\"\"")
         }
     }
 
@@ -136,7 +145,7 @@ sentry {
     // No automatic instrumentation of the app's own code: the dock's traces are written by hand (see monitoring/), so nothing else is recorded.
     tracingInstrumentation { enabled.set(false) }
     autoInstallation { enabled.set(false) }
-    ignoredBuildTypes.set(setOf("debug"))
+    ignoredBuildTypes.set(setOf("debug", "perf"))
     telemetry.set(false)
 }
 

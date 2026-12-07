@@ -335,11 +335,11 @@ object AuraDockUi {
 
     val TextPrimary = Color(0xFFEEF5FF)
     val TextSecondary = Color(0xFFC9D6EA)
-    val TextTertiary = Color(0xFF93A3BD)
+    val TextTertiary = Color(0xFFB4C3DC)
 
     /** The primary action, an active toggle, a selection or a focus ring. */
     val Accent = Blue500
-    val AccentLight = Blue300
+    val AccentLight = Color(0xFF8CC4FD)
     /** Text and icons on an accent fill. */
     val OnAccent = Blue900
     /** Errors, destructive actions and live states only. */

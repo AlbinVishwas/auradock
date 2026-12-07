@@ -24,8 +24,8 @@ object PreviewData {
     val weather = Weather(temperatureC = 19.0, weatherCode = 2, city = "Mumbai", fetchedAt = now)
 
     val events = listOf(
-        CalendarEvent(title = "Team standup", startTime = at(10, 30)),
-        CalendarEvent(title = "Design review", startTime = at(13, 0)),
+        CalendarEvent(title = "Team standup", startTime = at(10, 30), endTime = at(10, 45)),
+        CalendarEvent(title = "Design review", startTime = at(13, 0), endTime = at(14, 0)),
         CalendarEvent(title = "Call with the client", startTime = at(16, 15))
     )
 

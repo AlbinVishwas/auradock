@@ -49,6 +49,7 @@ fun rowsToEvents(rows: List<InstanceRow>, today: LocalDate): List<CalendarEvent>
         .sortedWith(compareByDescending<InstanceRow> { it.allDay }.thenBy { it.begin })
         .map {
             CalendarEvent(
+                endTime = it.end,
                 title = it.title?.takeIf { t -> t.isNotBlank() } ?: "(No title)",
                 startTime = it.begin,
                 allDay = it.allDay,

@@ -27,7 +27,7 @@ class FocusWordingTest {
     @get:Rule val rule = createComposeRule()
 
     private val state = FocusSettingsUiState(
-        focusWhileDocked = true, hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
+        hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
         pickedApps = listOf("pkg.chat"), showMessageText = false, dockFromAnywhere = true, overlayGranted = true
     )
 

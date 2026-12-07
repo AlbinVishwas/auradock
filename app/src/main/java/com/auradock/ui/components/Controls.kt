@@ -82,7 +82,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
                 }
             }
             .clip(shape)
-            .background(if (enabled) Brush.verticalGradient(listOf(AuraDockUi.Blue500, AuraDockUi.Blue600)) else SolidColor(AuraDockUi.Hairline))
+            .background(if (enabled) Brush.verticalGradient(listOf(AuraDockUi.Blue600, AuraDockUi.Blue700)) else SolidColor(AuraDockUi.Hairline))
             .border(AuraDockUi.HairlineWidth, Brush.verticalGradient(listOf(AuraDockUi.Blue100.copy(alpha = if (enabled) 0.5f else 0.1f), Color.Transparent)), shape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
