@@ -37,6 +37,28 @@ class FocusSettings @Inject constructor(
         prefs.edit().putBoolean(KEY_FOCUS, enabled).apply()
     }
 
+    private val _whenIDock = MutableStateFlow(
+        WhenIDock.entries.firstOrNull { it.name == prefs.getString(KEY_WHEN_I_DOCK, null) } ?: WhenIDock.ASK
+    )
+
+    /** What Dock now does with no session running: ask (the default), always start one, or just dock. */
+    val whenIDock: StateFlow<WhenIDock> = _whenIDock.asStateFlow()
+
+    fun setWhenIDock(choice: WhenIDock) {
+        _whenIDock.value = choice
+        prefs.edit().putString(KEY_WHEN_I_DOCK, choice.name).apply()
+    }
+
+    private val _lastFocusMinutes = MutableStateFlow(prefs.getInt(KEY_LAST_MINUTES, DEFAULT_FOCUS_MINUTES))
+
+    /** The length of the last focus session started: the one offered first next time. */
+    val lastFocusMinutes: StateFlow<Int> = _lastFocusMinutes.asStateFlow()
+
+    fun setLastFocusMinutes(minutes: Int) {
+        _lastFocusMinutes.value = minutes
+        prefs.edit().putInt(KEY_LAST_MINUTES, minutes).apply()
+    }
+
     private val _showMessageText = MutableStateFlow(prefs.getBoolean(KEY_TEXT, false))
 
     /** Off by default: the dock shows who a message is from, not what it says. */
@@ -123,6 +145,9 @@ class FocusSettings @Inject constructor(
     }
 
     private companion object {
+        const val KEY_WHEN_I_DOCK = "when_i_dock"
+        const val KEY_LAST_MINUTES = "last_focus_minutes"
+        const val DEFAULT_FOCUS_MINUTES = 50
         const val KEY_NOW_PLAYING_OPEN = "now_playing_auto_open"
         const val KEY_VIP_CONFIRMED = "vip_confirmed"
         const val KEY_VIPS = "vips"

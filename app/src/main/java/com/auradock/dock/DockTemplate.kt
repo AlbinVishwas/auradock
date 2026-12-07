@@ -11,6 +11,9 @@ enum class DockTemplate(val label: String, val description: String, val shows: S
     WORLD("World", "A dotted map with day and night, and your time.", "Time, map, up to two more cities", "Keeping in touch across time zones"),
     SPLIT("Split", "Two halves, each its own stack of widgets.", "Dial, month, weather, tasks and more", "Making the dock your own");
 
+    /** Shows weather, or the sun and the city where you are. */
+    val usesLocation: Boolean get() = this != BOLD && this != ANALOG
+
     companion object {
         val default = BOLD
 

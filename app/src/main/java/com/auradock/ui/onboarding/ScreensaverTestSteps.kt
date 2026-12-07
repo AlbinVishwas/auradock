@@ -1,7 +1,6 @@
 package com.auradock.ui.onboarding
 
-import com.auradock.ui.components.screenBackground
-import com.auradock.ui.components.frosted
+import com.auradock.ui.components.glass
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,7 +28,7 @@ import com.auradock.screensaver.ScreensaverNext
 import com.auradock.screensaver.ScreensaverTestUiState
 import com.auradock.screensaver.nextScreensaverStep
 import com.auradock.ui.components.BackArrow
-import com.auradock.ui.components.PrimaryPill
+import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
@@ -77,13 +76,13 @@ private fun TestStep(number: Int, title: String, detail: String?, done: Boolean)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .frosted(RoundedCornerShape(AuraDockRadii.row))
+            .glass(RoundedCornerShape(AuraDockRadii.row))
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
     ) {
         Box(
-            Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(if (done) AuraDockUi.AccentCoral else AuraDockUi.Hairline),
+            Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(if (done) AuraDockUi.Accent else AuraDockUi.Hairline),
             contentAlignment = Alignment.Center
         ) {
             if (done) Icon(Icons.Rounded.Check, contentDescription = "Done", tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
@@ -108,7 +107,7 @@ fun ScreensaverTestScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .screenBackground()
+            
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
@@ -124,6 +123,6 @@ fun ScreensaverTestScreen(
             )
         }
         ScreensaverTestSteps(state)
-        screensaverTestPill(state, actions)?.let { (label, onClick) -> PrimaryPill(text = label, onClick = onClick) }
+        screensaverTestPill(state, actions)?.let { (label, onClick) -> PrimaryButton(text = label, onClick = onClick) }
     }
 }

@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.auradock.focus.FocusSessionMinutes
 import com.auradock.focus.focusMinutesLeft
-import com.auradock.ui.components.AuraSheet
+import com.auradock.ui.components.GlassSheet
 import com.auradock.ui.components.QuietPill
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockSpacing
@@ -27,7 +27,7 @@ fun focusRowText(endsAtMs: Long?, nowMs: Long): String =
 @Composable
 fun FocusSheet(endsAtMs: Long?, nowMs: Long, onStart: (minutes: Int) -> Unit, onEnd: () -> Unit, onDismiss: () -> Unit) {
     val running = endsAtMs != null && endsAtMs > nowMs
-    AuraSheet(onDismiss = onDismiss) {
+    GlassSheet(onDismiss = onDismiss) {
         Text(
             text = "Focus",
             style = AuraDockTypography.SheetTitle,

@@ -1,31 +1,69 @@
 package com.auradock.ui.onboarding
 
-import com.auradock.ui.theme.AuraDockUi
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.auradock.ui.components.AuraSheet
-import com.auradock.ui.components.GreyTextButton
-import com.auradock.ui.theme.AuraDockColors
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import com.auradock.ui.components.GlassCard
+import com.auradock.ui.components.GlassSheet
+import com.auradock.ui.components.ListRow
+import com.auradock.ui.components.PrimaryButton
+import com.auradock.ui.components.SecondaryButton
+import com.auradock.ui.components.glass
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
 
 /**
- * The permission card as a sheet, shown at the moment a feature first needs it. "Allow" goes on to Android's own prompt or settings
- * page; "Skip" leaves the feature as it is (it can be allowed later, from the feature or from Setup). Put it last in a Box that fills the screen.
+ * Shown before Android's own prompt or settings page, at the moment a feature first needs [permission]. "Continue" goes on to Android,
+ * "Not now" closes it. Put it last in a Box that fills the screen.
  */
 @Composable
-fun PermissionSheet(permission: SetupPermission, onAllow: () -> Unit, onSkip: () -> Unit, onOpenPrivacy: () -> Unit = {}) {
-    AuraSheet(onDismiss = onSkip) {
-        Text(
-            text = permission.sheetTitle,
-            style = AuraDockTypography.SheetTitle,
-            color = AuraDockUi.TextPrimary,
-            modifier = Modifier.padding(top = AuraDockSpacing.xs, bottom = AuraDockSpacing.xs)
-        )
-        PermissionCard(permission = permission, granted = false, onAllow = onAllow, onSkip = onSkip, containerColor = AuraDockUi.SurfaceRaised)
-        GreyTextButton(text = "Privacy policy", onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth())
+fun PermissionSheet(permission: SetupPermission, onAllow: () -> Unit, onSkip: () -> Unit) {
+    GlassSheet(onDismiss = onSkip) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
+            GlassIcon(permission.icon)
+            Text(permission.sheetTitle, style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary, textAlign = TextAlign.Center)
+            Text(permission.sheetLine, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center)
+            PrimaryButton("Continue", onAllow)
+            SecondaryButton("Not now", onSkip)
+        }
+    }
+}
+
+/** A line icon in a small glass circle. */
+@Composable
+internal fun GlassIcon(icon: ImageVector) {
+    Box(Modifier.size(AuraDockUiDims.IconCircle).glass(CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.Icon))
+    }
+}
+
+/** A refused permission, where its feature lives: "Turn on" opens Android's screen for it. Never a dialog. */
+@Composable
+fun PermissionRow(permission: SetupPermission, onTurnOn: () -> Unit) {
+    ListRow(
+        label = "Turn on ${permission.title} to use this",
+        icon = permission.icon,
+        trailing = { SecondaryButton("Turn on", onTurnOn) }
+    )
+}
+
+/** The refused permissions of one screen, in a glass card; nothing when there are none. */
+@Composable
+fun PermissionRows(permissions: List<SetupPermission>, onTurnOn: (SetupPermission) -> Unit) {
+    if (permissions.isEmpty()) return
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column { permissions.forEach { permission -> PermissionRow(permission) { onTurnOn(permission) } } }
     }
 }

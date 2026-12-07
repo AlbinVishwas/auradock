@@ -82,15 +82,20 @@ class StandbyViewModel @Inject constructor(
     private val dockHints: DockHintStore,
     private val night: com.auradock.dock.night.NightRepository,
     focusStats: FocusStats,
-    minuteClock: MinuteClock
+    minuteClock: MinuteClock,
+    private val profile: com.auradock.profile.UserProfile
 ) : ViewModel() {
+
+    /** Shown in Home's greeting only. Never logged or sent anywhere. */
+    val firstName: StateFlow<String> = profile.firstName
+    fun setFirstName(name: String) = profile.setFirstName(name)
 
     /** Focus time over the last seven days. Null until the first read, so the line does not flash "start a session". */
     val weeklyFocus: StateFlow<WeeklyFocus?> = focusStats.weekly
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** True while the card of a finished session may ask "Tomorrow's top task?" (an evening session, not yet asked this evening). */
-    val shutdownOffer: StateFlow<Boolean> = sessions.summary.map { it != null && intentions.shutdownEligible(it.endedAt) }
+    val shutdownOffer: StateFlow<Boolean> = sessions.summary.map { com.auradock.Features.FEATURE_RITUALS && it != null && intentions.shutdownEligible(it.endedAt) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     /** The question was shown: not again this evening. */
@@ -109,7 +114,7 @@ class StandbyViewModel @Inject constructor(
     private fun minuteClockNow() = currentTimeMillis.value
 
     /** Today's morning intention for the top of the Today card (null when there is none). */
-    val intention: StateFlow<IntentionLine?> = intentions.today.map { intentionLine(it.entry) }
+    val intention: StateFlow<IntentionLine?> = intentions.today.map { if (com.auradock.Features.FEATURE_RITUALS) intentionLine(it.entry) else null }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     fun setIntentionDone(done: Boolean) { intentions.setDone(done) }
 
@@ -167,10 +172,14 @@ class StandbyViewModel @Inject constructor(
     val tasks: StateFlow<List<TaskEntity>?> = taskRepository.todayTasks
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Adds a task when [id] is null, otherwise edits that task. */
-    fun saveTask(id: Long?, title: String, dueAt: Long?) {
+    /** Every task of every day: the day strip's lists. */
+    val allTasks: StateFlow<List<TaskEntity>> = taskRepository.allTasks
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Adds a task when [id] is null, otherwise edits that task. [showFrom] is the start of the task's day. */
+    fun saveTask(id: Long?, title: String, dueAt: Long?, showFrom: Long) {
         viewModelScope.launch {
-            if (id == null) taskRepository.add(title, dueAt) else taskRepository.edit(id, title, dueAt)
+            if (id == null) taskRepository.add(title, dueAt, showFrom) else taskRepository.edit(id, title, dueAt, showFrom)
         }
         if (dueAt != null) askOnFirstUse(*PermissionPrompts.forTimedTask(grantedPermissions(), askedPermissions()).toTypedArray())
     }
@@ -269,8 +278,47 @@ class StandbyViewModel @Inject constructor(
         return if (promptPrefs.getBoolean("asked_post_notifications", false)) asked + SetupPermission.POST_NOTIFICATIONS.name else asked
     }
 
+    private val _asked by lazy { MutableStateFlow(askedPermissions()) }
+
+    /** Names of the permissions already asked about: one that is still not allowed shows "Turn on ... to use this" where it is needed. */
+    val asked: StateFlow<Set<String>> get() = _asked.asStateFlow()
+
     private fun markAsked(permission: SetupPermission) {
         promptPrefs.edit().putStringSet("permissions_asked", askedPermissions() + permission.name).apply()
+        _asked.value = askedPermissions()
+    }
+
+    private val _batteryUnrestricted = MutableStateFlow(backgroundAllowed())
+    /** False only when the user (or the phone) has restricted AuraDock's background use. */
+    val batteryUnrestricted: StateFlow<Boolean> = _batteryUnrestricted.asStateFlow()
+
+    private fun backgroundAllowed() = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P ||
+        context.getSystemService(android.app.ActivityManager::class.java)?.isBackgroundRestricted != true
+
+    /** Work waiting for the sheets (and Android's page after "Continue") to be done with: opening the dock, starting a timer. */
+    private var afterPrompts: (() -> Unit)? = null
+    private var awaitingReturn = false
+
+    private fun runAfterPrompts() {
+        if (promptQueue.value.isNotEmpty() || awaitingReturn) return
+        afterPrompts?.let { afterPrompts = null; it() }
+    }
+
+    /** The app is back in front (from Android's prompt or settings page, or just opened). */
+    fun onReturned() {
+        _batteryUnrestricted.value = backgroundAllowed()
+        if (!awaitingReturn) return
+        awaitingReturn = false
+        runAfterPrompts()
+    }
+
+    /** Runs [then] after showing, once each, the sheets of those [permissions] still to be asked. */
+    private fun afterAsking(permissions: List<SetupPermission>, then: () -> Unit) {
+        val ask = permissions.filter { PermissionPrompts.askOnFirstUse(it, isGranted(it), askedPermissions()) }
+        if (ask.isEmpty()) then() else {
+            afterPrompts = then
+            ask.forEach(::enqueue)
+        }
     }
 
     fun isGranted(permission: SetupPermission): Boolean = when (permission) {
@@ -281,12 +329,15 @@ class StandbyViewModel @Inject constructor(
         SetupPermission.POST_NOTIFICATIONS -> _postNotificationsGranted.value
         SetupPermission.EXACT_ALARMS -> _exactAlarmsAllowed.value
         SetupPermission.CONTACTS -> vipContacts.canRead()
+        SetupPermission.OVERLAY -> _overlayGranted.value
+        SetupPermission.BATTERY -> _batteryUnrestricted.value
     }
 
     /** Records each permission the first time it is seen allowed (from the sheet, from Setup or from Android's own settings). */
     fun noteGrantedPermissions() {
         val logged = promptPrefs.getStringSet("permissions_logged", emptySet()).orEmpty()
-        val fresh = grantedPermissions().map { it.name }.toSet() - logged
+        // Unrestricted battery is Android's default, not something the user allowed.
+        val fresh = grantedPermissions().minus(SetupPermission.BATTERY).map { it.name }.toSet() - logged
         if (fresh.isEmpty()) return
         fresh.forEach { events.log(AnalyticsEvents.PERMISSION_GRANTED, it) }
         promptPrefs.edit().putStringSet("permissions_logged", logged + fresh).apply()
@@ -314,11 +365,12 @@ class StandbyViewModel @Inject constructor(
         markAsked(permission)
         if (!allow) events.log(AnalyticsEvents.PERMISSION_SKIPPED, permission.name)
         promptQueue.update { it.drop(1) }
-        if (allow) allow(permission, pickAfterGrant = permission == SetupPermission.CONTACTS)
-        if (promptQueue.value.isEmpty() && dockAfterPrompt) {
-            dockAfterPrompt = false
-            enterDock()
+        if (!allow && permission == SetupPermission.DND_ACCESS) pendingFocusMinutes = null
+        if (allow) {
+            awaitingReturn = true
+            allow(permission, pickAfterGrant = permission == SetupPermission.CONTACTS && pickContactAfterSheet)
         }
+        runAfterPrompts()
     }
 
     /** Goes straight to Android's own prompt or settings page for [permission] (used by the sheet and by the Setup page). */
@@ -334,6 +386,8 @@ class StandbyViewModel @Inject constructor(
                 pickAfterContactsGrant = pickAfterGrant
                 _permissionActions.tryEmit(PermissionAction.RequestContactsRead)
             }
+            SetupPermission.OVERLAY -> openOverlaySettings()
+            SetupPermission.BATTERY -> _permissionActions.tryEmit(PermissionAction.OpenAppSettings)
         }
     }
 
@@ -351,6 +405,7 @@ class StandbyViewModel @Inject constructor(
 
     /** The user may have just granted DND access on the system page. */
     fun refreshDndAccess() {
+        startPendingFocus()
         _dndAccessGranted.value = dndController.hasAccess()
         dockFocus.refreshRespectingGrace()
     }
@@ -374,7 +429,17 @@ class StandbyViewModel @Inject constructor(
 
     /** "Add a person": ask for the contacts permission only now, then open the contact picker. */
     fun addVipTapped() {
+        pickContactAfterSheet = true
         if (vipContacts.canRead()) _permissionActions.tryEmit(PermissionAction.PickContact) else askPermission(SetupPermission.CONTACTS)
+    }
+
+    /** The contacts sheet was opened by "Add a person" (the picker follows), not from Setup. */
+    private var pickContactAfterSheet = false
+
+    /** An "Allow" on the Setup page: the sheet first, or Android's page straight away to manage one already allowed. */
+    fun setupAllow(permission: SetupPermission) {
+        pickContactAfterSheet = false
+        if (isGranted(permission)) allow(permission) else askPermission(permission)
     }
 
     /** After a contacts permission from "Add a person" the picker opens; from Setup it does not. */
@@ -461,7 +526,7 @@ class StandbyViewModel @Inject constructor(
     /** Turning it on without "Display over other apps" sends the user to that page; the watcher starts once it is allowed. */
     fun setDockFromAnywhere(enabled: Boolean) {
         focusSettings.setDockFromAnywhere(enabled)
-        if (enabled && !_overlayGranted.value) _permissionActions.tryEmit(PermissionAction.OpenOverlaySettings)
+        if (enabled) askOnFirstUse(SetupPermission.OVERLAY)
         dockWatcher.sync()
     }
 
@@ -485,7 +550,15 @@ class StandbyViewModel @Inject constructor(
 
     val nowPlayingAutoOpen: StateFlow<Boolean> = focusSettings.nowPlayingAutoOpen
 
-    fun setNowPlayingAutoOpen(enabled: Boolean) = focusSettings.setNowPlayingAutoOpen(enabled)
+    fun setNowPlayingAutoOpen(enabled: Boolean) {
+        focusSettings.setNowPlayingAutoOpen(enabled)
+        if (enabled) askOnFirstUse(SetupPermission.NOTIFICATION_ACCESS) // reading what is playing needs it
+    }
+
+    /** A face with weather (or the sun where you are) was chosen: ask for location the first time. */
+    fun askForWeather(template: DockTemplate) {
+        if (template.usesLocation) askOnFirstUse(SetupPermission.LOCATION)
+    }
 
     private val _apps = MutableStateFlow<List<AppEntry>?>(null)
 
@@ -520,7 +593,7 @@ class StandbyViewModel @Inject constructor(
         )
     }
 
-    /** The walkthrough moved to [step] (welcome, preview, template, screensaver, anywhere). */
+    /** The walkthrough moved to [step] (welcome, how, template, notifications). */
     fun onboardingStep(step: String) = events.log(AnalyticsEvents.ONBOARDING_STEP, step)
 
     private val _onboardingPreviewing = MutableStateFlow(false)
@@ -560,21 +633,67 @@ class StandbyViewModel @Inject constructor(
         dockFocus.undoFocus()
     }
 
-    private var dockAfterPrompt = false
+    /** Opens the dock, after the first-dock sheets: a restricted battery, and location for a face that uses it. */
+    private fun dockAfterAsking() = afterAsking(
+        listOfNotNull(SetupPermission.BATTERY, SetupPermission.LOCATION.takeIf { currentTemplate.value.usesLocation })
+    ) { enterDock() }
 
     /**
-     * "Dock now". The first time, with Focus on and no Do Not Disturb access, the permission card comes first as a sheet; the dock
-     * opens as soon as it is answered.
+     * "Dock now" from a timer. The first time, with Focus on and no Do Not Disturb access, that sheet comes first; the dock opens
+     * once it is answered.
      */
     fun dockNow() {
-        val ask = PermissionPrompts.forFirstDock(focusSettings.focusWhileDocked.value, grantedPermissions(), askedPermissions())
-        if (ask.isEmpty()) {
-            enterDock()
-        } else {
-            dockAfterPrompt = true
-            askOnFirstUse(*ask.toTypedArray())
+        afterAsking(PermissionPrompts.forFirstDock(focusSettings.focusWhileDocked.value, grantedPermissions(), askedPermissions())) { dockAfterAsking() }
+    }
+    // ── Dock now and its focus question (0.4.4) ────────────────────────────────
+
+    val whenIDock: StateFlow<com.auradock.focus.WhenIDock> = focusSettings.whenIDock
+    val lastFocusMinutes: StateFlow<Int> = focusSettings.lastFocusMinutes
+    fun setWhenIDock(choice: com.auradock.focus.WhenIDock) = focusSettings.setWhenIDock(choice)
+
+    /** A session asked for before Do Not Disturb access was allowed: started on the way back from Android's settings. */
+    private var pendingFocusMinutes: Int? = null
+
+    private val dockNowFlow by lazy {
+        com.auradock.focus.DockNowFlow(
+            focusRunning = { (focusSession.endsAt.value ?: 0L) > System.currentTimeMillis() },
+            remember = focusSettings::setWhenIDock,
+            startFocusAndDock = ::startFocusAndDock,
+            dock = { withoutFocus ->
+                if (withoutFocus) dockFocus.undoFocus()
+                dockAfterAsking()
+            }
+        )
+    }
+
+    fun dockNowTapped() = dockNowFlow.tap(focusSettings.whenIDock.value, focusSettings.lastFocusMinutes.value)
+    fun dockSheetStartFocus(minutes: Int, dontAskAgain: Boolean) = dockNowFlow.startFocus(minutes, dontAskAgain)
+    fun dockSheetJustDock(dontAskAgain: Boolean) = dockNowFlow.justDock(dontAskAgain)
+
+    private fun startFocusAndDock(minutes: Int) {
+        focusSettings.setLastFocusMinutes(minutes)
+        if (!focusSession.hasAccess()) {
+            pendingFocusMinutes = minutes
+            afterPrompts = {
+                startPendingFocus()
+                dockAfterAsking()
+            }
+            enqueue(SetupPermission.DND_ACCESS)
+            return
+        }
+        viewModelScope.launch {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { focusSession.start(minutes) }
+            dockAfterAsking()
         }
     }
+
+    private fun startPendingFocus() {
+        val minutes = pendingFocusMinutes ?: return
+        if (promptQueue.value.isNotEmpty()) return // the card is still up: not back from settings yet
+        pendingFocusMinutes = null
+        if (focusSession.hasAccess() && (focusSession.endsAt.value ?: 0L) <= System.currentTimeMillis()) focusSession.start(minutes)
+    }
+
     /** A focus session started from the dashboard (0.4.2): when it ends, or null. */
     val focusSessionEndsAt: StateFlow<Long?> = focusSession.endsAt
 
@@ -583,7 +702,10 @@ class StandbyViewModel @Inject constructor(
      * Do Not Disturb access the existing permission card shows instead. If Do Not Disturb does not come on, the glow fades with no bloom.
      */
     fun startFocusSession(minutes: Int) {
+        if ((focusSession.endsAt.value ?: 0L) > System.currentTimeMillis()) return // one session, never two
+        focusSettings.setLastFocusMinutes(minutes)
         if (!focusSession.hasAccess()) {
+            pendingFocusMinutes = minutes // starts on the way back from Android's settings
             enqueue(SetupPermission.DND_ACCESS)
             return
         }
@@ -601,7 +723,10 @@ class StandbyViewModel @Inject constructor(
 
     /** The Timer sheet's preset: starts the timer and opens the dock on it ("Dock now"). */
     fun startTimerAndDock(minutes: Int, timers: com.auradock.dock.live.TimerEntry = com.auradock.dock.live.LiveActivities.timerEntry) {
-        com.auradock.ui.screens.dashboard.startTimerAndDock(timers, minutes, ::dockNow)
+        // The first timer asks to notify and to ring on the minute, before it is set.
+        afterAsking(PermissionPrompts.forTimedTask(grantedPermissions(), askedPermissions())) {
+            com.auradock.ui.screens.dashboard.startTimerAndDock(timers, minutes, ::dockNow)
+        }
     }
 
     /** The Timer row while a timer is on: opens the dock on it. */

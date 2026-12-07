@@ -59,16 +59,13 @@ internal fun shortestTarget(from: Float, to: Float): Float {
     return from + delta
 }
 
-/** Whether Analog draws its second hand: never at night (StandBy Build 2), so nothing moves on the bedside dock. */
-fun analogShowsSecondHand(night: Boolean): Boolean = !night
-
 /**
  * Analog (StandBy Build 2): a full-height dial, centred. Sixty fine minute ticks (hour ticks longer), numerals 1 to 12 in Fredoka,
  * near-white hour and minute hands with rounded ends, and a thin second hand in the face's [accent] with a small hub.
  *
  * Motion: the second hand sweeps smoothly (its angle is a draw-phase state updated each frame, so only the dial redraws; nothing recomposes);
- * the hour and minute hands step to each new minute over [AuraDockMotion.AnalogStep] on [AuraDockMotion.EasingStandBy]. At [night] there is
- * no second hand and the near-white tones step down to the night tones.
+ * the hour and minute hands step to each new minute over [AuraDockMotion.AnalogStep] on [AuraDockMotion.EasingStandBy]. At [night] the near-white tones step down to the night tones; the
+ * second hand and hub keep the accent (only red night mode dims it, with the whole dock).
  */
 @Composable
 fun AnalogClock(timeMillis: Long, accent: Color, night: Boolean, modifier: Modifier = Modifier, zone: ZoneId = ZoneId.systemDefault()) {
@@ -77,13 +74,12 @@ fun AnalogClock(timeMillis: Long, accent: Color, night: Boolean, modifier: Modif
     val minute = remember { Animatable(target.minute) }
     LaunchedEffect(target.hour) { stepTo(hour, target.hour) }
     LaunchedEffect(target.minute) { stepTo(minute, target.minute) }
-    val seconds = analogShowsSecondHand(night)
     var second by remember { mutableFloatStateOf(target.second) }
-    if (seconds) {
-        LaunchedEffect(zone) {
-            // Each frame only writes the angle; the dial reads it while drawing. Paused under tests and when animations are off.
-            while (true) withInfiniteAnimationFrameNanos { second = analogAngles(System.currentTimeMillis(), zone).second }
-        }
+    val still = LocalStillDock.current
+    LaunchedEffect(zone, still) {
+        if (still) return@LaunchedEffect
+        // Each frame only writes the angle; the dial reads it while drawing. Paused under tests and when animations are off.
+        while (true) withInfiniteAnimationFrameNanos { second = analogAngles(System.currentTimeMillis(), zone).second }
     }
     val handColor = if (night) AuraDockColors.AnalogHandNight else AuraDockColors.AnalogHand
     val numeralColor = if (night) AuraDockColors.AnalogNumeralNight else AuraDockColors.AnalogNumeral
@@ -116,13 +112,9 @@ fun AnalogClock(timeMillis: Long, accent: Color, night: Boolean, modifier: Modif
             }
             hand(handColor, c, hour.value, AuraDockAnalog.HourHandLength * r, AuraDockAnalog.HourHandStroke * r)
             hand(handColor, c, minute.value, AuraDockAnalog.MinuteHandLength * r, AuraDockAnalog.MinuteHandStroke * r)
-            if (seconds) {
-                val a = second
-                drawLine(accent, at(c, a + 180f, AuraDockAnalog.SecondHandTail * r), at(c, a, AuraDockAnalog.SecondHandLength * r), AuraDockAnalog.SecondHandStroke * r, StrokeCap.Round)
-                drawCircle(accent, AuraDockAnalog.HubRadius * r, c)
-            } else {
-                drawCircle(handColor, AuraDockAnalog.HubRadius * r, c)
-            }
+            val a = second
+            drawLine(accent, at(c, a + 180f, AuraDockAnalog.SecondHandTail * r), at(c, a, AuraDockAnalog.SecondHandLength * r), AuraDockAnalog.SecondHandStroke * r, StrokeCap.Round)
+            drawCircle(accent, AuraDockAnalog.HubRadius * r, c)
         }
     }
 }

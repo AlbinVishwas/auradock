@@ -1,7 +1,6 @@
 package com.auradock.ui.debug
 
-import com.auradock.ui.components.screenBackground
-import com.auradock.ui.components.frosted
+import com.auradock.ui.components.glass
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import com.auradock.ui.theme.fromScreenBottom
@@ -44,7 +43,7 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
     Column(
         modifier = modifier
             .fillMaxSize()
-            .screenBackground()
+            
             .verticalScroll(rememberScrollState())
             .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
@@ -57,7 +56,7 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
         if (com.auradock.BuildConfig.DEBUG) {
             // Debug builds only: sends a test crash and a non-fatal report to Sentry's dev environment (nothing personal in either).
             Row(
-                modifier = Modifier.fillMaxWidth().frosted()
+                modifier = Modifier.fillMaxWidth().glass()
                     .clickable(onClick = onSendTestEvents).padding(AuraDockSpacing.md),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -79,7 +78,7 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
                 lines = listOf("${summary.dockedDays} of $DOCKED_DAYS_WINDOW days")
             )
             Column(
-                modifier = Modifier.fillMaxWidth().frosted().padding(AuraDockSpacing.md),
+                modifier = Modifier.fillMaxWidth().glass().padding(AuraDockSpacing.md),
                 verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
             ) {
                 Text(text = "Events (${summary.total})", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
@@ -98,7 +97,7 @@ fun DebugScreen(summary: ActivationSummary?, version: String, modifier: Modifier
 @Composable
 private fun Metric(title: String, value: String, lines: List<String>) {
     Column(
-        modifier = Modifier.fillMaxWidth().frosted().padding(AuraDockSpacing.md),
+        modifier = Modifier.fillMaxWidth().glass().padding(AuraDockSpacing.md),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)
     ) {
         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {

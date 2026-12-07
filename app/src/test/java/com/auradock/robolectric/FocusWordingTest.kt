@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.auradock.ui.focus.FocusSettingsActions
 import com.auradock.ui.focus.FocusSettingsScreen
 import com.auradock.ui.focus.FocusSettingsUiState
+import com.auradock.ui.focus.NotificationSettingsScreen
 import com.auradock.ui.onboarding.SetupPermission
 import com.auradock.ui.preview.PreviewData
 import com.auradock.ui.theme.AuraDockTheme
@@ -31,12 +32,17 @@ class FocusWordingTest {
     )
 
     @Test fun `the picked apps card is called Show on dock and says they stay silent`() {
-        rule.setContent { AuraDockTheme { FocusSettingsScreen(state, FocusSettingsActions()) } }
+        rule.setContent { AuraDockTheme { NotificationSettingsScreen(state, FocusSettingsActions()) } }
         rule.onNodeWithText("Show on dock").assertExists()
         rule.onNodeWithText(
             "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring."
         ).assertExists()
         rule.onNodeWithText("Apps that can reach you").assertDoesNotExist()
+        rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun `the people card says their calls ring through, not that they can reach you`() {
+        rule.setContent { AuraDockTheme { FocusSettingsScreen(state, FocusSettingsActions()) } }
         rule.onNodeWithText("People whose calls ring through").assertExists()
         rule.onNodeWithText("People who can always reach you").assertDoesNotExist()
         rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()

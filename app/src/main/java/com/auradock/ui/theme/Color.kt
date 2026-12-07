@@ -78,11 +78,7 @@ object AuraDockPalette {
     /** The aura's warm amber (0.4.2). */
     val AuraAmber = Color(0xFFFFB067)
 
-    /** The app icon's warm peach highlight, sampled from the symbol (0.4.3): the colour of the frosted surfaces' hairline. */
-    val IconPeach = Color(0xFFF0D0B0)
 
-    /** The frosted surfaces' warm charcoal fill (0.4.3), a step lighter than the icon's background (#0E0D0C to #1C1A17). */
-    val IconFrost = Color(0xFF26211D)
 
     /** A lighter, softer coral for text and fills that sit on black. */
     val Salmon = Color(0xFFFF9A90)
@@ -314,38 +310,46 @@ object AuraDockNight {
 }
 
 /**
- * The app's own screens (not the dock) in the app icon's colours (0.4.3): warm charcoal, frosted surfaces, a cream-white text scale and coral
- * used sparingly. The dock stays pure black. Rules and contrast ratios: docs/specs/0.4.3/UI_RULES.md.
+ * The app's own screens (0.4.4): the blue icon's scale and glass surfaces. The dock and its templates use [AuraDockColors] and are unaffected.
+ * Rules and contrast ratios: docs/specs/0.4.3/UI_RULES.md.
  */
 object AuraDockUi {
-    /** Screen background: the icon's warm charcoal, never a neutral grey. */
-    val SurfaceBase = Color(0xFF0E0D0C)
-    /** A raised plane (a sheet, a pinned bar) where the frosted fill is not used. */
-    val SurfaceRaised = Color(0xFF1C1A17)
+    // The blue scale, darkest to lightest.
+    val Blue900 = Color(0xFF020A24)
+    val Blue800 = Color(0xFF03195B)
+    val Blue700 = Color(0xFF0B2CB1)
+    val Blue600 = Color(0xFF1951FC)
+    val Blue500 = Color(0xFF3781FC)
+    val Blue300 = Color(0xFF6FB6FD)
+    val Blue100 = Color(0xFFCBE9FD)
 
-    /** The frosted fill: translucent warm charcoal over the blurred background layer (API 31+). */
-    val FrostedFill = AuraDockPalette.IconFrost.copy(alpha = 0.62f)
-    /** On API 26 to 30 there is no blur, so the same fill is a little more opaque to stay legible. */
-    val FrostedFillNoBlur = AuraDockPalette.IconFrost.copy(alpha = 0.82f)
-    /** The 1 dp edge of a frosted surface: the icon's peach at low alpha. */
-    val Hairline = AuraDockPalette.IconPeach.copy(alpha = 0.16f)
+    /** Screen background and a raised plane (a sheet) where glass is not used. */
+    val SurfaceBase = Color(0xFF03060F)
+    val SurfaceRaised = Color(0xFF0A1224)
 
-    /** Text, the same tones as the dock's text. */
-    val TextPrimary = AuraDockColors.DockTextPrimaryDay
-    val TextSecondary = AuraDockColors.DockTextSecondaryDay
-    val TextTertiary = AuraDockColors.DockTextTertiaryDay
+    /** The translucent fill of a surface, and the more opaque one where there is no blur (API 26 to 30). */
+    val FrostedFill = SurfaceRaised.copy(alpha = 0.62f)
+    val FrostedFillNoBlur = SurfaceRaised.copy(alpha = 0.82f)
+    /** The 1 dp edge of a surface and the line between rows. */
+    val Hairline = Blue100.copy(alpha = 0.16f)
 
-    /** Coral: the primary action, an active toggle, a selection or a focus ring. Nothing else. */
-    val AccentCoral = AuraDockPalette.Coral
-    val AccentCoralLight = AuraDockPalette.CoralLight
-    /** Text and icons on a coral fill. */
-    val OnAccent = SurfaceBase
+    val TextPrimary = Color(0xFFEEF5FF)
+    val TextSecondary = Color(0xFFC9D6EA)
+    val TextTertiary = Color(0xFF93A3BD)
 
-    /** The glow behind a header or hero: light coral at low alpha, and the strength it is drawn at ([AuraGlow] intensity). */
-    val AuraTint = AuraDockPalette.CoralLight.copy(alpha = 0.14f)
+    /** The primary action, an active toggle, a selection or a focus ring. */
+    val Accent = Blue500
+    val AccentLight = Blue300
+    /** Text and icons on an accent fill. */
+    val OnAccent = Blue900
+    /** Errors, destructive actions and live states only. */
+    val Error = Color(0xFFFF5A4E)
+
+    /** The glow behind a header or hero. */
+    val AuraTint = Blue600.copy(alpha = 0.18f)
     const val AuraIntensity = 0.35f
 
-    /** Corner radius of a frosted surface, and the hairline's width. */
+    /** Corner radius of a surface, and the hairline's width. */
     val FrostedRadius = 28.dp
     val HairlineWidth = 1.dp
 }

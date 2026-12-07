@@ -27,9 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import com.auradock.intention.tomorrowDueAt
 import com.auradock.tasks.MAX_TITLE_LENGTH
 import com.auradock.tasks.cleanTitle
-import com.auradock.ui.components.AuraTextField
-import com.auradock.ui.components.GreyTextButton
-import com.auradock.ui.components.PrimaryPill
+import com.auradock.ui.components.GlassTextField
+import com.auradock.ui.components.SecondaryButton
+import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.tasks.TimeWheel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -130,7 +130,7 @@ private fun TomorrowStep(nowMillis: Long, onSave: (title: String, dueAt: Long?) 
     }
 
     Text(text = "Tomorrow's top task?", style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
-    AuraTextField(value = title, onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it }, hint = "One task", onDone = { save() })
+    GlassTextField(value = title, onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it }, hint = "One task", onDone = { save() })
     TimeChip(
         label = if (hasTime) formatChipTime(hour, minute, is24Hour) else "No time",
         active = hasTime,
@@ -138,8 +138,8 @@ private fun TomorrowStep(nowMillis: Long, onSave: (title: String, dueAt: Long?) 
         onClear = if (hasTime) ({ hasTime = false; picking = false }) else null
     )
     if (picking && hasTime) TimeWheel(hour = hour, minute = minute, is24Hour = is24Hour, onChange = { h, m -> hour = h; minute = m })
-    PrimaryPill(text = "Save", onClick = { save() }, enabled = canSave)
-    GreyTextButton(text = "Skip", onClick = onSkip, modifier = Modifier.fillMaxWidth())
+    PrimaryButton(text = "Save", onClick = { save() }, enabled = canSave)
+    SecondaryButton(text = "Skip", onClick = onSkip, modifier = Modifier.fillMaxWidth())
 }
 
 private const val TOMORROW_DEFAULT_HOUR = 9

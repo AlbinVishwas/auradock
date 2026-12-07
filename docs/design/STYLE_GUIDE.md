@@ -95,7 +95,7 @@ Calm and physical. Springs settle without overshoot. Nothing bouncy.
 
 ## App icon
 
-A glass desk clock on a stand (screen outline, two hands, a coral hub) in warm cream, lit from the top right, on a warm charcoal ground. Sources are in `docs/design/icon/`, all 1024 x 1024 unless noted; never redraw or restyle them, regenerate the Android files from them.
+A glass desk clock on a stand (screen outline, two hands, a coral hub) in warm cream, lit from the top right, on a warm charcoal ground. The icon since 0.4.4 is the blue one, in `docs/design/icon/blue/`; the description above is the coral set. Its sources, in `docs/design/icon/coral/`, all 1024 x 1024 unless noted; never redraw or restyle them, regenerate the Android files from them.
 
 | Layer | Source | In the app |
 |---|---|---|

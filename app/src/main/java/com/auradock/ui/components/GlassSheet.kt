@@ -50,7 +50,8 @@ import kotlin.math.roundToInt
  * own sheet cannot take a custom spring, so this one is drawn here. Put it last in a Box that fills the screen: it covers what is under it.
  */
 @Composable
-fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+fun GlassSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    HideNav()
     run {
         val scope = rememberCoroutineScope()
         // The sheet starts one screen height below and rises; closing sends it back.
@@ -97,9 +98,7 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                             else scope.launch { offset.animateTo(0f, AuraDockMotion.pageSpring(), initialVelocity = velocity) }
                         }
                     )
-                    .clip(RoundedCornerShape(topStart = AuraDockRadii.sheet, topEnd = AuraDockRadii.sheet))
-                    .background(AuraDockUi.SurfaceRaised)
-                    .border(AuraDockUi.HairlineWidth, AuraDockUi.Hairline, RoundedCornerShape(topStart = AuraDockRadii.sheet, topEnd = AuraDockRadii.sheet))
+                    .glass(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius), overContent = true)
                     .navigationBarsPadding()
                     .imePadding()
                     .padding(start = AuraDockSpacing.lg, end = AuraDockSpacing.lg, top = AuraDockSpacing.smd, bottom = AuraDockSpacing.xl + AuraDockSpacing.sm),
@@ -107,7 +106,7 @@ fun AuraSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(Modifier.size(AuraDockSizes.handleWidth, AuraDockSizes.handleHeight).clip(RoundedCornerShape(AuraDockSizes.lineThick)).background(AuraDockColors.SheetHandle))
-                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(AuraDockSpacing.mdl)) { content() }
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(AuraDockSpacing.mdl)) { NoBackdrop { content() } }
             }
         }
     }

@@ -31,7 +31,7 @@ fun StandbyPreviewCard(
     val shape = RoundedCornerShape(AuraDockRadii.widget)
     val selectionModifier = if (selected) {
         Modifier
-            .border(width = AuraDockSizes.line, color = AuraDockUi.AccentCoral, shape = shape)
+            .border(width = AuraDockSizes.line, color = AuraDockUi.Accent, shape = shape)
     } else {
         Modifier
     }

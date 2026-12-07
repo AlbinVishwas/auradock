@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Status-bar icon (reminders, timer, calls, dock watcher): the AuraDock icon reduced to a screen, two clock hands and a stand.
-     Simplified from docs/design/icon/ic_monochrome.png. Must be one flat colour. -->
+     Simplified from docs/design/icon/blue/ic_monochrome.png. Must be one flat colour. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

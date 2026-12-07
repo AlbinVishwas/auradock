@@ -1,43 +1,39 @@
 package com.auradock.ui.focus
 
-import com.auradock.ui.components.frosted
-import com.auradock.ui.theme.AuraDockUi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.People
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import com.auradock.focus.vip.MAX_VIPS
 import com.auradock.focus.vip.Vip
 import com.auradock.focus.vip.canAddVip
-import com.auradock.ui.theme.AuraDockColors
-import com.auradock.ui.theme.AuraDockRadii
+import com.auradock.ui.components.EmptyState
+import com.auradock.ui.components.GlassSheet
+import com.auradock.ui.components.ListRow
+import com.auradock.ui.components.PrimaryButton
+import com.auradock.ui.components.SecondaryButton
+import com.auradock.ui.components.glass
+import com.auradock.ui.settings.Explain
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
-import com.auradock.ui.components.AuraSheet
-import com.auradock.ui.components.AuraSwitch
-import com.auradock.ui.components.GreyTextButton
-import com.auradock.ui.components.PrimaryPill
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
 
 /** What the "People whose calls ring through" card shows. */
 data class VipUiState(
@@ -64,147 +60,70 @@ data class VipActions(
  * "People whose calls ring through": up to five contacts, a switch for letting their calls ring through, and, if AuraDock is
  * still holding a loaned mark (after a crash, say), a button to put it back. Self-contained: it takes only [state] and [actions].
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun VipCard(state: VipUiState, actions: VipActions, modifier: Modifier = Modifier) {
-    FocusCardFrame(modifier) {
-        Text(text = "People whose calls ring through", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-        Text(
-            text = "Up to $MAX_VIPS. Their calls ring through. Their messages stay silent during Focus; the dock counts them as through, not held.",
-            style = AuraDockTypography.Meta,
-            color = AuraDockUi.TextSecondary,
-            modifier = Modifier.padding(top = AuraDockSpacing.xs)
-        )
-        if (state.vips.isNotEmpty()) {
-            FlowRow(
-                modifier = Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
-            ) { state.vips.forEach { VipChip(it, onRemove = { actions.onRemove(it) }) } }
-        }
-        CardDivider(Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs))
+fun VipCard(state: VipUiState, actions: VipActions) {
+    SettingsCard("People whose calls ring through") {
+        Explain("Up to $MAX_VIPS. Their calls ring through. Their messages stay silent during Focus; the dock counts them as through, not held.")
+        if (state.vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet. Add people who can always reach you.")
+        state.vips.forEach { vip -> VipRow(vip, onRemove = { actions.onRemove(vip) }) }
         val canAdd = canAddVip(state.vips)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = canAdd, role = Role.Button, onClick = actions.onAdd)
-                .padding(vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = if (canAdd) "Add a person" else "Remove someone to add another",
-                style = AuraDockTypography.RowLabel,
-                color = if (canAdd) AuraDockUi.TextPrimary else AuraDockUi.TextTertiary,
-                modifier = Modifier.weight(1f)
-            )
-            Text(text = "${state.vips.size} of $MAX_VIPS", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
-            if (canAdd) {
-                Icon(
-                    Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary,
-                    modifier = Modifier.padding(start = AuraDockSpacing.smd).size(AuraDockSizes.rowChevron)
-                )
-            }
-        }
-        CardDivider()
-        Row(
-            modifier = Modifier.padding(top = AuraDockSpacing.md),
-            horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md),
-            verticalAlignment = Alignment.Top
-        ) {
-            androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Let their calls ring through", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary)
-                Text(
-                    text = "Do Not Disturb has no list of its own. While you are docked, AuraDock adds them to your Favourites " +
-                        "in Contacts, then takes them out again when you undock. Anyone who was already a Favourite stays one. " +
-                        "Needs permission to change contacts.",
-                    style = AuraDockTypography.Meta,
-                    color = AuraDockUi.TextSecondary,
-                    modifier = Modifier.padding(top = AuraDockSpacing.xs)
-                )
-            }
-            AuraSwitch(checked = state.ringThrough, onCheckedChange = actions.onToggleRingThrough)
-        }
+        ListRow(
+            label = if (canAdd) "Add a person" else "Remove someone to add another",
+            icon = Icons.Outlined.Add,
+            value = "${state.vips.size} of $MAX_VIPS",
+            onClick = if (canAdd) actions.onAdd else null,
+            divider = true
+        )
+        ListRow(label = "Let their calls ring through", checked = state.ringThrough, onCheckedChange = actions.onToggleRingThrough, divider = true)
+        Explain(
+            "Do Not Disturb has no list of its own. While you are docked, AuraDock adds them to your Favourites in Contacts, then takes " +
+                "them out again when you undock. Anyone who was already a Favourite stays one. Needs permission to change contacts."
+        )
         if (state.onLoan > 0) {
-            CardDivider(Modifier.padding(top = AuraDockSpacing.md))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-            ) {
-                androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
-                    Text(text = "Still on loan", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary)
-                    Text(
-                        text = "${state.onLoan} ${if (state.onLoan == 1) "person is" else "people are"} still in your Favourites because of AuraDock.",
-                        style = AuraDockTypography.RowCaption,
-                        color = AuraDockUi.TextSecondary,
-                        modifier = Modifier.padding(top = AuraDockSpacing.xxs)
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .height(AuraDockSizes.smallPill)
-                        .clip(RoundedCornerShape(AuraDockSizes.smallPill / 2))
-                        .background(AuraDockUi.Hairline)
-                        .clickable(role = Role.Button, onClick = actions.onPutBack)
-                        .padding(horizontal = AuraDockSpacing.md),
-                    contentAlignment = Alignment.Center
-                ) { Text(text = "Put back", style = AuraDockTypography.SmallAction, color = AuraDockUi.TextPrimary) }
-            }
+            ListRow(label = "Still on loan", trailing = { SecondaryButton("Put back", actions.onPutBack) }, divider = true)
+            Explain("${state.onLoan} ${if (state.onLoan == 1) "person is" else "people are"} still in your Favourites because of AuraDock.")
         }
     }
 }
 
-/** A person: their name, and a cross to take them off the list. */
+/** A person: their initial and name, and a cross to take them off the list. */
 @Composable
-private fun VipChip(vip: Vip, onRemove: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .height(AuraDockSizes.appChip)
-            .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
-            .background(AuraDockUi.Hairline)
-            .clickable(role = Role.Button, onClick = onRemove)
-            .semantics { contentDescription = "Remove ${vip.name}" }
-            .padding(start = AuraDockSpacing.md, end = AuraDockSpacing.smd),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
-    ) {
-        Text(text = vip.name.ifBlank { "Contact" }, style = AuraDockTypography.ChipLabel, color = AuraDockUi.TextPrimary)
-        Icon(Icons.Rounded.Close, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
-    }
-}
-
-@Composable
-private fun FocusCardFrame(modifier: Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    androidx.compose.foundation.layout.Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .frosted()
-            .padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)
-    ) { content() }
-}
-
-@Composable
-private fun CardDivider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(AuraDockSizes.line).background(AuraDockUi.Hairline))
+private fun VipRow(vip: Vip, onRemove: () -> Unit) {
+    val name = vip.name.ifBlank { "Contact" }
+    ListRow(
+        label = name,
+        divider = true,
+        leading = {
+            Box(Modifier.size(AuraDockUiDims.PersonCircle).glass(CircleShape), contentAlignment = Alignment.Center) {
+                Text(name.take(1).uppercase(), style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+            }
+        },
+        trailing = {
+            Box(
+                Modifier.size(AuraDockSizes.touchTarget).clickable(role = Role.Button, onClick = onRemove).semantics { contentDescription = "Remove ${vip.name}" },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Outlined.Close, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockUiDims.Icon)) }
+        }
+    )
 }
 
 /**
  * The one-time sheet shown the first time "Let their calls ring through" is turned on: says what changes in Contacts, that
- * Favourites can sync, and that everything is put back. Put it last in a Box that fills the screen ([AuraSheet] covers what is under it).
+ * Favourites can sync, and that everything is put back. Put it last in a Box that fills the screen ([GlassSheet] covers what is under it).
  */
 @Composable
 fun VipConfirmSheet(onTurnOn: () -> Unit, onCancel: () -> Unit) {
-    AuraSheet(onDismiss = onCancel) {
-        Text(text = "Let their calls ring through?", style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.padding(top = AuraDockSpacing.xs))
+    GlassSheet(onDismiss = onCancel) {
+        Text(text = "Let their calls ring through?", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
         Text(
             text = "While docked, AuraDock marks these people as Favourites in Contacts so their calls ring. Favourites can sync to your " +
                 "other devices. Everything is put back when you undock.",
-            style = AuraDockTypography.Secondary,
+            style = AuraDockUiType.Body,
             color = AuraDockUi.TextSecondary
         )
-        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-            PrimaryPill(text = "Turn on", onClick = onTurnOn)
-            GreyTextButton(text = "Cancel", onClick = onCancel, modifier = Modifier.fillMaxWidth())
+        Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+            PrimaryButton(text = "Turn on", onClick = onTurnOn)
+            SecondaryButton(text = "Cancel", onClick = onCancel, modifier = Modifier.fillMaxWidth())
         }
     }
 }

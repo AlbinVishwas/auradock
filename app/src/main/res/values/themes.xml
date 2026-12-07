@@ -5,8 +5,7 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- MainActivity's launch theme (core SplashScreen API; the same on every API level): the icon's foreground layer on the icon's dark
-         charcoal. The foreground sits inside the 2/3 circular safe zone of the Android 12+ splash. installSplashScreen() swaps in
+    <!-- MainActivity's launch theme (core SplashScreen API; the same on every API level): the icon's foreground layer on the icon's navy. The foreground sits inside the 2/3 circular safe zone of the Android 12+ splash. installSplashScreen() swaps in
          Theme.AuraDock afterwards. -->
     <style name="Theme.AuraDock.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>

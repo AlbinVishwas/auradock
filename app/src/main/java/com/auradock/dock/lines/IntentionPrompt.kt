@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.auradock.intention.INTENTION_MAX_CHARS
 import com.auradock.intention.cleanIntention
-import com.auradock.ui.components.GreyTextButton
-import com.auradock.ui.components.AuraTextField
+import com.auradock.ui.components.SecondaryButton
+import com.auradock.ui.components.GlassTextField
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockDockLayout
 import com.auradock.ui.theme.AuraDockTypography
@@ -49,7 +49,7 @@ fun IntentionPrompt(prefill: String, onSave: (String) -> Unit, onSkip: () -> Uni
             Text(text = "What's the one thing today?", color = AuraDockColors.DockText, style = AuraDockTypography.DockPrompt)
             // One row, so the keyboard (which fills the lower half in landscape) never hides Save.
             Row(horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.lineGap), verticalAlignment = Alignment.CenterVertically) {
-                AuraTextField(
+                GlassTextField(
                     value = text,
                     onValueChange = { if (it.length <= INTENTION_MAX_CHARS) text = it },
                     hint = "One thing",
@@ -57,7 +57,7 @@ fun IntentionPrompt(prefill: String, onSave: (String) -> Unit, onSkip: () -> Uni
                     modifier = Modifier.weight(1f)
                 )
                 SavePill(onClick = { onSave(text) }, enabled = canSave)
-                GreyTextButton(text = "Skip", onClick = onSkip)
+                SecondaryButton(text = "Skip", onClick = onSkip)
             }
         }
     }

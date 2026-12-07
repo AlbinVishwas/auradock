@@ -27,7 +27,7 @@ Handoffs live in `docs/design/handoff/` (see its README).
 | Motion | `ui/theme/Motion.kt`: `AuraDockMotion` (durations, easing, springs) |
 | Theme entry point | `ui/theme/AuraDockTheme.kt` (wires the tokens into Material) |
 | Fonts | `res/font/*_variable.ttf` (Fredoka, Host Grotesk, Mona Sans, Inter, Oswald; SIL Open Font License, texts in `docs/licenses/`) |
-| App icon | `docs/design/icon/` (1024 sources); Android versions in `res/mipmap-*/ic_launcher*.webp`, `mipmap-anydpi-v26/`, `drawable-nodpi/ic_splash_icon.webp`, `drawable/ic_stat_auradock.xml`. See "App icon" in [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md) |
+| App icon | `docs/design/icon/blue/` (1024 sources; the old coral set is in `icon/coral/`); Android versions in `res/mipmap-*/ic_launcher*.webp`, `mipmap-anydpi-v26/`, `drawable-nodpi/ic_splash_icon.webp`, `drawable/ic_stat_auradock.xml`. See "App icon" in [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md) |
 | Older logo | `docs/brand/` (the previous mark, SVG and PNGs; kept for history, not used by the app) |
 
 ## Tokens
@@ -126,7 +126,7 @@ Every screen is split in two, so restyling never touches logic:
 | Screen | UiState / Actions |
 |---|---|
 | `DashboardScreen` | `DashboardUiState`, `DashboardActions` |
-| `TemplateGalleryScreen` | `TemplateGalleryUiState`, `onApply` |
+| `TemplatesScreen` (the Templates tab and template detail) and `TemplateGalleryScreen` (onboarding's picker) | `TemplateGalleryUiState`, `onApply` |
 | `FocusSettingsScreen` | `FocusSettingsUiState`, `FocusSettingsActions` |
 | `SetupScreen` | `SetupUiState`, `SetupActions` |
 | `OnboardingScreen` | `OnboardingUiState`, `OnboardingActions` |

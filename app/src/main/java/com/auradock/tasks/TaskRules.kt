@@ -2,6 +2,7 @@ package com.auradock.tasks
 
 import com.auradock.data.todayRange
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
@@ -10,6 +11,7 @@ import java.time.ZoneId
  *
  *  1. Unfinished tasks carry over from day to day until they are done.
  *  2. A finished task stays visible for the rest of the day it was finished, and is hidden from midnight.
+ *  3. A task has a day (0.4.4): `showFrom` is the start of it. One dated ahead stays off today's list until that day.
  */
 
 /** Midnight at the start of the local day containing [nowMillis]. */
@@ -27,21 +29,40 @@ fun isOverdue(task: TaskEntity, nowMillis: Long): Boolean =
  * time after them, oldest first); finished tasks at the bottom in the order they were finished.
  */
 fun visibleTasks(all: List<TaskEntity>, startOfToday: Long, endOfToday: Long = Long.MAX_VALUE): List<TaskEntity> =
-    all.filter { isVisibleToday(it, startOfToday, endOfToday) }
-        .sortedWith(
-            compareBy<TaskEntity> { it.done }
-                .thenBy { if (it.done) 0L else (it.dueAt ?: Long.MAX_VALUE) }
-                .thenBy { if (it.done) (it.completedAt ?: 0L) else it.createdAt }
-                .thenBy { it.id }
-        )
+    all.filter { isVisibleToday(it, startOfToday, endOfToday) }.sortedWith(listOrder)
+
+private val listOrder = compareBy<TaskEntity> { it.done }
+    .thenBy { if (it.done) 0L else (it.dueAt ?: Long.MAX_VALUE) }
+    .thenBy { if (it.done) (it.completedAt ?: 0L) else it.createdAt }
+    .thenBy { it.id }
+
+/** The day a task belongs to: the one it was dated for, or for an older task without one, its due day or the day it was made. */
+fun taskDay(task: TaskEntity, zone: ZoneId = ZoneId.systemDefault()): LocalDate =
+    Instant.ofEpochMilli(if (task.showFrom > 0) task.showFrom else task.dueAt ?: task.createdAt).atZone(zone).toLocalDate()
 
 /**
- * Turns a time-picker choice (hour and minute) into a moment *today*. Today only: there is no date picker, so a
- * time that has already passed still means earlier today (the task is simply overdue).
+ * The list of [day] in the day strip. Today's is [visibleTasks] (its own tasks and the unfinished earlier ones); any other day lists the
+ * tasks that belong to it.
+ */
+fun tasksOn(all: List<TaskEntity>, day: LocalDate, nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): List<TaskEntity> {
+    val (start, end) = todayRange(nowMillis, zone)
+    return if (day == Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()) visibleTasks(all, start, end)
+    else all.filter { taskDay(it, zone) == day }.sortedWith(listOrder)
+}
+
+/** Midnight at the start of [day]: a dated task's `showFrom`. */
+fun dayStart(day: LocalDate, zone: ZoneId = ZoneId.systemDefault()): Long = day.atStartOfDay(zone).toInstant().toEpochMilli()
+
+/** A time-picker choice on [day] as a moment: when the reminder goes off. */
+fun dueTimeOn(day: LocalDate, hour: Int, minute: Int, zone: ZoneId = ZoneId.systemDefault()): Long =
+    day.atTime(LocalTime.of(hour, minute)).atZone(zone).toInstant().toEpochMilli()
+
+/**
+ * Turns a time-picker choice (hour and minute) into a moment *today* (the evening shutdown's question). A time that has already passed
+ * still means earlier today (the task is simply overdue).
  */
 fun dueTimeToday(hour: Int, minute: Int, nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
-    val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
-    return today.atTime(LocalTime.of(hour, minute)).atZone(zone).toInstant().toEpochMilli()
+    return dueTimeOn(Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate(), hour, minute, zone)
 }
 
 /** Trimmed title, or null if there is nothing worth saving. */

@@ -16,3 +16,9 @@ fun greetingFor(millis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
         in 17..21 -> "Good evening"
         else -> "Good night"
     }
+
+/** Home's greeting (0.4.4): morning, afternoon or evening (late night counts as evening), with the first name if one is set. */
+fun homeGreeting(millis: Long, firstName: String, zone: ZoneId = ZoneId.systemDefault()): String {
+    val greeting = greetingFor(millis, zone).replace("Good night", "Good evening")
+    return if (firstName.isBlank()) greeting else "$greeting, ${firstName.trim()}"
+}

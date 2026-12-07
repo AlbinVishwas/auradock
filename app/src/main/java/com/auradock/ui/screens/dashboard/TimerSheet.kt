@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import com.auradock.dock.live.TimerEntry
 import com.auradock.dock.menu.TIMER_INEXACT_NOTE
 import com.auradock.dock.live.TimerPresetsMinutes
-import com.auradock.ui.components.AuraSheet
+import com.auradock.ui.components.GlassSheet
 import com.auradock.ui.components.QuietPill
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockSpacing
@@ -27,7 +27,7 @@ fun timerPresetLabel(minutes: Int): String = "$minutes min"
  */
 @Composable
 fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: Boolean = false) {
-    AuraSheet(onDismiss = onDismiss) {
+    GlassSheet(onDismiss = onDismiss) {
         Text(
             text = "Timer",
             style = AuraDockTypography.SheetTitle,

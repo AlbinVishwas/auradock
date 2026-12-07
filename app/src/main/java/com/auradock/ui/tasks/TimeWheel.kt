@@ -85,6 +85,34 @@ fun TimeWheel(hour: Int, minute: Int, is24Hour: Boolean, onChange: (hour: Int, m
     }
 }
 
+/** A length of time: hours (0 to [maxHours]) and minutes, on the same wheels (Focus's Custom length and the Timer, 0.4.4). */
+@Composable
+fun DurationWheel(totalMinutes: Int, maxHours: Int, onChange: (minutes: Int) -> Unit, modifier: Modifier = Modifier) {
+    val hours = (totalMinutes / 60).coerceAtMost(maxHours)
+    val minutes = totalMinutes % 60
+    val current = androidx.compose.runtime.rememberUpdatedState(hours to minutes)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(AuraDockSizes.wheelHeight)
+            .semantics { contentDescription = "Length picker, $hours hours $minutes minutes" }
+    ) {
+        Box(
+            Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = AuraDockSizes.wheelHighlightInset)
+                .fillMaxWidth()
+                .height(AuraDockSizes.wheelRow - AuraDockSpacing.xxs - AuraDockSpacing.xxs)
+                .clip(RoundedCornerShape(AuraDockRadii.control))
+                .background(AuraDockUi.Hairline)
+        )
+        Row(modifier = Modifier.fillMaxSize()) {
+            Wheel(maxHours + 1, loop = false, selected = hours, text = { "$it h" }, onSelected = { onChange(it * 60 + current.value.second) }, chosenStyle = AuraDockTypography.WheelChosenSmall, modifier = Modifier.weight(1f))
+            Wheel(60, loop = true, selected = minutes, text = { "$it min" }, onSelected = { onChange(current.value.first * 60 + it) }, chosenStyle = AuraDockTypography.WheelChosenSmall, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
 private const val REPEATS = 200
 
 /** One wheel: snaps a row to the middle and reports it. A looping wheel repeats its numbers so it never runs out. */
@@ -103,8 +131,9 @@ private fun Wheel(
     val start = if (loop) (REPEATS / 2) * count + selected else selected
     val state = rememberLazyListState(initialFirstVisibleItemIndex = start)
     val centre by remember { derivedStateOf { state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > rowPx / 2) 1 else 0 } }
+    val report = androidx.compose.runtime.rememberUpdatedState(onSelected)
     LaunchedEffect(state) {
-        snapshotFlow { state.isScrollInProgress to centre }.collect { (scrolling, index) -> if (!scrolling) onSelected(index % count) }
+        snapshotFlow { state.isScrollInProgress to centre }.collect { (scrolling, index) -> if (!scrolling) report.value(index % count) }
     }
     val edge = (AuraDockSizes.wheelHeight - AuraDockSizes.wheelRow) / 2
     LazyColumn(

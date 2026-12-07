@@ -40,6 +40,7 @@ All templates use burn-in protection.
 
 ## Tasks (simple)
 Title + optional time today. Checklist. Notification at the due time. Stored locally.
+Since 0.4.4 a task can have a date and time (owner's request).
 Out of scope: future dates, repeats, priorities.
 
 ## Focus mode

@@ -94,13 +94,14 @@ fun DockScreen(
     val session by dockData.session.collectAsState()
     val intention by dockData.intention.collectAsState(initial = null)
     val intentionEntry = intention?.entry
-    val intentionNow = intentionLine(intentionEntry)
+    val rituals = com.auradock.Features.FEATURE_RITUALS
+    val intentionNow = if (rituals) intentionLine(intentionEntry) else null
 
     // The first dock of the day asks its question (only where touches work). Once asked it is not asked again today.
     var prompt by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(interactive, intention) {
         val today = intention ?: return@LaunchedEffect
-        if (interactive && prompt == null && needsOffer(today.entry)) {
+        if (rituals && interactive && prompt == null && needsOffer(today.entry)) {
             prompt = today.entry?.text.orEmpty()
             dockData.intentionOffered()
         }
@@ -133,7 +134,7 @@ fun DockScreen(
         value = left > 0
         if (left > 0) { delay(left); value = false }
     }
-    val resume = if (resumeActive && !askedThisDock) resumeTitle(intentionNow, tasks, time) else null
+    val resume = if (rituals && resumeActive && !askedThisDock) resumeTitle(intentionNow, tasks, time) else null
 
     DockBrightness(window, template, nightRed)
 

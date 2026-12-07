@@ -33,6 +33,9 @@ class TaskRepository @Inject constructor(
         .distinctUntilChanged()
         .flatMapLatest { (start, end) -> dao.observeAll().map { visibleTasks(it, start, end) } }
 
+    /** Every task, for the day strip's other days ([tasksOn]). */
+    val allTasks: Flow<List<TaskEntity>> = dao.observeAll()
+
     suspend fun get(id: Long): TaskEntity? = dao.get(id)
 
     /** Returns the new task's id, or null if [title] is blank. */
@@ -56,11 +59,11 @@ class TaskRepository @Inject constructor(
         }
     }
 
-    /** Changes the title and due time. Returns false if the task is gone or [title] is blank. */
-    suspend fun edit(id: Long, title: String, dueAt: Long?): Boolean {
+    /** Changes the title, due time and, when [showFrom] is given, the day. Returns false if the task is gone or [title] is blank. */
+    suspend fun edit(id: Long, title: String, dueAt: Long?, showFrom: Long? = null): Boolean {
         val clean = cleanTitle(title) ?: return false
         val task = dao.get(id) ?: return false
-        val updated = task.copy(title = clean, dueAt = dueAt, touchedAt = clock.currentMillis())
+        val updated = task.copy(title = clean, dueAt = dueAt, showFrom = showFrom ?: task.showFrom, touchedAt = clock.currentMillis())
         dao.update(updated)
         alarms.schedule(updated) // a new time replaces the old alarm; no time cancels it
         return true

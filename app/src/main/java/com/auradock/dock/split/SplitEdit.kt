@@ -50,6 +50,17 @@ import com.auradock.ui.theme.AuraDockAppWidget
 import com.auradock.ui.theme.AuraDockSmart
 import com.auradock.ui.theme.AuraDockSplit
 import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockRadii
+import com.auradock.ui.theme.AuraDockSizes
+import com.auradock.ui.theme.AuraDockSpacing
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiType
+import com.auradock.ui.components.GlassCard
+import com.auradock.ui.components.ListRow
+import com.auradock.ui.components.NoBackdrop
+import com.auradock.ui.components.glass
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import kotlin.math.roundToInt
 
 /** A sample track so the Now playing thumbnail can be drawn (in the edit list and the Add widget sheet) when nothing is playing. */
@@ -209,22 +220,26 @@ fun SplitAddSheet(
     onPickApp: (AppWidgetChoice) -> Unit = {}
 ) {
     Box(modifier.fillMaxSize().background(AuraDockColors.Background.copy(alpha = AuraDockSplit.SheetScrim)).clickable(enabled = true, indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, onClick = onDismiss)) {
-        Column(
-            Modifier.align(Alignment.BottomCenter).width(AuraDockSplit.SheetWidth).height(AuraDockSplit.SheetHeight)
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(AuraDockColors.SplitCard)
-                .clickable(enabled = true, indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
-                .padding(start = 24.dp, end = 24.dp, top = 10.dp, bottom = 20.dp)
-        ) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(32.dp, 4.dp).clip(RoundedCornerShape(2.dp)).background(AuraDockColors.SheetHandle))
-            Row(Modifier.padding(top = 12.dp, bottom = 14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
-                Text("Add widget", style = AuraDockTypography.SplitSheetTitle, color = AuraDockColors.DockText)
-                Text("to the $sideName stack", style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.DockLabel)
-            }
-            val groups = WidgetGroup.entries
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                groups.chunked(2).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                        pair.forEach { group -> Box(Modifier.weight(1f)) { GroupTiles(group, inStack, offered, env, onPick, onPickApp) } }
+        // The dock sits over the app's background in the same window: glass here must not blur it.
+        NoBackdrop {
+            Column(
+                Modifier.align(Alignment.BottomCenter).width(AuraDockSplit.SheetWidth).height(AuraDockSplit.SheetHeight)
+                    .glass(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius), overContent = true)
+                    .clickable(enabled = true, indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {}
+                    .padding(start = AuraDockSpacing.lg, end = AuraDockSpacing.lg, top = AuraDockSpacing.smd)
+            ) {
+                Box(Modifier.align(Alignment.CenterHorizontally).size(AuraDockSizes.handleWidth, AuraDockSizes.handleHeight).clip(CircleShape).background(AuraDockColors.SheetHandle))
+                Row(Modifier.padding(vertical = AuraDockSpacing.smd), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm), verticalAlignment = Alignment.Bottom) {
+                    Text("Add widget", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+                    Text("to the $sideName stack", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                }
+                // Two columns of sections, each scrolling on its own.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
+                    listOf(listOf(WidgetGroup.TIME, WidgetGroup.DATE), listOf(WidgetGroup.APP, WidgetGroup.INFO)).forEach { groups ->
+                        Column(
+                            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = AuraDockSpacing.md),
+                            verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
+                        ) { groups.forEach { GroupSection(it, inStack, offered, env, onPick, onPickApp) } }
                     }
                 }
             }
@@ -233,23 +248,24 @@ fun SplitAddSheet(
 }
 
 @Composable
-private fun GroupTiles(group: WidgetGroup, inStack: List<WidgetKind>, offered: List<WidgetKind>, env: WidgetEnv, onPick: (WidgetKind) -> Unit, onPickApp: (AppWidgetChoice) -> Unit) {
-    Column {
-        Text(group.label, style = AuraDockTypography.SplitSheetGroup, color = AuraDockColors.DockLabel, modifier = Modifier.padding(bottom = 8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun GroupSection(group: WidgetGroup, inStack: List<WidgetKind>, offered: List<WidgetKind>, env: WidgetEnv, onPick: (WidgetKind) -> Unit, onPickApp: (AppWidgetChoice) -> Unit) {
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column {
+            Text(group.label, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
             if (group == WidgetGroup.APP) {
                 AppsSection(env, onPickApp)
             } else {
                 // Widgets on the other side are not offered at all; those already in this stack are shown dimmed.
-                WidgetKind.entries.filter { it.group == group && (it in offered || it in inStack) }.forEach { kind ->
+                WidgetKind.entries.filter { it.group == group && (it in offered || it in inStack) }.forEachIndexed { i, kind ->
                     val added = kind in inStack
-                    Column(
-                        Modifier.alpha(if (added) AuraDockSplit.DimAddOpacity else 1f).clickable(enabled = !added, role = Role.Button) { onPick(kind) },
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        WidgetThumb(kind, env, AuraDockSplit.SheetTileWidth, AuraDockSplit.SheetTileHeight, AuraDockSplit.SheetTileScale, 12.dp)
-                        Text(kind.label, style = AuraDockTypography.SplitSheetTile, color = AuraDockColors.DockSecondary)
-                    }
+                    ListRow(
+                        label = kind.label,
+                        modifier = Modifier.alpha(if (added) AuraDockSplit.DimAddOpacity else 1f),
+                        detail = if (added) "Added" else null,
+                        divider = i > 0,
+                        onClick = if (added) null else ({ onPick(kind) }),
+                        trailing = { WidgetThumb(kind, env, AuraDockSplit.SheetTileWidth, AuraDockSplit.SheetTileHeight, AuraDockSplit.SheetTileScale, AuraDockRadii.control) }
+                    )
                 }
             }
         }

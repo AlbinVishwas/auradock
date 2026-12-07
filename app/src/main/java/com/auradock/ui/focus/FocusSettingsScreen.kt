@@ -1,91 +1,72 @@
 package com.auradock.ui.focus
 
-import com.auradock.ui.components.screenBackground
-import com.auradock.ui.components.frosted
-import com.auradock.ui.theme.AuraDockUi
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.Image
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import com.auradock.ui.components.BackArrow
-import com.auradock.ui.components.PrimaryPill
-import com.auradock.ui.theme.AuraDockGallery
-import com.auradock.ui.theme.AuraDockMotion
-import com.auradock.ui.theme.fromScreenBottom
-import com.auradock.ui.theme.fromScreenTop
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import com.auradock.ui.components.AuraCheckbox
-import com.auradock.ui.onboarding.PermissionCard
-import com.auradock.ui.onboarding.SetupPermission
-import androidx.compose.material3.Surface
-import com.auradock.ui.components.AuraSwitch
-import androidx.compose.foundation.selection.selectable
-import com.auradock.dock.night.NightMode
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.auradock.dock.night.NightMode
 import com.auradock.focus.AppEntry
 import com.auradock.focus.MAX_PICKED_APPS
+import com.auradock.focus.WhenIDock
 import com.auradock.focus.canToggle
-import com.auradock.ui.components.QuickActionButton
-import com.auradock.ui.components.QuietPill
-import com.auradock.ui.theme.AuraDockColors
+import com.auradock.sessions.WeeklyFocus
+import com.auradock.ui.components.AuraCheckbox
+import com.auradock.ui.components.BackArrow
+import com.auradock.ui.components.EmptyState
+import com.auradock.ui.components.GlassCard
+import com.auradock.ui.components.GlassTextField
+import com.auradock.ui.components.HideNav
+import com.auradock.ui.components.ListRow
+import com.auradock.ui.components.PrimaryButton
+import com.auradock.ui.onboarding.PermissionRow
+import com.auradock.ui.onboarding.SetupPermission
+import com.auradock.ui.settings.Explain
+import com.auradock.ui.settings.SettingsPage
+import com.auradock.ui.theme.AuraDockGallery
+import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
+import com.auradock.ui.theme.LocalNavSpace
+import com.auradock.ui.theme.fromScreenBottom
+import com.auradock.ui.theme.fromScreenTop
 
-
-/** The Focus settings page, opened from the dashboard: Do Not Disturb while docked, and which apps show on the dock. */
-/** Everything Focus settings shows. */
+/** Everything the Focus tab and its Focus settings page show. */
 data class FocusSettingsUiState(
     val focusWhileDocked: Boolean,
     val hasDndAccess: Boolean,
@@ -100,7 +81,19 @@ data class FocusSettingsUiState(
     /** "Red night mode" (Build 7): Auto, Always or Off. */
     val nightMode: NightMode = NightMode.default,
     /** Open Now playing full screen when music starts while docked (off by default). */
-    val nowPlayingAutoOpen: Boolean = false
+    val nowPlayingAutoOpen: Boolean = false,
+    val nowMillis: Long = 0L,
+    /** Focus time over the last seven days; null while it loads. */
+    val weeklyFocus: WeeklyFocus? = null,
+    val whenIDock: WhenIDock = WhenIDock.ASK,
+    val focusSessionEndsAt: Long? = null,
+    /** A timer is on (running, paused or finished): the Timer row opens it instead of offering presets. */
+    val timerRunning: Boolean = false,
+    val exactAlarmsAllowed: Boolean = true,
+    /** The length of the last focus session started: offered first, and the running session's whole. */
+    val lastFocusMinutes: Int = 50,
+    /** Asked about and still not allowed. */
+    val refused: Set<SetupPermission> = emptySet()
 )
 
 /** What the user can do in Focus settings. */
@@ -114,376 +107,166 @@ data class FocusSettingsActions(
     val onToggleDockFromAnywhere: (Boolean) -> Unit = {},
     val onAllowOverlay: () -> Unit = {},
     val onNightMode: (NightMode) -> Unit = {},
+    val onWhenIDock: (WhenIDock) -> Unit = {},
+    val onStartFocus: (minutes: Int) -> Unit = {},
+    val onEndFocus: () -> Unit = {},
+    val onStartTimer: (minutes: Int) -> Unit = {},
+    val onShowTimer: () -> Unit = {},
     val vip: VipActions = VipActions(),
+    val onTurnOn: (SetupPermission) -> Unit = {},
     /** Loads an app's icon; null (no icon) is fine, the row then shows a blank. */
     val loadIcon: suspend (String) -> ImageBitmap? = { null }
 )
 
-/**
- * Focus settings (handoff Focus, AppPicker and AppPicker-Limit). Stateless apart from whether the app picker is showing, which
- * belongs to this screen alone. Draws [state] and reports taps through [actions].
- */
+/** Settings, Focus (also opened from the Focus tab): what Dock now does, Do Not Disturb while docked, and the people who ring through. */
 @Composable
-fun FocusSettingsScreen(
-    state: FocusSettingsUiState,
-    actions: FocusSettingsActions,
-    modifier: Modifier = Modifier,
-    /** Null where nothing is wired to open Setup yet (the Focus route): the row is then left out. */
-    onOpenSetup: (() -> Unit)? = null,
-    /** Null where nothing is wired to open the photo albums: the row is then left out. */
-    onOpenPhotos: (() -> Unit)? = null
-) {
-    var picking by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = picking) { picking = false }
+fun FocusSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActions, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        if (picking) AppPicker(state, actions, onDone = { picking = false }, modifier = Modifier)
-        else FocusPage(state, actions, onChooseApps = { picking = true }, onOpenSetup = onOpenSetup, onOpenPhotos = onOpenPhotos, modifier = Modifier)
+        SettingsPage("Focus") {
+            SettingsCard("When I dock") {
+                Explain("What Dock now does when no focus session is running.")
+                WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
+            }
+            SettingsCard {
+                ListRow(label = "Focus while docked", checked = state.focusWhileDocked, onCheckedChange = actions.onToggleFocus)
+                Explain("Do Not Disturb turns on when you dock. Your Favourites and the people below can still call.")
+                if (!state.hasDndAccess) PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings)
+            }
+            VipCard(state.vip, actions.vip)
+        }
         if (state.vip.confirming) VipConfirmSheet(onTurnOn = actions.vip.onConfirm, onCancel = actions.vip.onCancelConfirm)
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Settings, Notifications: the apps shown on the dock and whether their message text is. Stateless apart from whether the app picker shows. */
 @Composable
-private fun FocusPage(state: FocusSettingsUiState, actions: FocusSettingsActions, onChooseApps: () -> Unit, onOpenSetup: (() -> Unit)?, onOpenPhotos: (() -> Unit)?, modifier: Modifier) {
-    val picked = state.apps.orEmpty().filter { it.packageName in state.pickedApps }
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .screenBackground()
-            .verticalScroll(rememberScrollState())
-            .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
-        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
-    ) {
-        BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
-        Text(
-            text = "Focus",
-            color = AuraDockUi.TextPrimary,
-            style = AuraDockTypography.StepTitle,
-            modifier = Modifier.padding(start = AuraDockSpacing.sm, end = AuraDockSpacing.sm, bottom = AuraDockSpacing.smd - AuraDockSpacing.xxs)
-        )
-
-        FocusCard {
-            SwitchRow(
-                title = "Focus while docked",
-                body = "Do Not Disturb turns on when you dock. Your Favourites and the people below can still call.",
-                checked = state.focusWhileDocked,
-                onChange = actions.onToggleFocus
-            )
-            if (!state.hasDndAccess) {
-                AccessRow(Icons.Outlined.DarkMode, "Do Not Disturb access", "Not allowed yet, needed for focus", actions.onOpenDndSettings)
+fun NotificationSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActions, modifier: Modifier = Modifier) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = picking) { picking = false }
+    Box(modifier.fillMaxSize()) {
+        if (picking) {
+            HideNav()
+            CompositionLocalProvider(LocalNavSpace provides AuraDockSizes.none) { AppPicker(state, actions, onDone = { picking = false }, modifier = Modifier) }
+        } else SettingsPage("Notifications") {
+            SettingsCard("Show on dock") {
+                Explain("Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring.")
+                state.apps.orEmpty().filter { it.packageName in state.pickedApps }.forEach { app ->
+                    ListRow(label = app.label, leading = { AppTile(app, actions.loadIcon) }, divider = true)
+                }
+                ListRow(label = "Choose apps", icon = Icons.Outlined.Apps, value = "${state.pickedApps.size} of $MAX_PICKED_APPS", onClick = { picking = true }, divider = true)
+                if (!state.hasNotificationAccess) PermissionRow(SetupPermission.NOTIFICATION_ACCESS, actions.onOpenNotificationAccess)
             }
-        }
-
-        FocusCard {
-            Text(text = "Show on dock", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-            Text(
-                text = "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring.",
-                style = AuraDockTypography.Meta,
-                color = AuraDockUi.TextSecondary,
-                modifier = Modifier.padding(top = AuraDockSpacing.xs)
-            )
-            if (picked.isNotEmpty()) {
-                FlowRow(
-                    modifier = Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-                    horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm),
-                    verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
-                ) { picked.forEach { AppChip(it, actions.loadIcon) } }
-            }
-            Divider(Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs))
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onChooseApps).padding(vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = "Choose apps", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
-                Text(text = "${state.pickedApps.size} of $MAX_PICKED_APPS", style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.padding(start = AuraDockSpacing.smd).size(AuraDockSizes.rowChevron))
-            }
-            if (!state.hasNotificationAccess) {
-                AccessRow(Icons.Outlined.ChatBubbleOutline, "Notification access", "Needed to show their messages", actions.onOpenNotificationAccess)
-            }
-        }
-
-        VipCard(state.vip, actions.vip)
-
-        FocusCard {
-            SwitchRow(
-                title = "Show message text on dock",
-                body = "Off by default. The dock shows only the app and sender, for privacy.",
-                checked = state.showMessageText,
-                onChange = actions.onToggleMessageText
-            )
-        }
-
-        // Build 4 (live activities): not in the handoff either.
-        FocusCard {
-            SwitchRow(
-                title = "Open Now playing when music starts",
-                body = "Off by default. While docked, the dock shows the song full screen as soon as music starts.",
-                checked = state.nowPlayingAutoOpen,
-                onChange = actions.onToggleNowPlayingAutoOpen
-            )
-        }
-
-        // Not in the handoff's Focus page: the switch for the pill that starts the dock from any app.
-        DockFromAnywhereCard(state.dockFromAnywhere, state.overlayGranted, actions.onToggleDockFromAnywhere, actions.onAllowOverlay)
-
-        NightModeCard(state.nightMode, actions.onNightMode)
-
-        if (onOpenPhotos != null) {
-            val shape = RoundedCornerShape(AuraDockRadii.row)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
-                    .clickable(role = Role.Button, onClick = onOpenPhotos)
-                    .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-            ) {
-                Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall))
-                Text(text = "Photos and albums", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
-            }
-        }
-
-        if (onOpenSetup != null) {
-            val shape = RoundedCornerShape(AuraDockRadii.row)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
-                    .clickable(role = Role.Button, onClick = onOpenSetup)
-                    .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs, vertical = AuraDockSpacing.md),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-            ) {
-                Icon(Icons.Outlined.Shield, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall))
-                Text(text = "Setup and permissions", style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = AuraDockUi.TextTertiary, modifier = Modifier.size(AuraDockSizes.rowChevron))
+            SettingsCard {
+                ListRow(label = "Show message text on dock", checked = state.showMessageText, onCheckedChange = actions.onToggleMessageText)
+                Explain("Off by default. The dock shows only the app and sender, for privacy.")
             }
         }
     }
 }
 
-/** A card with the Focus page's padding: 18 dp, a little less underneath where a row brings its own. */
+/** One of a few choices: a tick on the chosen one. */
 @Composable
-private fun FocusCard(content: @Composable () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .frosted()
-            .padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)
-    ) { content() }
-}
-
-@Composable
-private fun Divider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(AuraDockSizes.line).background(AuraDockUi.Hairline))
-}
-
-/** A title and a grey line on the left, a switch on the right. */
-@Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md), verticalAlignment = Alignment.Top) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-            Text(text = body, style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xs))
+internal fun ChoiceRow(label: String, chosen: Boolean, divider: Boolean, onClick: () -> Unit) {
+    ListRow(
+        label = label,
+        modifier = Modifier.semantics { selected = chosen },
+        onClick = onClick,
+        divider = divider,
+        trailing = {
+            if (chosen) Icon(Icons.Outlined.Check, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.Icon))
         }
-        AuraSwitch(checked = checked, onCheckedChange = onChange)
-    }
+    )
 }
 
-/** "Do Not Disturb access: Not allowed yet" with an Allow pill, under a divider. */
+/** The app's icon, or while it loads (or without one) its first letter on a quiet tile. */
 @Composable
-private fun AccessRow(icon: ImageVector, title: String, body: String, onAllow: () -> Unit) {
-    Divider(Modifier.padding(top = AuraDockSpacing.md))
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs, bottom = AuraDockSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-    ) {
-        Icon(icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.factIcon))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary)
-            Text(text = body, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
-        }
-        Box(
-            modifier = Modifier
-                .height(AuraDockSizes.smallPill)
-                .clip(RoundedCornerShape(AuraDockSizes.smallPill / 2))
-                .background(AuraDockUi.Hairline)
-                .clickable(role = Role.Button, onClick = onAllow)
-                .padding(horizontal = AuraDockSpacing.md),
-            contentAlignment = Alignment.Center
-        ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockUi.TextPrimary) }
-    }
-}
-
-/** A picked app: its tile (the real icon, or its first letter) and its name, on a 40 dp pill. */
-@Composable
-private fun AppChip(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?) {
-    Row(
-        modifier = Modifier
-            .height(AuraDockSizes.appChip)
-            .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
-            .background(AuraDockUi.Hairline)
-            .padding(start = AuraDockSpacing.xs + AuraDockSpacing.xxs, end = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
-    ) {
-        AppTile(app, loadIcon, AuraDockSizes.appTile, AuraDockRadii.chipTile, AuraDockTypography.TileLetter, AuraDockUi.Hairline)
-        Text(text = app.label, style = AuraDockTypography.ChipLabel, color = AuraDockUi.TextPrimary)
-    }
-}
-
-/** The app's icon, or while it loads (or without one) its first letter on a grey tile. */
-@Composable
-private fun AppTile(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?, size: androidx.compose.ui.unit.Dp, radius: androidx.compose.ui.unit.Dp, letter: androidx.compose.ui.text.TextStyle, background: Color, dimmed: Boolean = false) {
+private fun AppTile(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?) {
     val icon by produceState<ImageBitmap?>(initialValue = null, app.packageName) { value = loadIcon(app.packageName) }
     val image = icon
-    val shape = RoundedCornerShape(radius)
+    val shape = RoundedCornerShape(AuraDockRadii.iconTile)
     if (image != null) {
-        Image(bitmap = image, contentDescription = null, modifier = Modifier.size(size).clip(shape), alpha = if (dimmed) 0.4f else 1f)
+        Image(bitmap = image, contentDescription = null, modifier = Modifier.size(AuraDockSizes.iconDisc).clip(shape))
     } else {
-        Box(Modifier.size(size).clip(shape).background(background), contentAlignment = Alignment.Center) {
-            Text(text = app.label.take(1).uppercase(), style = letter, color = AuraDockUi.TextPrimary)
+        Box(Modifier.size(AuraDockSizes.iconDisc).clip(shape).background(AuraDockUi.Hairline), contentAlignment = Alignment.Center) {
+            Text(text = app.label.take(1).uppercase(), style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
         }
     }
 }
 
 /**
- * Choose up to three apps (handoff AppPicker): a search bar, a row per app with a round tick, and Done. At the limit the rows
- * that are not picked dim to 35% and cannot be tapped; untick one to swap.
+ * Choose up to three apps: a search field, a row per app with a tick, and Done. At the limit the rows that are not picked dim and cannot be
+ * tapped; untick one to swap.
  */
 @Composable
-private fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions, onDone: () -> Unit, modifier: Modifier) {
+internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions, onDone: () -> Unit, modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
-    val all = state.apps
-    val shown = all?.filter { query.isBlank() || it.label.contains(query.trim(), ignoreCase = true) }
+    val shown = state.apps?.filter { query.isBlank() || it.label.contains(query.trim(), ignoreCase = true) }
     val atLimit = state.pickedApps.size >= MAX_PICKED_APPS
     Column(
         modifier = modifier
             .fillMaxSize()
             .imePadding()
-            .screenBackground()
-            .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
+            .padding(start = AuraDockUiDims.Margin, end = AuraDockUiDims.Margin, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.lg)),
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
-        BackArrow(Modifier.offset(x = -AuraDockSpacing.sm), onBack = onDone)
-        Column(modifier = Modifier.padding(horizontal = AuraDockSpacing.sm)) {
-            Text(text = "Choose apps", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
+        BackArrow(onBack = onDone)
+        Column {
+            Text(text = "Choose apps", color = AuraDockUi.TextPrimary, style = AuraDockUiType.Title)
             Text(
-                text = buildAnnotatedString {
-                    withStyle(SpanStyle(color = AuraDockUi.TextPrimary, fontWeight = FontWeight.SemiBold)) { append("${state.pickedApps.size} of $MAX_PICKED_APPS selected") }
-                    append(if (atLimit) " · Unselect one to swap" else " · Pick up to $MAX_PICKED_APPS")
-                },
-                style = AuraDockTypography.Secondary,
-                color = AuraDockUi.TextSecondary,
-                modifier = Modifier.padding(top = AuraDockSpacing.sm)
+                text = "${state.pickedApps.size} of $MAX_PICKED_APPS selected" + if (atLimit) " · Unselect one to swap" else " · Pick up to $MAX_PICKED_APPS",
+                style = AuraDockUiType.Body,
+                color = AuraDockUi.TextSecondary
             )
         }
-        Box(
-            modifier = Modifier
-                .padding(top = AuraDockSpacing.xs + AuraDockSpacing.xxs)
-                .fillMaxWidth()
-                .height(AuraDockSizes.searchBar)
-                .frosted(RoundedCornerShape(AuraDockSizes.searchBar / 2))
-                .padding(horizontal = AuraDockSpacing.md),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            BasicTextField(
-                value = query,
-                onValueChange = { query = it },
-                singleLine = true,
-                textStyle = AuraDockTypography.Secondary.copy(color = AuraDockUi.TextPrimary),
-                cursorBrush = SolidColor(AuraDockUi.TextPrimary),
-                modifier = Modifier.fillMaxWidth(),
-                decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) Text(text = "Search apps", style = AuraDockTypography.Secondary, color = AuraDockUi.TextTertiary)
-                        inner()
+        GlassTextField(value = query, onValueChange = { query = it }, hint = "Search apps")
+        GlassCard(Modifier.fillMaxWidth().weight(1f)) {
+            when {
+                shown == null -> EmptyState(Icons.Outlined.Apps, "Loading apps…")
+                shown.isEmpty() -> EmptyState(Icons.Outlined.Search, "No app matches.")
+                else -> LazyColumn {
+                    items(shown, key = { it.packageName }) { app ->
+                        AppRow(app, app.packageName in state.pickedApps, canToggle(state.pickedApps, app.packageName), actions.loadIcon) { actions.onToggleApp(app.packageName) }
                     }
-                }
-            )
-        }
-        if (shown == null) {
-            Text(text = "Loading apps…", color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary, modifier = Modifier.weight(1f))
-        } else {
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(shown, key = { it.packageName }) { app ->
-                    val picked = app.packageName in state.pickedApps
-                    val enabled = canToggle(state.pickedApps, app.packageName)
-                    AppRow(app, picked, enabled, actions.loadIcon, onClick = { actions.onToggleApp(app.packageName) })
                 }
             }
         }
-        PrimaryPill(text = "Done", onClick = onDone)
+        PrimaryButton(text = "Done", onClick = onDone)
     }
 }
 
 @Composable
 private fun AppRow(app: AppEntry, picked: Boolean, enabled: Boolean, loadIcon: suspend (String) -> ImageBitmap?, onClick: () -> Unit) {
     val alpha by animateFloatAsState(if (enabled) 1f else AuraDockGallery.DimmedAlpha, AuraDockMotion.tween(AuraDockMotion.Fast), label = "rowDim")
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(AuraDockSizes.appRow)
-            .graphicsLayer { this.alpha = alpha }
-            .clickable(enabled = enabled, role = Role.Checkbox, onClick = onClick)
-            .padding(horizontal = AuraDockSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
-    ) {
-        AppTile(app, loadIcon, AuraDockSizes.iconDisc, AuraDockRadii.iconTile, AuraDockTypography.TileLetterLarge, AuraDockUi.Hairline, dimmed = false)
-        Text(text = app.label, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
-        AuraCheckbox(checked = picked)
-    }
+    ListRow(
+        label = app.label,
+        modifier = Modifier.graphicsLayer { this.alpha = alpha }.semantics { selected = picked },
+        leading = { AppTile(app, loadIcon) },
+        onClick = if (enabled) onClick else null,
+        trailing = { AuraCheckbox(checked = picked) }
+    )
 }
 
+/** A section of a settings page: a glass card, with its title if it has one, holding rows. */
 @Composable
-internal fun SettingsCard(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().frosted()) {
-        Column(modifier = Modifier.padding(AuraDockSpacing.mdl - AuraDockSpacing.xxs)) { content() }
+internal fun SettingsCard(title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column {
+            if (title != null) Text(title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.padding(bottom = AuraDockSpacing.xs))
+            content()
+        }
     }
 }
 
 /** "Red night mode": the dock turns deep red and dims in a dark room. Auto follows the light sensor; Always and Off ignore it. */
 @Composable
 fun NightModeCard(mode: NightMode, onMode: (NightMode) -> Unit) {
-    SettingsCard {
-        Text(text = "Red night mode", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-        Text(
-            text = "In a dark room the dock turns deep red and the screen drops to its lowest brightness, so it does not light the room. " +
-                "Auto uses the light sensor.",
-            style = AuraDockTypography.Meta,
-            color = AuraDockUi.TextSecondary,
-            modifier = Modifier.padding(top = AuraDockSpacing.xs)
-        )
-        Row(
-            modifier = Modifier.padding(top = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-            horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)
-        ) {
-            NightMode.entries.forEach { option ->
-                val selected = option == mode
-                Box(
-                    modifier = Modifier
-                        .height(AuraDockSizes.appChip)
-                        .clip(RoundedCornerShape(AuraDockSizes.appChip / 2))
-                        .background(if (selected) AuraDockUi.AccentCoral else AuraDockUi.Hairline)
-                        .selectable(selected = selected, role = Role.RadioButton, onClick = { onMode(option) })
-                        .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(text = option.label, style = AuraDockTypography.ChipLabel, color = if (selected) AuraDockUi.OnAccent else AuraDockUi.TextPrimary)
-                }
-            }
-        }
+    SettingsCard("Red night mode") {
+        Explain("In a dark room the dock turns deep red and the screen drops to its lowest brightness. Auto uses the light sensor.")
+        NightMode.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == mode, divider = i > 0) { onMode(option) } }
     }
 }
 
-/** The "Dock from anywhere" switch with its honest explanation. Used in Focus settings and in onboarding. */
+/** The "Dock from anywhere" switch with its honest explanation. Used in Settings, Dock and in onboarding. */
 @Composable
 fun DockFromAnywhereCard(
     enabled: Boolean,
@@ -492,39 +275,12 @@ fun DockFromAnywhereCard(
     onAllowOverlay: () -> Unit
 ) {
     SettingsCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = "Dock from anywhere",
-                style = AuraDockTypography.CardTitle,
-                color = AuraDockUi.TextPrimary,
-                modifier = Modifier.weight(1f)
-            )
-            AuraSwitch(checked = enabled, onCheckedChange = onToggle)
-        }
-        Spacer(Modifier.height(AuraDockSpacing.xs))
-        Text(
-            text = "Optional. When you set the phone sideways and still, a small pill appears over any app so you can start " +
-                "the dock without opening AuraDock. It stays out of the way while media plays or you are on a call. " +
-                "This needs \"Display over other apps\", and AuraDock shows a small permanent notification while it is on.",
-            style = AuraDockTypography.Meta,
-            color = AuraDockUi.TextSecondary
+        ListRow(label = "Dock from anywhere", checked = enabled, onCheckedChange = onToggle)
+        Explain(
+            "Optional. When you set the phone sideways and still, a small pill appears over any app so you can start the dock. " +
+                "It stays out of the way while media plays or you are on a call. This needs \"Display over other apps\", and AuraDock " +
+                "shows a small permanent notification while it is on."
         )
-        if (enabled && !overlayGranted) {
-            Spacer(Modifier.height(AuraDockSpacing.smd))
-            Text(
-                text = "Waiting for \"Display over other apps\".",
-                style = AuraDockTypography.Caption,
-                color = AuraDockUi.TextPrimary
-            )
-            Spacer(Modifier.height(AuraDockSpacing.sm))
-            QuietPill(text = "Allow display over other apps", onClick = onAllowOverlay)
-        } else if (enabled) {
-            Spacer(Modifier.height(AuraDockSpacing.smd))
-            Text("On.", style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
-        }
+        if (enabled && !overlayGranted) PermissionRow(SetupPermission.OVERLAY, onTurnOn = onAllowOverlay)
     }
 }

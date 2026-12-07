@@ -1,5 +1,20 @@
 # Release notes
 
+## 0.4.4 (21)
+
+**New:**
+- A blue glass look and a new blue icon. The dock faces are unchanged.
+- A new Home: your dock with a "Dock now" button, and today's events and top task. A bottom bar moves between Home, Templates, Focus, Tasks and Settings.
+- "Dock now" can ask whether to start a focus session.
+- Tasks can be given a date and time.
+- Shorter setup: four screens, and other permissions are asked only when a feature needs them.
+
+**Fixed:**
+- Analog and Solar now show the accent colour you pick, in the evening too.
+
+**Privacy:**
+- No new permissions. Your first name, if you give one, stays on the phone.
+
 ## 0.4.3 (20)
 
 **New:**

@@ -36,6 +36,8 @@ class TestMediaReceiver : BroadcastReceiver() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default), "Bringing in your photos", { n: Int -> if (n > 0) "$n photos added" else null },
                 block = { kotlinx.coroutines.delay(2_000); 0 }
             )
+            "no_blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = true
+            "blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = false
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)
             "analytics_off" -> com.auradock.analytics.Analytics.setDebugOn(context, false)
             // The timer's end alarm and notification: "timer_1m" starts a 1-minute timer, "timer_cancel" cancels it (the same as the notification's Cancel).

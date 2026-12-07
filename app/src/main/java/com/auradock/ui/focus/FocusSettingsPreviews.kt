@@ -112,3 +112,32 @@ private fun FocusWithPeople() = AuraDockTheme {
 private fun FocusVipConfirm() = AuraDockTheme {
     FocusSettingsScreen(Full.copy(vip = VipUiState(vips = SomeVips, confirming = true)), FocusSettingsActions())
 }
+
+// The Focus tab: full, nobody and no apps yet (empty), access not allowed, and a running session. Its clock is fixed.
+private const val Now = 1_700_000_000_000L
+
+@PreviewPortrait
+@Composable
+private fun FocusTabFull() = AuraDockTheme {
+    FocusScreen(Full.copy(vip = VipUiState(vips = SomeVips, ringThrough = true)), FocusSettingsActions(), clock = { Now })
+}
+
+@PreviewPortrait
+@Composable
+private fun FocusTabEmpty() = AuraDockTheme { FocusScreen(Full.copy(pickedApps = emptyList()), FocusSettingsActions(), clock = { Now }) }
+
+@PreviewPortrait
+@Composable
+private fun FocusTabPermissionsMissing() = AuraDockTheme {
+    FocusScreen(Full.copy(hasDndAccess = false, hasNotificationAccess = false, exactAlarmsAllowed = false), FocusSettingsActions(), clock = { Now })
+}
+
+@PreviewPortrait
+@Composable
+private fun FocusTabSession() = AuraDockTheme {
+    FocusScreen(
+        Full.copy(vip = VipUiState(vips = SomeVips.take(2), ringThrough = true), focusSessionEndsAt = Now + 1_930_000L),
+        FocusSettingsActions(),
+        clock = { Now }
+    )
+}

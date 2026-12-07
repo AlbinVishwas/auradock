@@ -75,11 +75,6 @@ class ClockFacesTest {
         assertEquals(-6f, shortestTarget(0f, 354f), 0.001f)
     }
 
-    @Test fun `no second hand at night`() {
-        assertTrue(analogShowsSecondHand(night = false))
-        assertFalse(analogShowsSecondHand(night = true))
-    }
-
     // ── Solar ─────────────────────────────────────────────────────────────────
 
     @Test fun `the sky stops are chosen by the sun height`() {

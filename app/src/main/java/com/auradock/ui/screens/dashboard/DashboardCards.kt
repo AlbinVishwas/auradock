@@ -1,7 +1,5 @@
 package com.auradock.ui.screens.dashboard
 
-import com.auradock.ui.components.frosted
-import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,19 +7,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarToday
-import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.DesktopWindows
-import androidx.compose.material.icons.outlined.Timer
-import androidx.compose.material.icons.outlined.ViewCarousel
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,261 +27,176 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import com.auradock.data.CalendarEvent
 import com.auradock.dock.DockContent
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.DockUiState
+import com.auradock.tasks.TaskEntity
+import com.auradock.ui.components.EmptyState
 import com.auradock.ui.components.FrameIcons
-import com.auradock.ui.theme.AuraDockEmptyDay
+import com.auradock.ui.components.GlassCard
 import com.auradock.ui.components.LocalDockMorph
-import com.auradock.ui.components.PrimaryPill
+import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.components.ScaledPreview
+import com.auradock.ui.components.SecondaryButton
 import com.auradock.ui.components.reportBounds
-import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockGallery
-import com.auradock.ui.theme.AuraDockRadii
+import com.auradock.ui.theme.AuraDockPalette
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
 import com.auradock.ui.viewmodel.CalendarPermissionUiState
 
-/** A dashboard card: 24 dp corners on the card colour. */
-@Composable
-private fun SectionCard(modifier: Modifier = Modifier, padding: androidx.compose.foundation.layout.PaddingValues, content: @Composable () -> Unit) {
-    Column(modifier = modifier.fillMaxWidth().frosted().padding(padding)) { content() }
-}
-
 /**
- * The "Calendar" card (handoff Main / Empty / NoCalendar). Events as a time column and a title; the next one says how soon it is.
- * Without access: a calendar tile, one line and an Allow pill. The data has no end time or place yet, so there is no
- * "30 min · Zoom" line under a title.
- */
-@Composable
-fun CalendarCard(
-    events: List<CalendarEvent>?,
-    permission: CalendarPermissionUiState,
-    nowMillis: Long,
-    formatTime: (Long) -> String,
-    onEnableAccess: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val inset = AuraDockSpacing.mdl
-    if (permission != CalendarPermissionUiState.GRANTED) {
-        SectionCard(modifier, androidx.compose.foundation.layout.PaddingValues(inset)) {
-            Text(text = "Calendar", style = AuraDockTypography.Section, color = AuraDockUi.TextPrimary)
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = AuraDockSpacing.md + AuraDockSpacing.xxs),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md - AuraDockSpacing.xxs)
-            ) {
-                Box(
-                    modifier = Modifier.size(AuraDockSizes.calendarTileSize).clip(RoundedCornerShape(AuraDockRadii.calendarTile)).background(AuraDockUi.Hairline),
-                    contentAlignment = Alignment.Center
-                ) { Icon(Icons.Outlined.CalendarToday, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.factIcon)) }
-                Text(
-                    text = if (permission == CalendarPermissionUiState.PERMANENTLY_DENIED) "Calendar access is turned off for AuraDock" else "Allow calendar to see today's events",
-                    style = AuraDockTypography.Secondary,
-                    color = AuraDockUi.TextSecondary,
-                    modifier = Modifier.weight(1f)
-                )
-                Box(
-                    modifier = Modifier
-                        .height(AuraDockSizes.calendarAllow)
-                        .clip(RoundedCornerShape(AuraDockSizes.calendarAllow / 2))
-                        .background(AuraDockUi.Hairline)
-                        .clickable(role = Role.Button, onClick = onEnableAccess)
-                        .padding(horizontal = AuraDockSpacing.mdl - AuraDockSpacing.xxs),
-                    contentAlignment = Alignment.Center
-                ) { Text(text = if (permission == CalendarPermissionUiState.PERMANENTLY_DENIED) "Settings" else "Allow", style = AuraDockTypography.PillSmall, color = AuraDockUi.TextPrimary) }
-            }
-        }
-        return
-    }
-    SectionCard(modifier, androidx.compose.foundation.layout.PaddingValues(start = inset, end = inset, top = inset, bottom = AuraDockSpacing.smd - AuraDockSpacing.xxs)) {
-        if (events != null && events.isEmpty()) {
-            // The empty-day frame: the name and "No events today" on the left, the calendar mark centred on the card on the right.
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = AuraDockEmptyDay.CalendarBottom),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text(text = "Calendar", style = AuraDockTypography.Section, color = AuraDockUi.TextPrimary)
-                    Text(text = "No events today", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.sm - AuraDockSpacing.xxs))
-                }
-                Icon(FrameIcons.Calendar, contentDescription = null, tint = AuraDockColors.Outline, modifier = Modifier.size(AuraDockSizes.icon + AuraDockSpacing.xxs))
-            }
-        } else {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Text(text = "Calendar", style = AuraDockTypography.Section, color = AuraDockUi.TextPrimary)
-            if (!events.isNullOrEmpty()) Text(text = if (events.size == 1) "1 event" else "${events.size} events", style = AuraDockTypography.Meta, color = AuraDockUi.TextTertiary)
-        }
-        }
-        if (events != null && events.isNotEmpty()) {
-            val next = events.firstOrNull { !it.allDay && it.startTime >= nowMillis }
-            Column(modifier = Modifier.padding(top = AuraDockSpacing.xs)) {
-                events.forEachIndexed { index, event ->
-                    if (index > 0) Box(Modifier.fillMaxWidth().height(AuraDockSizes.line).background(AuraDockUi.Hairline))
-                    EventRow(event, formatTime, soon = if (event == next) untilLabel(event.startTime - nowMillis) else null)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun EventRow(event: CalendarEvent, formatTime: (Long) -> String, soon: String?) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs),
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md),
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(text = eventTime(event, formatTime), color = AuraDockUi.TextPrimary, softWrap = false, maxLines = 1, modifier = Modifier.width(AuraDockSizes.timeColumn))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = event.title, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
-            if (soon != null) Text(text = soon, style = AuraDockTypography.Caption, color = AuraDockUi.TextPrimary, modifier = Modifier.padding(top = AuraDockSpacing.xxs + AuraDockSpacing.hairline))
-        }
-    }
-}
-
-/** "5:30 PM" as a big "5:30" and a small "PM"; a 24-hour time or "All day" has nothing to split. */
-@Composable
-private fun eventTime(event: CalendarEvent, formatTime: (Long) -> String): AnnotatedString {
-    if (event.allDay) return buildAnnotatedString { withStyle(AuraDockTypography.Caption.toSpanStyle()) { append("All day") } }
-    val parts = formatTime(event.startTime).trim().split(Regex("\\s+"))
-    return buildAnnotatedString {
-        withStyle(AuraDockTypography.EventTime.toSpanStyle()) { append(parts.first()) }
-        if (parts.size > 1) withStyle(AuraDockTypography.EventMeridiem.toSpanStyle().copy(color = AuraDockUi.TextSecondary)) { append(" " + parts.last()) }
-    }
-}
-
-/** "In 40 min", "In 2 h"; null once it is under a minute away. */
-private fun untilLabel(millis: Long): String? {
-    val minutes = (millis / 60_000L).toInt()
-    return when {
-        minutes < 1 -> null
-        minutes < 60 -> "In $minutes min"
-        minutes % 60 == 0 -> "In ${minutes / 60} h"
-        else -> "In ${minutes / 60} h ${minutes % 60} min"
-    }
-}
-
-/**
- * The dock card: a thumbnail of the dock in use, its name with a "Change" link, and the one primary pill. The pill's bounds are
- * reported so the Dock now morph can grow from it.
+ * The dock card: the live preview of the dock in use, flush with the card's top and sides and fading into the glass, then its name with
+ * "Change" and the Dock now button. With [asks], the button opens the focus question; without, it grows into the dock.
  */
 @Composable
 fun DockCard(
     template: DockTemplate,
     dockState: DockUiState,
     onChange: () -> Unit,
+    asks: Boolean,
+    onAsk: () -> Unit,
     onDockNow: () -> Unit,
-    modifier: Modifier = Modifier,
-    /** The name, the "Opens when charging" line and Change under the preview. The empty-day frame draws only the preview and Dock now. */
-    showLabel: Boolean = true
+    modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier.fillMaxWidth().frosted().padding(AuraDockSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
-    ) {
-        val shape = RoundedCornerShape(AuraDockRadii.thumbnail)
-        Box(
-            modifier = Modifier.fillMaxWidth().height(AuraDockSizes.thumbnailHeight).clip(shape).background(AuraDockColors.Background).border(AuraDockSizes.line, AuraDockUi.Hairline, shape)
-        ) {
-            // Lay the template out at a realistic landscape size, then shrink it to fit the card.
-            ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxWidth().height(AuraDockSizes.thumbnailHeight)) {
-                DockContent(template = template, state = dockState)
-            }
-        }
-        if (showLabel) Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = AuraDockSpacing.xs),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = template.label, style = AuraDockTypography.Button, color = AuraDockUi.TextPrimary)
-                Text(text = "Opens when charging on a stand", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
-            }
-            Text(
-                text = "Change",
-                style = AuraDockTypography.Meta,
-                color = AuraDockUi.TextSecondary,
-                modifier = Modifier.clickable(role = Role.Button, onClick = onChange).padding(horizontal = AuraDockSpacing.xs, vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs)
-            )
-        }
-        val morph = LocalDockMorph.current
-        var pillBounds by remember { mutableStateOf(Rect.Zero) }
-        PrimaryPill(
-            text = "Dock now",
-            icon = FrameIcons.DockNow,
-            onClick = { morph(pillBounds, onDockNow) },
-            modifier = Modifier.reportBounds { pillBounds = it }
-        )
-    }
-}
-
-/** Templates and Focus: two outlined tiles side by side, each with an icon, a name and a line under it. */
-@Composable
-fun NavTiles(templateCount: Int, focusText: String, onOpenTemplates: () -> Unit, onOpenFocus: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
-        NavTile(FrameIcons.Templates, "Templates", "$templateCount docks", onOpenTemplates, Modifier.weight(1f))
-        NavTile(Icons.Outlined.DarkMode, "Focus", focusText, onOpenFocus, Modifier.weight(1f))
-    }
-}
-
-/** The empty-day frame's tiles: the icon and the name on one line, nothing under it. */
-@Composable
-fun NavTilesOneLine(onOpenTemplates: () -> Unit, onOpenFocus: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
-        NavTileOneLine(FrameIcons.Templates, "Templates", onOpenTemplates, Modifier.weight(1f))
-        NavTileOneLine(Icons.Outlined.DarkMode, "Focus", onOpenFocus, Modifier.weight(1f))
-    }
-}
-
-/** The Timer row (Build 4): one quiet outlined line under the tiles, full width. Opens the Timer sheet, or the running timer. */
-@Composable
-fun TimerRow(running: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    NavTileOneLine(Icons.Outlined.Timer, if (running) "Timer running" else "Timer", onClick, modifier.fillMaxWidth())
-}
-
-/** The Focus row (0.4.2): starts a focus session for a set time, or shows the one running. */
-@Composable
-fun FocusRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    NavTileOneLine(Icons.Outlined.DarkMode, text, onClick, modifier.fillMaxWidth())
-}
-
-@Composable
-private fun NavTileOneLine(icon: ImageVector, title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(AuraDockRadii.row)
-    Row(
-        modifier = modifier.clip(shape).border(AuraDockSizes.line, AuraDockUi.Hairline, shape).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-    ) {
-        Icon(icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.factIcon))
-        Text(text = title, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
-    }
-}
-
-@Composable
-private fun NavTile(icon: ImageVector, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(AuraDockRadii.row)
-    Column(
-        modifier = modifier.clip(shape).border(AuraDockSizes.line, AuraDockUi.Hairline, shape).clickable(role = Role.Button, onClick = onClick).padding(AuraDockSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd - AuraDockSpacing.xxs)
-    ) {
-        Icon(icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.navTileIcon))
+    GlassCard(modifier = modifier.fillMaxWidth(), padding = AuraDockSizes.none) {
         Column {
-            Text(text = title, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
-            Text(text = subtitle, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(AuraDockUiDims.DockPreviewRatio)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(AuraDockUiDims.DockPreviewFadeStart to AuraDockPalette.Black, 1f to AuraDockPalette.Black.copy(alpha = 0f)),
+                            blendMode = BlendMode.DstIn
+                        )
+                    }
+            ) {
+                // Laid out at a real landscape size, then shrunk to the card.
+                ScaledPreview(designWidth = AuraDockGallery.previewDesignWidth, modifier = Modifier.fillMaxSize()) {
+                    DockContent(template = template, state = dockState)
+                }
+            }
+            Column(modifier = Modifier.padding(start = AuraDockUiDims.CardPadding, end = AuraDockUiDims.CardPadding, bottom = AuraDockUiDims.CardPadding)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(text = "YOUR DOCK", style = AuraDockUiType.Caption, color = AuraDockUi.TextTertiary)
+                        Text(text = template.label, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+                    }
+                    SecondaryButton(text = "Change", onClick = onChange)
+                }
+                val morph = LocalDockMorph.current
+                var pillBounds by remember { mutableStateOf(Rect.Zero) }
+                PrimaryButton(
+                    text = "Dock now",
+                    icon = FrameIcons.DockNow,
+                    onClick = { if (asks) onAsk() else morph(pillBounds, onDockNow) },
+                    modifier = Modifier.padding(top = AuraDockSpacing.smd).reportBounds { pillBounds = it }
+                )
+            }
         }
+    }
+}
+
+/** The events still to come today, soonest first, as many as Home shows. */
+fun upcomingEvents(events: List<CalendarEvent>, nowMillis: Long): List<CalendarEvent> =
+    events.filter { !it.declined && (it.allDay || it.startTime >= nowMillis) }.sortedBy { it.startTime }.take(2)
+
+/** Today: the next two events, the top open task, and "See all". */
+@Composable
+fun TodayCard(
+    events: List<CalendarEvent>?,
+    tasks: List<TaskEntity>?,
+    permission: CalendarPermissionUiState,
+    nowMillis: Long,
+    formatTime: (Long) -> String,
+    onToggleTask: (TaskEntity) -> Unit,
+    onSeeAll: () -> Unit,
+    onConnectCalendar: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    GlassCard(modifier = modifier.fillMaxWidth()) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = "Today", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                SecondaryButton(text = "See all", onClick = onSeeAll)
+            }
+            if (permission != CalendarPermissionUiState.GRANTED) {
+                EmptyState(Icons.Outlined.CalendarToday, "Connect your calendar to see what's next.", action = "Connect", onAction = onConnectCalendar)
+            } else if (events != null) {
+                val next = upcomingEvents(events, nowMillis)
+                if (next.isEmpty()) EmptyState(Icons.Outlined.CalendarToday, "Nothing on your calendar today.")
+                next.forEachIndexed { index, event ->
+                    if (index > 0) RowLine()
+                    EventRow(event.title, if (event.allDay) "All day" else formatTime(event.startTime))
+                }
+            }
+            if (tasks != null) {
+                RowLine()
+                val top = tasks.firstOrNull { !it.done }
+                when {
+                    top != null -> TopTaskRow(top, onToggle = { onToggleTask(top) }, onOpen = onSeeAll)
+                    tasks.isEmpty() -> EmptyState(Icons.Outlined.CheckCircle, "No tasks yet. Add one with +.")
+                    else -> EmptyState(Icons.Outlined.CheckCircle, "All tasks done.")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RowLine() {
+    Box(Modifier.fillMaxWidth().height(AuraDockUi.HairlineWidth).background(AuraDockUiDims.RowLine))
+}
+
+@Composable
+private fun EventRow(title: String, time: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = AuraDockSpacing.smd),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
+    ) {
+        Box(Modifier.width(AuraDockUiDims.EventBarWidth).height(AuraDockUiDims.EventBarHeight).clip(CircleShape).background(AuraDockUi.Accent))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = AuraDockUiType.Body, color = AuraDockUi.TextPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(text = time, style = AuraDockUiType.Caption, color = AuraDockUi.TextTertiary)
+        }
+    }
+}
+
+@Composable
+private fun TopTaskRow(task: TaskEntity, onToggle: () -> Unit, onOpen: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(AuraDockSizes.touchTarget)
+                .clickable(role = Role.Checkbox, onClick = onToggle)
+                .semantics { contentDescription = "Mark done" },
+            contentAlignment = Alignment.CenterStart
+        ) { Box(Modifier.size(AuraDockUiDims.TaskCircle).border(AuraDockUiDims.TaskCircleLine, AuraDockUi.TextSecondary, CircleShape)) }
+        Text(
+            text = task.title,
+            style = AuraDockUiType.Body,
+            color = AuraDockUi.TextPrimary,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(vertical = AuraDockSpacing.smd)
+        )
     }
 }

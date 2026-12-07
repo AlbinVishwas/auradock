@@ -22,9 +22,9 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 
 | Event | Properties | When |
 |---|---|---|
-| `onboarding_step` | `step`: welcome, preview, template, screensaver, anywhere, done | each onboarding page shown, and `done` at the end |
-| `permission_granted` | `permission`: calendar, notification_access, dnd_access, location, post_notifications, exact_alarms, contacts | the first time a permission is seen allowed |
-| `permission_skipped` | `permission` | "Skip" on a permission sheet |
+| `onboarding_step` | `step`: welcome, how, template, notifications, done (0.4.4; older versions also preview, screensaver, anywhere) | each onboarding page shown, and `done` at the end |
+| `permission_granted` | `permission`: calendar, notification_access, dnd_access, location, post_notifications, exact_alarms, contacts, overlay, battery | the first time a permission is seen allowed |
+| `permission_skipped` | `permission` | "Not now" on a permission sheet |
 | `screensaver_set` | none | the first time AuraDock is the selected screensaver (once ever) |
 | `first_dock` | `source`: dock_now, screensaver, watcher | the first dock ever (once ever) |
 | `template_changed` | `template`: bold, digital, analog, solar, classic, focus, world, split (digital, analog, solar: StandBy Build 2); `source`: dock_swipe, gallery (0.3.6) | a template chosen in the gallery, or a face or page swiped to on the dock |
@@ -71,7 +71,7 @@ Survey answers are typed on purpose, in reply to your question, and are sent by 
    within 24 h. Break down by `source` on `first_dock`.
 2. **Habit** (Trends or Retention): unique users with `session_start` on at least 5 of the last 7 days. In Trends: `session_start`, "unique users", daily, with the
    "active on N days" aggregation set to 5 or more over a rolling 7-day window. As retention: returning event `session_start`, daily.
-3. **Onboarding drop-off** (Funnel, ordered): `onboarding_step` where `step` = welcome → preview → template → screensaver → anywhere → done. Each step is the same event
+3. **Onboarding drop-off** (Funnel, ordered): `onboarding_step` where `step` = welcome → how → template → notifications → done. Each step is the same event
    with a different `step` filter. The biggest drop between two bars is where people give up.
 4. **Top templates** (Trends, bar): `template_changed` broken down by `template`, plus the current choice as `first_dock` ... or count unique users per `template`.
 5. **Top widgets** (Trends, bar): `widget_added` broken down by `widget`; add `widget_removed` broken down by `widget` as a second series to see what is dropped.

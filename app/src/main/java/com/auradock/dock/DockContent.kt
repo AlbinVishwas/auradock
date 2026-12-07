@@ -179,7 +179,8 @@ fun DockContent(
             DockTemplate.SOLAR -> SolarTime(
                 timeMillis = state.timeMillis,
                 use24Hour = DateFormat.is24HourFormat(LocalContext.current),
-                sunUp = sunElevation(state.timeMillis, solarPoint(state.timeMillis, state.world.home, zone)) > 0.0
+                sunUp = sunElevation(state.timeMillis, solarPoint(state.timeMillis, state.world.home, zone)) > 0.0,
+                accent = state.accents.picked(template)?.light
             )
             DockTemplate.WORLD -> WorldClock(
                 timeMillis = state.timeMillis,

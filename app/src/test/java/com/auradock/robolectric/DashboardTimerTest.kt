@@ -1,15 +1,17 @@
 package com.auradock.robolectric
 
 import android.app.Application
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.auradock.dock.DockTemplate
 import com.auradock.dock.live.TimerEntry
-import com.auradock.ui.screens.dashboard.DashboardActions
-import com.auradock.ui.screens.dashboard.DashboardScreen
-import com.auradock.ui.screens.dashboard.DashboardUiState
+import com.auradock.ui.focus.FocusSettingsActions
+import com.auradock.ui.focus.FocusScreen
+import com.auradock.ui.focus.FocusSettingsUiState
 import com.auradock.ui.screens.dashboard.showTimerAndDock
 import com.auradock.ui.screens.dashboard.startTimerAndDock
 import com.auradock.ui.theme.AuraDockTheme
@@ -22,7 +24,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The dashboard's Timer row and sheet (STANDBY_BUILDS Build 4): a preset starts the timer and opens the dock on it. */
+/** The Timer segment of the Focus tab (0.4.4; STANDBY_BUILDS Build 4): starting a timer opens the dock on it. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35], qualifiers = "w411dp-h891dp-xhdpi")
 class DashboardTimerTest {
@@ -35,65 +37,64 @@ class DashboardTimerTest {
         override fun show() { shown++ }
     }
 
-    private val startedFromSheet = mutableListOf<Int>()
-    private var shownFromRow = 0
+    private val startedFromTab = mutableListOf<Int>()
+    private var shownFromTab = 0
 
     private fun host(timerRunning: Boolean = false, exactAlarmsAllowed: Boolean = true) {
         rule.setContent {
             AuraDockTheme {
-                DashboardScreen(
-                    state = DashboardUiState(template = DockTemplate.default, timeMillis = 1_700_000_000_000L, timerRunning = timerRunning, exactAlarmsAllowed = exactAlarmsAllowed),
-                    actions = DashboardActions(onStartTimer = { startedFromSheet += it }, onShowTimer = { shownFromRow++ })
+                FocusScreen(
+                    state = FocusSettingsUiState(
+                        focusWhileDocked = true, hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = emptyList(),
+                        showMessageText = false, dockFromAnywhere = false, overlayGranted = false,
+                        timerRunning = timerRunning, exactAlarmsAllowed = exactAlarmsAllowed
+                    ),
+                    actions = FocusSettingsActions(onStartTimer = { startedFromTab += it }, onShowTimer = { shownFromTab++ })
                 )
             }
         }
+        rule.onNodeWithContentDescription("Timer tab").performClick()
         rule.waitForIdle()
     }
 
     @Test
-    fun `the Timer row opens a sheet with the four presets`() {
+    fun `the Timer segment has a wheel, the four presets and Start timer`() {
         host()
-        rule.onNodeWithText("Timer").performScrollTo().performClick()
-        rule.waitForIdle()
-        listOf("5 min", "15 min", "25 min", "50 min").forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithContentDescription("Length picker, 0 hours 25 minutes").assertExists()
+        listOf("5", "15", "25", "50").forEach { rule.onNode(hasText(it) and isSelectable()).assertExists() }
+        rule.onNodeWithText("Start timer").assertExists()
     }
 
     @Test
-    fun `without exact alarms the sheet says the timer may ring a little late`() {
+    fun `without exact alarms the segment says the timer may ring a little late`() {
         host(exactAlarmsAllowed = false)
-        rule.onNodeWithText("Timer").performScrollTo().performClick()
-        rule.waitForIdle()
         rule.onNodeWithText("May ring a little late").assertExists()
     }
 
     @Test
-    fun `with exact alarms the sheet has no note`() {
+    fun `with exact alarms there is no note`() {
         host(exactAlarmsAllowed = true)
-        rule.onNodeWithText("Timer").performScrollTo().performClick()
-        rule.waitForIdle()
-        rule.onNodeWithText("25 min").assertExists()
         rule.onNodeWithText("May ring a little late").assertDoesNotExist()
     }
 
     @Test
-    fun `a preset reports its minutes and closes the sheet`() {
+    fun `a preset sets the wheel and Start timer reports its minutes`() {
         host()
-        rule.onNodeWithText("Timer").performScrollTo().performClick()
+        rule.onNode(hasText("15") and isSelectable()).performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("25 min").performClick()
+        rule.onNodeWithText("Start timer").performScrollTo().performClick()
         rule.waitForIdle()
-        assertEquals(listOf(25), startedFromSheet)
-        rule.onNodeWithText("25 min").assertDoesNotExist()
+        assertEquals(listOf(15), startedFromTab)
     }
 
     @Test
-    fun `with a timer on, the row says so and opens the running timer, not the sheet`() {
+    fun `with a timer on, the segment opens the running timer and starts no other`() {
         host(timerRunning = true)
-        rule.onNodeWithText("Timer running").performScrollTo().performClick()
+        rule.onNodeWithText("Start timer").assertDoesNotExist()
+        rule.onNodeWithText("Show timer").performScrollTo().performClick()
         rule.waitForIdle()
-        assertEquals(1, shownFromRow)
-        rule.onNodeWithText("5 min").assertDoesNotExist()
-        assertEquals(emptyList<Int>(), startedFromSheet)
+        assertEquals(1, shownFromTab)
+        assertEquals(emptyList<Int>(), startedFromTab)
     }
 
     @Test

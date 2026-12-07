@@ -1,7 +1,7 @@
 package com.auradock.ui.components
 
-import com.auradock.ui.theme.AuraDockSizes
-import com.auradock.ui.theme.AuraDockRadii
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -14,50 +14,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.auradock.ui.theme.AuraDockColors
-import com.auradock.ui.theme.AuraDockSpacing
 
-/**
- * # GlassCard
- *
- * Canonical glassmorphic container for all AuraDock standby widgets.
- * Extracted (Step 3) from the inline definitions in [WeatherWidget] and
- * [CalendarWidget] to enforce a single source of truth for card styling.
- *
- * ## Visual spec
- * | Property       | Value            |
- * |----------------|------------------|
- * | Corner radius  | 28 dp            |
- * | Fill gradient  | white 9% → 4%    |
- * | Border         | white 12% alpha  |
- * | Content pad    | 20 dp (default)  |
- *
- * ## Usage
- * ```kotlin
- * GlassCard(modifier = Modifier.weight(1f).fillMaxHeight()) {
- *     WeatherContent(...)
- * }
- * ```
- *
- * @param modifier      Caller-supplied sizing / positioning modifier.
- * @param cornerRadius  Override corner radius if needed (default AuraDockRadii.widget).
- * @param padding       Internal content padding (default 20 dp).
- * @param content       Slot for widget content.
- */
+/** A glass card (see [glass]): 28 dp corners and 16 dp of padding. */
 @Composable
 fun GlassCard(
     modifier     : Modifier  = Modifier,
-    cornerRadius : Dp        = AuraDockRadii.card,
-    padding      : Dp        = AuraDockSpacing.CardPadding,
+    cornerRadius : Dp        = AuraDockUi.FrostedRadius,
+    padding      : Dp        = AuraDockUiDims.CardPadding,
     content      : @Composable BoxScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(cornerRadius)
-
-    // Flat, as the style guide says: a solid card, no gradient, no border, no shadow.
-    Box(
-        modifier = modifier
-            .frosted(shape)
-            .padding(padding),
-        content = content
-    )
+    Box(modifier = modifier.glass(RoundedCornerShape(cornerRadius)).padding(padding), content = content)
 }

@@ -1,20 +1,15 @@
 package com.auradock.ui.onboarding
 
-import androidx.compose.foundation.border
-import com.auradock.ui.theme.AuraDockUi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DarkMode
@@ -27,27 +22,35 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.defaultMinSize
-import com.auradock.ui.theme.AuraDockColors
-import com.auradock.ui.theme.AuraDockRadii
+import com.auradock.ui.components.GlassCard
+import com.auradock.ui.components.SecondaryButton
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiType
 
 /** Everything AuraDock can ask the user for, each with the one-line reason shown on its card (handoff v1 wording). */
-enum class SetupPermission(val title: String, val why: String, val icon: ImageVector, val sheetTitle: String, val trust: String = "Nothing leaves this phone.") {
-    CALENDAR("Calendar", "See today's events", Icons.Outlined.CalendarToday, "Show today's events?"),
-    NOTIFICATION_ACCESS("Notification access", "Show messages from apps you choose", Icons.Outlined.ChatBubbleOutline, "Show messages on the dock?"),
-    DND_ACCESS("Do Not Disturb access", "Silence distractions while docked", Icons.Outlined.DarkMode, "Silence distractions while docked?"),
-    LOCATION("Location", "Local weather, approximate only", Icons.Outlined.LocationOn, "Show the local weather?", trust = "Only a rounded position goes to the weather service."),
-    POST_NOTIFICATIONS("Notifications", "Remind you when tasks are due", Icons.Outlined.Notifications, "Remind you when this is due?"),
-    EXACT_ALARMS("Alarms and reminders", "Remind you on time", Icons.Outlined.Alarm, "Remind you on the minute?"),
-    CONTACTS("Contacts", "Choose people whose calls ring through", Icons.Outlined.People, "Choose whose calls ring through?")
+enum class SetupPermission(
+    val title: String,
+    val why: String,
+    val icon: ImageVector,
+    /** The sheet shown before Android's own prompt: its title and its one line. */
+    val sheetTitle: String,
+    val sheetLine: String,
+    val trust: String = "Nothing leaves this phone.",
+    /** False for the two that belong to one feature only and have no card on the Setup page. */
+    val inSetup: Boolean = true
+) {
+    CALENDAR("Calendar", "Today's events", Icons.Outlined.CalendarToday, "See what's next", "Today's events on Home and your dock. They stay on this phone."),
+    NOTIFICATION_ACCESS("Notification access", "Messages on the dock", Icons.Outlined.ChatBubbleOutline, "Show messages on the dock", "From the apps you pick. They stay on this phone."),
+    DND_ACCESS("Do Not Disturb access", "Silence while docked", Icons.Outlined.DarkMode, "Let AuraDock silence your phone", "Only while you focus. Your VIPs still get through."),
+    LOCATION("Location", "Local weather", Icons.Outlined.LocationOn, "Show the local weather", "Sends a rounded position to get the forecast.", trust = "Sends a rounded position."),
+    POST_NOTIFICATIONS("Notifications", "Task reminders", Icons.Outlined.Notifications, "Get your reminders", "So your tasks and timer can notify you."),
+    EXACT_ALARMS("Alarms and reminders", "On-time reminders", Icons.Outlined.Alarm, "Ring on time", "So your timer and reminders ring at the exact minute."),
+    CONTACTS("Contacts", "Calls that ring through", Icons.Outlined.People, "Choose your VIPs", "So their calls ring through. Contacts stay on this phone."),
+    OVERLAY("Display over other apps", "The dock pill", Icons.Outlined.Layers, "Dock from any app", "Shows a small Dock button when you plug in.", inSetup = false),
+    BATTERY("unrestricted battery", "Keeps the dock open", Icons.Outlined.BatteryFull, "Keep the dock running", "Stops Android from closing AuraDock while it's docked.", inSetup = false)
 }
 
 /**
@@ -60,80 +63,37 @@ fun PermissionCard(
     granted: Boolean,
     onAllow: () -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = AuraDockUi.SurfaceRaised,
     onSkip: (() -> Unit)? = null,
     skipped: Boolean = false,
     /** The Setup page's version: a status line under the reason, and "Manage" instead of the round check once allowed. */
     showStatus: Boolean = false
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AuraDockRadii.row))
-            .background(containerColor)
-            .border(AuraDockUi.HairlineWidth, AuraDockUi.Hairline, RoundedCornerShape(AuraDockRadii.row))
-            .padding(start = AuraDockSpacing.md, end = AuraDockSpacing.smd + AuraDockSpacing.xxs, top = AuraDockSpacing.smd + AuraDockSpacing.xxs, bottom = AuraDockSpacing.smd + AuraDockSpacing.xxs),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
-    ) {
-        Box(
-            modifier = Modifier.size(AuraDockSizes.iconDisc).clip(RoundedCornerShape(AuraDockRadii.iconTile)).background(AuraDockUi.Hairline),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(permission.icon, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.tileIcon))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = permission.title, style = AuraDockTypography.RowTitle, color = AuraDockUi.TextPrimary)
-            Text(text = permission.why, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
-            Text(text = permission.trust, style = AuraDockTypography.RowCaption, color = AuraDockUi.TextTertiary, modifier = Modifier.padding(top = AuraDockSpacing.xxs))
-            if (showStatus) {
-                Row(modifier = Modifier.padding(top = AuraDockSpacing.sm - AuraDockSpacing.xxs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-                    if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
-                    Text(
-                        text = if (granted) "Allowed" else "Not allowed",
-                        style = AuraDockTypography.SmallBadge,
-                        color = if (granted) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary
-                    )
+    GlassCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
+            GlassIcon(permission.icon)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = permission.title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+                Text(text = permission.why, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                // The Setup page says "Nothing leaves this phone" once at the top, so its cards only add a line where that differs.
+                if (!showStatus || permission == SetupPermission.LOCATION) Text(text = permission.trust, style = AuraDockUiType.Caption, color = AuraDockUi.TextTertiary)
+                if (showStatus) {
+                    Row(modifier = Modifier.padding(top = AuraDockSpacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+                        if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
+                        Text(text = if (granted) "Allowed" else "Not allowed", style = AuraDockUiType.Caption, color = if (granted) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
+                    }
                 }
             }
-        }
-        if (showStatus && granted) {
-            Box(
-                modifier = Modifier
-                    .heightIn(min = AuraDockSizes.smallPill)
-                    .clickable(role = Role.Button, onClick = onAllow)
-                    .padding(horizontal = AuraDockSpacing.smd - AuraDockSpacing.xxs),
-                contentAlignment = Alignment.Center
-            ) { Text(text = "Manage", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary) }
-        } else if (granted) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm - AuraDockSpacing.xxs)) {
-                Box(Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(AuraDockUi.Hairline), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
+            when {
+                showStatus && granted -> SecondaryButton("Manage", onAllow)
+                granted -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
+                    Text(text = "Allowed", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
                 }
-                Text(text = "Allowed", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary)
-            }
-        } else if (skipped) {
-            Text(text = "Skipped", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextTertiary)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-                if (onSkip != null) {
-                    Box(
-                        modifier = Modifier
-                            .heightIn(min = AuraDockSizes.smallPill)
-                            .clickable(role = Role.Button, onClick = onSkip)
-                            .padding(horizontal = AuraDockSpacing.sm),
-                        contentAlignment = Alignment.Center
-                    ) { Text(text = "Skip", style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary) }
+                skipped -> Text(text = "Skipped", style = AuraDockUiType.Body, color = AuraDockUi.TextTertiary)
+                else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    SecondaryButton("Allow", onAllow)
+                    if (onSkip != null) SecondaryButton("Skip", onSkip)
                 }
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = AuraDockSizes.smallPill)
-                        .clip(RoundedCornerShape(AuraDockSizes.smallPill / 2))
-                        .background(AuraDockUi.Hairline)
-                        .clickable(role = Role.Button, onClick = onAllow)
-                        .padding(horizontal = AuraDockSpacing.md),
-                    contentAlignment = Alignment.Center
-                ) { Text(text = "Allow", style = AuraDockTypography.SmallAction, color = AuraDockUi.TextPrimary) }
             }
         }
     }

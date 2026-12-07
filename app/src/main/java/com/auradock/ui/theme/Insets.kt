@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.Dp
  * follow rotation, split screen and the bars coming and going.
  */
 
+/** Room the floating nav takes at the bottom of a screen (0.4.4): zero where there is no nav. [fromScreenBottom] adds it. */
+val LocalNavSpace = androidx.compose.runtime.compositionLocalOf { androidx.compose.ui.unit.Dp(0f) }
+
 /** A distance the handoff measures from the top of the screen, as padding from the window's top edge (clear of the status bar). */
 @Composable
 fun fromScreenTop(designTop: Dp): Dp {
@@ -25,5 +28,5 @@ fun fromScreenTop(designTop: Dp): Dp {
 @Composable
 fun fromScreenBottom(designBottom: Dp): Dp {
     val bar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    return maxOf(designBottom, bar + AuraDockSpacing.md)
+    return maxOf(designBottom, bar + AuraDockSpacing.md) + LocalNavSpace.current
 }

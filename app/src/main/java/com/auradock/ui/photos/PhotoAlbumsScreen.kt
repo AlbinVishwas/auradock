@@ -1,20 +1,14 @@
 package com.auradock.ui.photos
 
-import com.auradock.ui.components.screenBackground
 import com.auradock.ui.theme.AuraDockUi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Delete
@@ -32,20 +26,21 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import com.auradock.dock.photos.MAX_ALBUM_NAME
 import com.auradock.dock.photos.PhotoAlbum
-import com.auradock.ui.components.AuraSheet
-import com.auradock.ui.components.AuraSwitch
-import com.auradock.ui.components.AuraTextField
-import com.auradock.ui.components.BackArrow
-import com.auradock.ui.components.GreyTextButton
-import com.auradock.ui.components.PrimaryPill
+import com.auradock.ui.components.GlassSheet
+import com.auradock.ui.components.GlassTextField
+import com.auradock.ui.components.SecondaryButton
+import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.focus.SettingsCard
-import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockPhotos
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
-import com.auradock.ui.theme.fromScreenBottom
-import com.auradock.ui.theme.fromScreenTop
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
+import com.auradock.ui.components.EmptyState
+import com.auradock.ui.components.ListRow
+import com.auradock.ui.settings.Explain
+import com.auradock.ui.settings.SettingsPage
+import androidx.compose.material.icons.outlined.PhotoLibrary
 
 /** Everything the albums screen shows. */
 data class PhotoAlbumsUiState(val albums: List<PhotoAlbum> = emptyList(), val showPlaces: Boolean = false)
@@ -76,30 +71,14 @@ private sealed interface AlbumSheet {
 @Composable
 fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, modifier: Modifier = Modifier) {
     var sheet by remember { mutableStateOf<AlbumSheet?>(null) }
-    Box(modifier.fillMaxSize().screenBackground()) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = fromScreenTop(AuraDockSpacing.xxl), bottom = fromScreenBottom(AuraDockSpacing.xxl - AuraDockSpacing.sm)),
-            verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
-        ) {
-            BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
-            Text(
-                text = "Photos",
-                color = AuraDockUi.TextPrimary,
-                style = AuraDockTypography.StepTitle,
-                modifier = Modifier.padding(start = AuraDockSpacing.sm, end = AuraDockSpacing.sm, bottom = AuraDockSpacing.smd - AuraDockSpacing.xxs)
-            )
-            SettingsCard {
-                Text(text = "Albums", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-                Text(
-                    text = "On the dock, swipe sideways to the Photos page and up or down to change album. Photos are copied into AuraDock on this phone and never leave it. " +
-                        "An album holds up to ${AuraDockPhotos.MaxPhotosPerAlbum}.",
-                    style = AuraDockTypography.Meta,
-                    color = AuraDockUi.TextSecondary,
-                    modifier = Modifier.padding(top = AuraDockSpacing.xs)
+    Box(modifier.fillMaxSize()) {
+        SettingsPage("Photos") {
+            SettingsCard("Albums") {
+                Explain(
+                    "On the dock, swipe sideways to the Photos page and up or down to change album. Photos are copied into AuraDock on this " +
+                        "phone and never leave it. An album holds up to ${AuraDockPhotos.MaxPhotosPerAlbum}."
                 )
+                if (state.albums.isEmpty()) EmptyState(Icons.Outlined.PhotoLibrary, "No albums yet.")
                 state.albums.forEach { album ->
                     AlbumRow(
                         album,
@@ -109,38 +88,30 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
                     )
                 }
                 Box(Modifier.padding(top = AuraDockSpacing.md).testTag(ALBUM_NEW_TAG)) {
-                    PrimaryPill(text = "New album", onClick = { sheet = AlbumSheet.Create }, icon = Icons.Outlined.AddPhotoAlternate)
+                    PrimaryButton(text = "New album", onClick = { sheet = AlbumSheet.Create }, icon = Icons.Outlined.AddPhotoAlternate)
                 }
             }
             SettingsCard {
-                Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md), verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) {
-                        Text(text = "Show photo places", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-                        Text(
-                            text = "Off by default. Shows where a photo was taken under the date, for photos that carry a location. " +
-                                "The name comes from your phone's own location service, so nothing is sent by AuraDock.",
-                            style = AuraDockTypography.Meta,
-                            color = AuraDockUi.TextSecondary,
-                            modifier = Modifier.padding(top = AuraDockSpacing.xs)
-                        )
-                    }
-                    AuraSwitch(checked = state.showPlaces, onCheckedChange = actions.onShowPlaces)
-                }
+                ListRow(label = "Show photo places", checked = state.showPlaces, onCheckedChange = actions.onShowPlaces)
+                Explain(
+                    "Off by default. Shows where a photo was taken under the date, for photos that carry a location. " +
+                        "The name comes from your phone's own location service, so nothing is sent by AuraDock."
+                )
             }
         }
         when (val open = sheet) {
             null -> Unit
             AlbumSheet.Create -> NameSheet(title = "New album", initial = "", action = "Choose photos", onDone = { actions.onCreate(it); sheet = null }, onDismiss = { sheet = null })
             is AlbumSheet.Rename -> NameSheet(title = "Rename album", initial = open.name, action = "Save", onDone = { actions.onRename(open.id, it); sheet = null }, onDismiss = { sheet = null })
-            is AlbumSheet.Delete -> AuraSheet(onDismiss = { sheet = null }) {
-                Text(text = "Delete \"${open.name}\"?", style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
+            is AlbumSheet.Delete -> GlassSheet(onDismiss = { sheet = null }) {
+                Text(text = "Delete \"${open.name}\"?", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
                 Text(
                     text = "Its photos are removed from AuraDock. The originals in your gallery are not touched.",
-                    style = AuraDockTypography.Meta,
+                    style = AuraDockUiType.Body,
                     color = AuraDockUi.TextSecondary
                 )
-                PrimaryPill(text = "Delete", onClick = { actions.onDelete(open.id); sheet = null })
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { GreyTextButton(text = "Cancel", onClick = { sheet = null }) }
+                PrimaryButton(text = "Delete", onClick = { actions.onDelete(open.id); sheet = null })
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SecondaryButton(text = "Cancel", onClick = { sheet = null }) }
             }
         }
     }
@@ -148,27 +119,25 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
 
 @Composable
 private fun AlbumRow(album: PhotoAlbum, onAdd: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = AuraDockSpacing.smd).testTag(ALBUM_ROW_TAG),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(text = album.name, style = AuraDockTypography.RowLabel, color = AuraDockUi.TextPrimary, maxLines = 1)
-            Text(
-                text = if (album.photos.size == 1) "1 photo" else "${album.photos.size} photos",
-                style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary
-            )
+    ListRow(
+        label = album.name,
+        modifier = Modifier.testTag(ALBUM_ROW_TAG),
+        detail = if (album.photos.size == 1) "1 photo" else "${album.photos.size} photos",
+        divider = true,
+        trailing = {
+            Row {
+                RowIcon(Icons.Outlined.AddPhotoAlternate, "Add photos to ${album.name}", onAdd)
+                RowIcon(Icons.Outlined.Edit, "Rename ${album.name}", onRename)
+                RowIcon(Icons.Outlined.Delete, "Delete ${album.name}", onDelete)
+            }
         }
-        RowIcon(Icons.Outlined.AddPhotoAlternate, "Add photos to ${album.name}", onAdd)
-        RowIcon(Icons.Outlined.Edit, "Rename ${album.name}", onRename)
-        RowIcon(Icons.Outlined.Delete, "Delete ${album.name}", onDelete)
-    }
+    )
 }
 
 @Composable
 private fun RowIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(Modifier.size(AuraDockSizes.touchTarget).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = label, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.icon))
+        Icon(icon, contentDescription = label, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockUiDims.Icon))
     }
 }
 
@@ -176,9 +145,9 @@ private fun RowIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label
 @Composable
 private fun NameSheet(title: String, initial: String, action: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(initial) }
-    AuraSheet(onDismiss = onDismiss) {
-        Text(text = title, style = AuraDockTypography.CardTitle, color = AuraDockUi.TextPrimary)
-        AuraTextField(value = name, onValueChange = { name = it.take(MAX_ALBUM_NAME) }, hint = "Album name", onDone = { onDone(name) })
-        PrimaryPill(text = action, onClick = { onDone(name) })
+    GlassSheet(onDismiss = onDismiss) {
+        Text(text = title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+        GlassTextField(value = name, onValueChange = { name = it.take(MAX_ALBUM_NAME) }, hint = "Album name", onDone = { onDone(name) })
+        PrimaryButton(text = action, onClick = { onDone(name) })
     }
 }

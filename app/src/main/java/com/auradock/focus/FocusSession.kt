@@ -16,6 +16,9 @@ import javax.inject.Singleton
 /** The lengths a focus session can be started with, from the dashboard (0.4.2). */
 val FocusSessionMinutes: List<Int> = listOf(25, 50, 90)
 
+/** The longest custom session (0.4.4): the Custom wheel stops here. */
+const val MAX_FOCUS_HOURS = 8
+
 /** The result line after a session started: "Focus on · 50 min". */
 fun focusOnLine(minutes: Int): String = "Focus on · $minutes min"
 
@@ -61,7 +64,7 @@ class FocusSession @Inject constructor(
     fun hasAccess(): Boolean = dnd.hasAccess()
 
     fun start(minutes: Int, nowMs: Long = System.currentTimeMillis()): Boolean {
-        if (minutes !in FocusSessionMinutes) return false
+        if (minutes !in 1..MAX_FOCUS_HOURS * 60) return false
         val end = nowMs + minutes * 60_000L
         store.set(end)
         focus.refresh()

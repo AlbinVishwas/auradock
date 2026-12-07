@@ -46,7 +46,7 @@ fun QuickActionButton(
 ) {
     val spacing = LocalAuraDockSpacing.current
     val shape = RoundedCornerShape(AuraDockRadii.pill)
-    val background = if (isActive) AuraDockUi.AccentCoral else AuraDockUi.Hairline
+    val background = if (isActive) AuraDockUi.Accent else AuraDockUi.Hairline
     val interactionSource = remember { MutableInteractionSource() }
     val resolvedContentColor = if (isActive) AuraDockUi.OnAccent else contentColor
     val isPressed by interactionSource.collectIsPressedAsState()

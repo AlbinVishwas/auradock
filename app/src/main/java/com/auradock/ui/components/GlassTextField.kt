@@ -32,7 +32,7 @@ import com.auradock.ui.theme.AuraDockTypography
 
 /** The app's single-line text field (the task sheet's look): a Field-coloured bar, a white outline while focused, a grey hint when empty. */
 @Composable
-fun AuraTextField(
+fun GlassTextField(
     value: String,
     onValueChange: (String) -> Unit,
     hint: String,
@@ -52,13 +52,12 @@ fun AuraTextField(
         modifier = modifier
             .fillMaxWidth()
             .height(AuraDockSizes.field)
-            .clip(shape)
-            .background(if (LocalAppUi.current) AuraDockUi.Hairline else AuraDockColors.Field)
-            .border(AuraDockSizes.lineThick, if (focused) AuraDockColors.OnBackground else Color.Transparent, shape)
+            .then(if (LocalAppUi.current) Modifier.glass(shape) else Modifier.clip(shape).background(AuraDockColors.Field))
+            .border(AuraDockSizes.lineThick, if (focused) (if (LocalAppUi.current) AuraDockUi.Accent else AuraDockColors.OnBackground) else Color.Transparent, shape)
             .onFocusChanged { focused = it.isFocused },
         decorationBox = { inner ->
             Box(Modifier.padding(horizontal = AuraDockSpacing.md), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) Text(text = hint, style = AuraDockTypography.FieldText, color = AuraDockColors.Tertiary)
+                if (value.isEmpty()) Text(text = hint, style = AuraDockTypography.FieldText, color = if (LocalAppUi.current) AuraDockUi.TextTertiary else AuraDockColors.Tertiary)
                 inner()
             }
         }

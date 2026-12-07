@@ -1,5 +1,13 @@
 package com.auradock.ui.components
 
+import com.auradock.ui.theme.AuraDockUiType
+import com.auradock.ui.theme.AuraDockUiDims
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -55,22 +63,34 @@ import com.auradock.ui.theme.AuraDockTypography
 
 // The style guide's components (docs/design/STYLE_GUIDE.md): pills, toggle, checkbox, badge, progress dots, blur to focus.
 
-/** The primary pill: 56 dp high, accent fill, black text. One per screen. */
+/** The primary button: a 48 dp pill with a blue gradient, a lighter top edge and a soft glow under it. One per screen. */
 @Composable
-fun PrimaryPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    val shape = RoundedCornerShape(AuraDockRadii.pill)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(AuraDockSizes.pill)
-            .clip(RoundedCornerShape(AuraDockRadii.pill))
-            .background(if (enabled) AuraDockUi.AccentCoral else AuraDockUi.Hairline)
+            .height(AuraDockUiDims.ButtonHeight)
+            .drawBehind {
+                if (!enabled) return@drawBehind
+                // A glow without a shadow: a few faint pills, each a little larger and lower than the button.
+                val step = AuraDockUiDims.ButtonGlow.toPx() / 4
+                for (i in 1..4) {
+                    val grow = step * i
+                    val s = Size(size.width + grow, size.height + grow)
+                    drawRoundRect(AuraDockUi.Blue600.copy(alpha = 0.07f), Offset(-grow / 2, -grow / 2 + grow / 2), s, CornerRadius(s.height / 2))
+                }
+            }
+            .clip(shape)
+            .background(if (enabled) Brush.verticalGradient(listOf(AuraDockUi.Blue500, AuraDockUi.Blue600)) else SolidColor(AuraDockUi.Hairline))
+            .border(AuraDockUi.HairlineWidth, Brush.verticalGradient(listOf(AuraDockUi.Blue100.copy(alpha = if (enabled) 0.5f else 0.1f), Color.Transparent)), shape)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd - AuraDockSpacing.xxs)) {
-            val tint = if (enabled) AuraDockUi.OnAccent else AuraDockUi.TextTertiary
-            if (icon != null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(AuraDockSizes.pillIcon))
-            Text(text = text, style = AuraDockTypography.Button, color = tint)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
+            val tint = if (enabled) AuraDockUi.TextPrimary else AuraDockUi.TextTertiary
+            if (icon != null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(AuraDockUiDims.Icon))
+            Text(text = text, style = AuraDockUiType.Button, color = tint, maxLines = 1)
         }
     }
 }
@@ -97,9 +117,9 @@ fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
     }
 }
 
-/** A grey text button: "Skip for now". */
+/** The secondary button: text only. "Not now". On the dock it keeps its grey. */
 @Composable
-fun GreyTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = AuraDockSizes.touchTarget)
@@ -107,14 +127,14 @@ fun GreyTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
             .padding(horizontal = AuraDockSpacing.md),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = text, style = AuraDockTypography.Body, color = AuraDockUi.TextSecondary, maxLines = 1)
+        Text(text = text, style = AuraDockUiType.Button, color = if (LocalAppUi.current) AuraDockUi.AccentLight else AuraDockColors.OnSurfaceVariant, maxLines = 1)
     }
 }
 
 /** A toggle: accent track with a black thumb when on; grey track and thumb when off. */
 @Composable
 fun AuraSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val track by animateColorAsState(if (checked) AuraDockUi.AccentCoral else AuraDockUi.Hairline, label = "track")
+    val track by animateColorAsState(if (checked) AuraDockUi.Accent else AuraDockUi.Hairline, label = "track")
     val thumb by animateColorAsState(if (checked) AuraDockUi.OnAccent else AuraDockUi.TextTertiary, label = "thumb")
     val pad = (AuraDockSizes.toggleHeight - AuraDockSizes.toggleThumb) / 2
     val x by animateDpAsState(
@@ -164,7 +184,7 @@ fun AuraCheckbox(checked: Boolean, modifier: Modifier = Modifier, dimmed: Boolea
             .size(AuraDockSizes.checkbox)
             .clip(shape)
             .then(
-                if (checked) Modifier.background(AuraDockUi.AccentCoral)
+                if (checked) Modifier.background(AuraDockUi.Accent)
                 else Modifier.border(AuraDockSizes.lineThick, if (dimmed) AuraDockUi.Hairline else AuraDockColors.Outline, shape)
             )
     ) {
@@ -192,7 +212,7 @@ fun Badge(text: String, modifier: Modifier = Modifier, checked: Boolean = false)
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)
     ) {
-        if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.AccentCoral, modifier = Modifier.size(AuraDockSizes.badgeIcon))
+        if (checked) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.badgeIcon))
         Text(text = text, style = AuraDockTypography.SmallBadge, color = AuraDockUi.TextSecondary)
     }
 }
@@ -244,8 +264,8 @@ fun BlurIn(modifier: Modifier = Modifier, index: Int = 0, content: @Composable (
 private fun ControlsPreview() {
     AuraDockTheme {
         Column(Modifier.background(AuraDockColors.Background).padding(AuraDockSpacing.mdl), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
-            PrimaryPill("Dock now", {})
-            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) { QuietPill("Allow", {}); GreyTextButton("Skip for now", {}) }
+            PrimaryButton("Dock now", {})
+            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) { QuietPill("Allow", {}); SecondaryButton("Skip for now", {}) }
             Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd), verticalAlignment = Alignment.CenterVertically) {
                 AuraSwitch(true, {}); AuraSwitch(false, {}); AuraCheckbox(true); AuraCheckbox(false); AuraCheckbox(false, dimmed = true); Badge("In use")
             }

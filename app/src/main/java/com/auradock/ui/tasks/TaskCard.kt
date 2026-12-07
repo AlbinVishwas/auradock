@@ -1,7 +1,5 @@
 package com.auradock.ui.tasks
 
-import com.auradock.ui.components.frosted
-import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -9,20 +7,26 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,140 +35,204 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import com.auradock.intention.IntentionLine
 import com.auradock.tasks.TaskEntity
-import com.auradock.ui.components.rememberTick
-import com.auradock.ui.components.animateRowPlacement
 import com.auradock.tasks.displayOrder
-import com.auradock.ui.components.StrikeText
 import com.auradock.tasks.isOverdue
-import com.auradock.ui.theme.AuraDockColors
+import com.auradock.ui.components.EmptyState
+import com.auradock.ui.components.GlassCard
+import com.auradock.ui.components.StrikeText
+import com.auradock.ui.components.animateRowPlacement
+import com.auradock.ui.components.glass
+import com.auradock.ui.components.rememberTick
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
-import com.auradock.ui.theme.AuraDockEmptyDay
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockTypography
+import com.auradock.ui.theme.AuraDockUi
+import com.auradock.ui.theme.AuraDockUiDims
+import com.auradock.ui.theme.AuraDockUiType
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+
+// The pieces of the Tasks tab: the day strip, the plan card, the timeline and the + button.
+
+/** The days from two before today to [last], five at a time: today is in the middle until you scroll. */
+@Composable
+fun DaySelector(today: LocalDate, last: LocalDate, selected: LocalDate, onSelect: (LocalDate) -> Unit, modifier: Modifier = Modifier) {
+    val first = today.minusDays(2)
+    // A day just picked in the sheet can be further out than [last] until its task is loaded.
+    val count = (maxOf(last, selected).toEpochDay() - first.toEpochDay()).toInt() + 1
+    val index = (selected.toEpochDay() - first.toEpochDay()).toInt()
+    val list = rememberLazyListState()
+    // Bring a day picked in the sheet into view.
+    LaunchedEffect(index, count) {
+        if (list.layoutInfo.visibleItemsInfo.none { it.index == index }) list.animateScrollToItem((index - 2).coerceAtLeast(0))
+    }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = (maxWidth - AuraDockSpacing.sm * 4) / 5
+        LazyRow(state = list, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
+            items(count) { i ->
+                val day = first.plusDays(i.toLong())
+                val on = day == selected
+                val shape = RoundedCornerShape(AuraDockRadii.field)
+                Column(
+                    modifier = Modifier
+                        .width(width)
+                        .then(if (on) Modifier.clip(shape).background(AuraDockUi.Accent) else Modifier.glass(shape))
+                        .selectable(selected = on, role = Role.Tab, onClick = { onSelect(day) })
+                        .padding(vertical = AuraDockSpacing.smd),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(day.format(DateTimeFormatter.ofPattern("EEE")), style = AuraDockUiType.Caption, color = if (on) AuraDockUi.OnAccent else AuraDockUi.TextSecondary, maxLines = 1)
+                    Text(day.format(DateTimeFormatter.ofPattern("dd")), style = AuraDockUiType.CardTitle, color = if (on) AuraDockUi.OnAccent else AuraDockUi.TextPrimary, maxLines = 1)
+                }
+            }
+        }
+    }
+}
 
 /**
- * The dashboard's "Today" card (handoff Main / Empty): a title with how many are left, a row per task, and an "Add" row at the
- * end. Tick off (tap the circle), edit (tap the title), delete (swipe).
- *
- * [timeMillis] is the shared minute clock, so a task turns "overdue" by itself when its time arrives.
+ * "Today's plan": how many are done and a bar. The morning intention counts as one. With nothing planned it says so instead.
+ * [tasks] is null while the first load is still running: the card then shows its title only, rather than a wrong "No tasks yet".
  */
 @Composable
-fun TaskCard(
-    /** Null while the first load is still running: the card shows no body rather than a wrong "nothing planned". */
+fun PlanCard(title: String, tasks: List<TaskEntity>?, intention: IntentionLine?, modifier: Modifier = Modifier) {
+    val total = (tasks?.size ?: 0) + if (intention != null) 1 else 0
+    val done = (tasks?.count { it.done } ?: 0) + if (intention?.done == true) 1 else 0
+    GlassCard(modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+                if (total > 0) Text("$done of $total done", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+            }
+            if (total > 0) {
+                val share by animateFloatAsState(done.toFloat() / total, AuraDockMotion.tween(AuraDockMotion.Standard), label = "plan")
+                Box(Modifier.fillMaxWidth().height(AuraDockUiDims.ProgressBar).clip(CircleShape).background(AuraDockUiDims.RowLine)) {
+                    Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape).background(AuraDockUi.Accent))
+                }
+            } else if (tasks != null) {
+                EmptyState(Icons.Outlined.CheckBox, "No tasks yet. Add one with +.")
+            }
+        }
+    }
+}
+
+/**
+ * A row per task, joined by a line through their circles. Tick off (tap the circle), edit (tap the title), delete (swipe left).
+ * [timeMillis] is the shared minute clock, so a task turns "overdue" by itself when its time arrives. Done tasks sink to the bottom.
+ */
+@Composable
+fun TaskTimeline(
     tasks: List<TaskEntity>?,
     timeMillis: Long,
     formatTime: (Long) -> String,
-    onAdd: () -> Unit,
     onEdit: (TaskEntity) -> Unit,
     onToggle: (TaskEntity) -> Unit,
     onDelete: (TaskEntity) -> Unit,
     modifier: Modifier = Modifier,
-    /** The morning intention: the first row of the card, with its own circle. */
+    /** The morning intention: the first row, with its own circle. */
     intention: IntentionLine? = null,
     onToggleIntention: (Boolean) -> Unit = {}
 ) {
-    val left = tasks?.count { !it.done } ?: 0
     val settling = rememberSettlingDone(tasks)
-    Column(
-        modifier = modifier
-            .frosted()
-            .padding(start = AuraDockSpacing.mdl, end = AuraDockSpacing.mdl, top = AuraDockSpacing.mdl, bottom = AuraDockSpacing.sm)
-    ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
-            Text(text = "Today", style = AuraDockTypography.Section, color = AuraDockUi.TextPrimary)
-            if (tasks != null && tasks.isNotEmpty()) Text(text = "$left left", style = AuraDockTypography.Meta, color = AuraDockUi.TextTertiary)
-        }
-        if (intention != null) IntentionRow(intention, onToggleIntention, divider = false)
-        if (tasks != null && tasks.isEmpty()) {
-            Text(
-                text = "Nothing planned.\nEnjoy the quiet.",
-                style = AuraDockTypography.EmptyState,
-                color = AuraDockUi.TextSecondary,
-                modifier = Modifier.padding(top = AuraDockSpacing.xl - AuraDockSpacing.xs, bottom = AuraDockSpacing.lg - AuraDockEmptyDay.TodayBottomTrim)
+    val ordered = displayOrder(tasks.orEmpty(), settling)
+    Column(modifier.fillMaxWidth()) {
+        if (intention != null) {
+            TimelineRow(
+                title = intention.text,
+                note = "The one thing",
+                time = null,
+                done = intention.done,
+                first = true,
+                last = ordered.isEmpty(),
+                onToggle = { onToggleIntention(!intention.done) }
             )
-        } else if (tasks != null) {
-            Column(modifier = Modifier.padding(top = AuraDockSpacing.xs)) {
-                // Done tasks sink to the bottom; each group keeps its order.
-                displayOrder(tasks, settling).forEachIndexed { index, task ->
-                    key(task.id) {
-                        TaskRow(
-                            modifier = Modifier.animateRowPlacement(),
-                            task = task,
-                            overdue = isOverdue(task, timeMillis),
-                            dueLabel = task.dueAt?.let(formatTime),
-                            divider = index > 0,
-                            onEdit = { onEdit(task) },
-                            onToggle = { onToggle(task) },
-                            onDelete = { onDelete(task) }
-                        )
-                    }
+        }
+        ordered.forEachIndexed { index, task ->
+            key(task.id) {
+                val overdue = isOverdue(task, timeMillis)
+                val due = task.dueAt?.let(formatTime)
+                SwipeToDelete(onDelete = { onDelete(task) }, modifier = Modifier.animateRowPlacement()) {
+                    TimelineRow(
+                        title = task.title,
+                        note = if (overdue && due != null) "Overdue · $due" else null,
+                        time = due.takeUnless { overdue },
+                        done = task.done,
+                        overdue = overdue,
+                        first = index == 0 && intention == null,
+                        last = index == ordered.lastIndex,
+                        onToggle = { onToggle(task) },
+                        onEdit = { onEdit(task) }
+                    )
                 }
             }
         }
-        AddRow(onAdd, divider = tasks != null)
     }
 }
 
-/** The morning intention at the top of the card: "Today's one thing" over the line, with the same circle and strike as a task. */
 @Composable
-private fun IntentionRow(intention: IntentionLine, onToggle: (Boolean) -> Unit, divider: Boolean) {
+private fun TimelineRow(
+    title: String,
+    note: String?,
+    time: String?,
+    done: Boolean,
+    first: Boolean,
+    last: Boolean,
+    onToggle: () -> Unit,
+    overdue: Boolean = false,
+    onEdit: (() -> Unit)? = null
+) {
     val tick = rememberTick()
-    Column(modifier = Modifier.fillMaxWidth().padding(top = AuraDockSpacing.sm)) {
-        Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            CheckCircle(done = intention.done, highlight = false, onClick = { if (!intention.done) tick(); onToggle(!intention.done) })
-            Column(modifier = Modifier.weight(1f).padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs)) {
-                Text(text = "The one thing", style = AuraDockTypography.Caption, color = AuraDockUi.TextTertiary)
-                StrikeText(text = intention.text, struck = intention.done, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = AuraDockSizes.touchTarget)
+            .drawBehind {
+                val x = AuraDockUiDims.TaskCircle.toPx() / 2
+                val top = AuraDockSpacing.smd.toPx()
+                val bottom = top + AuraDockUiDims.TaskCircle.toPx()
+                val width = AuraDockUiDims.TimelineLine.toPx()
+                if (!first) drawLine(AuraDockUi.Hairline, Offset(x, 0f), Offset(x, top), width)
+                if (!last) drawLine(AuraDockUi.Hairline, Offset(x, bottom), Offset(x, size.height), width)
             }
-        }
-        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
-    }
-}
-
-/** "+ Add" at the end of the list. */
-@Composable
-private fun AddRow(onAdd: () -> Unit, divider: Boolean) {
-    Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onAdd)) {
-        if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md - AuraDockSpacing.xxs)
+    ) {
+        Box(
+            Modifier
+                .width(AuraDockSizes.taskCircleTap)
+                .heightIn(min = AuraDockSizes.touchTarget)
+                .toggleable(value = done, role = Role.Checkbox, onValueChange = { if (!done) tick(); onToggle() })
+                .padding(top = AuraDockSpacing.smd)
+        ) { CheckCircle(done = done, highlight = overdue) }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .then(if (onEdit != null) Modifier.clickable(onClick = onEdit) else Modifier)
+                .padding(vertical = AuraDockSpacing.smd)
         ) {
-            Box(Modifier.size(AuraDockSizes.icon), contentAlignment = Alignment.Center) {
-                Icon(Icons.Outlined.Add, contentDescription = null, tint = AuraDockUi.TextSecondary, modifier = Modifier.size(AuraDockSizes.tileIcon))
-            }
-            Text(text = "Add", style = AuraDockTypography.Body, color = AuraDockUi.TextSecondary)
+            StrikeText(text = title, struck = done, style = AuraDockUiType.Body, color = AuraDockUi.TextPrimary, struckColor = AuraDockUi.TextTertiary)
+            if (note != null) Text(note, style = AuraDockUiType.Caption, color = if (overdue) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
+        }
+        if (time != null) {
+            Text(time, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, maxLines = 1, modifier = Modifier.padding(start = AuraDockSpacing.sm, top = AuraDockSpacing.smd))
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TaskRow(
-    modifier: Modifier = Modifier,
-    task: TaskEntity,
-    overdue: Boolean,
-    dueLabel: String?,
-    divider: Boolean,
-    onEdit: () -> Unit,
-    onToggle: () -> Unit,
-    onDelete: () -> Unit
-) {
-    val tick = rememberTick()
-    val dismissState = rememberSwipeToDismissBoxState(
+private fun SwipeToDelete(onDelete: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             if (value == SwipeToDismissBoxValue.EndToStart) {
                 onDelete()
@@ -174,84 +242,49 @@ private fun TaskRow(
             }
         }
     )
-
     SwipeToDismissBox(
         modifier = modifier,
-        state = dismissState,
+        state = state,
         enableDismissFromStartToEnd = false,
         backgroundContent = {
             // Only drawn while the row is being swiped, so it never peeks out from behind a resting row.
-            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+            if (state.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                 Box(
-                    modifier = Modifier.fillMaxSize().background(AuraDockUi.Hairline).padding(end = AuraDockSpacing.mdl),
+                    modifier = Modifier.fillMaxSize().background(AuraDockUi.SurfaceRaised).padding(end = AuraDockUiDims.CardPadding),
                     contentAlignment = Alignment.CenterEnd
-                ) { Text(text = "Delete", color = AuraDockUi.TextPrimary, style = AuraDockTypography.Caption) }
+                ) { Text(text = "Delete", color = AuraDockUi.Error, style = AuraDockUiType.Button) }
             }
         }
     ) {
-        val highlight = overdue && !task.done
-        // Opaque only while swiped (it has to cover "Delete"); at rest the frosted card shows through.
-        val swiped = dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart
-        Column(modifier = Modifier.fillMaxWidth().background(if (swiped) AuraDockUi.SurfaceRaised else androidx.compose.ui.graphics.Color.Transparent)) {
-            if (divider) Box(Modifier.fillMaxWidth().size(width = AuraDockSizes.none, height = AuraDockSizes.line).background(AuraDockUi.Hairline))
-            Row(modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-                CheckCircle(done = task.done, highlight = highlight, onClick = { if (!task.done) tick(); onToggle() })
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable(onClick = onEdit)
-                        .padding(vertical = AuraDockSpacing.md - AuraDockSpacing.xxs)
-                ) {
-                    StrikeText(text = task.title, struck = task.done, style = AuraDockTypography.Body, color = AuraDockUi.TextPrimary)
-                    if (highlight && dueLabel != null) {
-                        Text(
-                            text = "Overdue · $dueLabel",
-                            style = AuraDockTypography.Caption,
-                            color = AuraDockUi.TextPrimary,
-                            modifier = Modifier.padding(top = AuraDockSpacing.xxs + AuraDockSpacing.hairline)
-                        )
-                    }
-                }
-                if (!highlight && dueLabel != null && !task.done) {
-                    Text(text = dueLabel, style = AuraDockTypography.Meta, color = AuraDockUi.TextSecondary)
-                }
-            }
-        }
+        // Opaque only while swiped (it has to cover "Delete"); at rest the background shows through.
+        val swiped = state.dismissDirection == SwipeToDismissBoxValue.EndToStart
+        Box(Modifier.fillMaxWidth().background(if (swiped) AuraDockUi.SurfaceBase else Color.Transparent)) { content() }
     }
 }
 
-/** A round tick box: 24 dp, in a tap area that is the full height of the row. The fill and the tick fade in. */
+/** A round tick box. Done: accent with a dark tick; overdue: a light accent ring. */
 @Composable
-private fun CheckCircle(done: Boolean, highlight: Boolean, onClick: () -> Unit) {
-    val fill by animateColorAsState(
-        targetValue = if (done) AuraDockUi.Hairline else androidx.compose.ui.graphics.Color.Transparent,
-        animationSpec = AuraDockMotion.tween(AuraDockMotion.Check),
-        label = "checkFill"
-    )
+private fun CheckCircle(done: Boolean, highlight: Boolean) {
+    val fill by animateColorAsState(if (done) AuraDockUi.Accent else AuraDockUi.SurfaceBase, AuraDockMotion.tween(AuraDockMotion.Check), label = "checkFill")
     val tick by animateFloatAsState(if (done) 1f else 0f, AuraDockMotion.tween(AuraDockMotion.Check), label = "checkTick")
     val ring = when {
-        done -> AuraDockUi.Hairline
-        highlight -> AuraDockUi.TextPrimary
-        else -> AuraDockColors.Outline
+        done -> AuraDockUi.Accent
+        highlight -> AuraDockUi.AccentLight
+        else -> AuraDockUi.TextTertiary
     }
     Box(
-        modifier = Modifier.width(AuraDockSizes.taskCircleTap).fillMaxHeight().clickable(onClick = onClick),
-        contentAlignment = Alignment.CenterStart
+        modifier = Modifier.size(AuraDockUiDims.TaskCircle).clip(CircleShape).background(fill).border(AuraDockUiDims.TaskCircleLine, ring, CircleShape),
+        contentAlignment = Alignment.Center
     ) {
-        Box(
-            modifier = Modifier
-                .size(AuraDockSizes.icon)
-                .clip(CircleShape)
-                .background(fill)
-                .border(AuraDockSizes.lineThick, ring, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            if (tick > 0f) Icon(
-                Icons.Rounded.Check,
-                contentDescription = null,
-                tint = AuraDockUi.TextPrimary.copy(alpha = tick),
-                modifier = Modifier.size(AuraDockSizes.allowedCheckIcon)
-            )
-        }
+        if (tick > 0f) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.OnAccent.copy(alpha = tick), modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
     }
+}
+
+/** The floating +. */
+@Composable
+fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.size(AuraDockUiDims.AddButton).clip(CircleShape).background(AuraDockUi.Accent).clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) { Icon(Icons.Outlined.Add, contentDescription = "Add task", tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockUiDims.Icon)) }
 }

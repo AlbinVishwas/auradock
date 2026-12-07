@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Behind the splash icon: the dark end of the icon's warm charcoal. Resource only; no Kotlin uses it. -->
-    <color name="splash_background">#0E0D0C</color>
+    <!-- Behind the splash icon: the dark end of the blue icon's navy. Resource only; no Kotlin uses it. -->
+    <color name="splash_background">#020A24</color>
     <!-- The status-bar (notification small) icon: one flat white; the system tints it. -->
     <color name="notification_icon">#FFFFFF</color>
 </resources>

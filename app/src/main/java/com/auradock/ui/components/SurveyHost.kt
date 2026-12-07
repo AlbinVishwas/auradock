@@ -36,19 +36,19 @@ fun SurveyHost() {
     var text by remember(survey) { mutableStateOf("") }
     LaunchedEffect(survey) { survey.onShown() }
     Box(Modifier.fillMaxSize()) {
-        AuraSheet(onDismiss = { survey.dismiss(); SurveyBridge.clear() }) {
+        GlassSheet(onDismiss = { survey.dismiss(); SurveyBridge.clear() }) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = AuraDockSpacing.mdl, vertical = AuraDockSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
             ) {
                 Text(text = survey.question, style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
-                AuraTextField(value = text, onValueChange = { text = it }, hint = "Anything at all", onDone = {})
-                PrimaryPill(
+                GlassTextField(value = text, onValueChange = { text = it }, hint = "Anything at all", onDone = {})
+                PrimaryButton(
                     text = survey.buttonText,
                     enabled = text.isNotBlank(),
                     onClick = { survey.send(text.trim()); SurveyBridge.clear() }
                 )
-                GreyTextButton(text = "Not now", onClick = { survey.dismiss(); SurveyBridge.clear() })
+                SecondaryButton(text = "Not now", onClick = { survey.dismiss(); SurveyBridge.clear() })
             }
         }
     }

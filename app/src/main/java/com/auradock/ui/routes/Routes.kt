@@ -25,7 +25,6 @@ import com.auradock.ui.onboarding.SetupUiState
 import com.auradock.dock.SplitUiState
 import com.auradock.dock.world.WorldUiState
 import com.auradock.ui.screens.ComingSoonTemplate
-import com.auradock.ui.screens.TemplateGalleryScreen
 import com.auradock.ui.screens.TemplateGalleryUiState
 import com.auradock.ui.screens.dashboard.DashboardActions
 import com.auradock.ui.screens.dashboard.DashboardScreen
@@ -57,6 +56,7 @@ data class Navigation(
     val openScreensaverTest: () -> Unit = {},
     val openDebug: () -> Unit = {},
     val openPhotos: () -> Unit = {},
+    val openTasks: () -> Unit = {},
     val backToDashboard: () -> Unit = {}
 )
 
@@ -65,19 +65,15 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
     val template by viewModel.currentTemplate.collectAsState()
     val time by viewModel.currentTimeMillis.collectAsState()
     val weather by viewModel.weather.collectAsState()
-    val locationPermission by viewModel.locationPermissionState.collectAsState()
     val events by viewModel.todayEvents.collectAsState()
     val tasks by viewModel.tasks.collectAsState()
-    val exactAlarmsAllowed by viewModel.exactAlarmsAllowed.collectAsState()
     val calendarPermission by viewModel.calendarPermissionState.collectAsState()
     val summary by viewModel.undockSummary.collectAsState()
-    val weekly by viewModel.weeklyFocus.collectAsState()
-    val intention by viewModel.intention.collectAsState()
     val shutdownOffer by viewModel.shutdownOffer.collectAsState()
     val screensaverBanner by viewModel.screensaverBanner.collectAsState()
-    val focusOn by viewModel.focusWhileDocked.collectAsState()
-    val timerSnapshot by com.auradock.dock.live.LiveActivities.hub.timer.state.collectAsState()
-    val timerRunning = timerSnapshot.phase != com.auradock.dock.live.TimerPhase.IDLE
+    val firstName by viewModel.firstName.collectAsState()
+    val whenIDock by viewModel.whenIDock.collectAsState()
+    val lastFocusMinutes by viewModel.lastFocusMinutes.collectAsState()
     val focusSessionEndsAt by viewModel.focusSessionEndsAt.collectAsState()
     val accents by viewModel.accents.collectAsState()
     val dashWorldHome by viewModel.worldHome.collectAsState()
@@ -92,37 +88,27 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
             split = SplitUiState(dashSplitStacks),
             timeMillis = time,
             weather = weather.usableAt(time),
-            locationPermission = locationPermission,
             events = events,
             tasks = tasks,
-            exactAlarmsAllowed = exactAlarmsAllowed,
             calendarPermission = calendarPermission,
             undockSummary = summary,
-            weeklyFocus = weekly,
-            intention = intention,
             offerShutdown = shutdownOffer,
             screensaverBanner = screensaverBanner,
-            focusOn = focusOn,
-            timerRunning = timerRunning,
-            focusSessionEndsAt = focusSessionEndsAt
+            firstName = firstName,
+            askBeforeDocking = whenIDock == com.auradock.focus.WhenIDock.ASK && (focusSessionEndsAt ?: 0L) <= System.currentTimeMillis(),
+            lastFocusMinutes = lastFocusMinutes,
+            refused = rememberRefused(viewModel)
         ),
         actions = DashboardActions(
-            onEnableWeather = { viewModel.askPermission(SetupPermission.LOCATION) },
-            onAllowExactAlarms = { viewModel.askPermission(SetupPermission.EXACT_ALARMS) },
-            onSaveTask = { id, title, dueAt -> viewModel.saveTask(id, title, dueAt) },
+            onTurnOn = { viewModel.allow(it) },
             onToggleTask = { viewModel.setTaskDone(it, !it.done) },
-            onDeleteTask = { viewModel.deleteTask(it) },
             onOpenTemplates = navigation.openTemplates,
-            onOpenFocus = navigation.openFocus,
-            onOpenSetup = navigation.openSetup,
-            onDockNow = { viewModel.dockNow() },
-            onStartTimer = { viewModel.startTimerAndDock(it) },
-            onStartFocus = { viewModel.startFocusSession(it) },
-            onEndFocus = { viewModel.endFocusSession() },
-            onShowTimer = { viewModel.showTimerAndDock() },
+            onOpenTasks = navigation.openTasks,
+            onDockNow = { viewModel.dockNowTapped() },
+            onStartFocusAndDock = viewModel::dockSheetStartFocus,
+            onJustDock = viewModel::dockSheetJustDock,
             onEnableCalendarAccess = { viewModel.askPermission(SetupPermission.CALENDAR) },
             onDismissUndockSummary = { viewModel.dismissUndockSummary() },
-            onToggleIntention = { viewModel.setIntentionDone(it) },
             onShutdownShown = { viewModel.shutdownShown(it) },
             onSaveTomorrow = { title, dueAt -> viewModel.saveTomorrowTask(title, dueAt) },
             onDismissScreensaverNote = { viewModel.dismissScreensaverNote() },
@@ -130,6 +116,27 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
                 viewModel.snoozeScreensaverHint()
                 navigation.openScreensaverTest()
             }
+        ),
+        modifier = modifier
+    )
+}
+
+@Composable
+fun TasksRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier) {
+    val time by viewModel.currentTimeMillis.collectAsState()
+    val tasks by viewModel.tasks.collectAsState()
+    val intention by viewModel.intention.collectAsState()
+    val exactAlarmsAllowed by viewModel.exactAlarmsAllowed.collectAsState()
+    val allTasks by viewModel.allTasks.collectAsState()
+    com.auradock.ui.tasks.TasksScreen(
+        state = com.auradock.ui.tasks.TasksUiState(timeMillis = time, tasks = tasks, intention = intention, exactAlarmsAllowed = exactAlarmsAllowed, refused = rememberRefused(viewModel), allTasks = allTasks),
+        actions = com.auradock.ui.tasks.TasksActions(
+            onTurnOn = { viewModel.allow(it) },
+            onAllowExactAlarms = { viewModel.askPermission(SetupPermission.EXACT_ALARMS) },
+            onSave = { id, title, dueAt, showFrom -> viewModel.saveTask(id, title, dueAt, showFrom) },
+            onToggle = { viewModel.setTaskDone(it, !it.done) },
+            onDelete = { viewModel.deleteTask(it) },
+            onToggleIntention = { viewModel.setIntentionDone(it) }
         ),
         modifier = modifier
     )
@@ -156,11 +163,20 @@ private fun rememberGalleryState(viewModel: StandbyViewModel): TemplateGalleryUi
 fun TemplateGalleryRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier: Modifier = Modifier) {
     DisposableEffect(viewModel) { onDispose { viewModel.clearInterestMessage() } }
     val interestMessage by viewModel.interestMessage.collectAsState()
-    TemplateGalleryScreen(
-        // Only the gallery gets the Coming soon cards; onboarding shares rememberGalleryState and keeps the defaults (none).
-        state = rememberGalleryState(viewModel).copy(comingSoon = ComingSoonTemplate.entries, interestMessage = interestMessage),
+    val gallery = rememberGalleryState(viewModel)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val nextAlarm = com.auradock.dock.rememberNextAlarm(gallery.dockState.timeMillis / 60_000L) { com.auradock.dock.readNextAlarm(context) }
+    com.auradock.ui.screens.TemplatesScreen(
+        // Only the Templates tab gets the Coming soon cards; onboarding shares rememberGalleryState and keeps the defaults (none).
+        state = gallery.copy(
+            dockState = gallery.dockState.copy(nextAlarmMillis = nextAlarm),
+            comingSoon = ComingSoonTemplate.entries,
+            interestMessage = interestMessage,
+            nightMode = viewModel.nightMode.collectAsState().value
+        ),
         onApply = {
             viewModel.setTemplate(it)
+            viewModel.askForWeather(it)
             navigation.backToDashboard()
         },
         onPickPalette = viewModel::setAccent,
@@ -180,7 +196,11 @@ private fun rememberGrantedPermissions(viewModel: StandbyViewModel): Set<SetupPe
     val postNotifications by viewModel.postNotificationsGranted.collectAsState()
     val exactAlarms by viewModel.exactAlarmsAllowed.collectAsState()
     val contacts by viewModel.contactsGranted.collectAsState()
+    val overlay by viewModel.overlayGranted.collectAsState()
+    val battery by viewModel.batteryUnrestricted.collectAsState()
     return buildSet {
+        if (overlay) add(SetupPermission.OVERLAY)
+        if (battery) add(SetupPermission.BATTERY)
         if (calendar == CalendarPermissionUiState.GRANTED) add(SetupPermission.CALENDAR)
         if (notificationAccess) add(SetupPermission.NOTIFICATION_ACCESS)
         if (dndAccess) add(SetupPermission.DND_ACCESS)
@@ -191,22 +211,39 @@ private fun rememberGrantedPermissions(viewModel: StandbyViewModel): Set<SetupPe
     }
 }
 
-private fun allow(viewModel: StandbyViewModel, permission: SetupPermission) = viewModel.allow(permission)
+/** The permissions asked about and still not allowed: each feature shows "Turn on ... to use this" for its own. */
+@Composable
+private fun rememberRefused(viewModel: StandbyViewModel): Set<SetupPermission> {
+    val asked by viewModel.asked.collectAsState()
+    val granted = rememberGrantedPermissions(viewModel)
+    return SetupPermission.entries.filter { it.name in asked && it !in granted }.toSet()
+}
 
 @Composable
-fun SetupRoute(viewModel: StandbyViewModel, system: SystemSettings, onOpenScreensaverTest: () -> Unit, onOpenDebug: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
-    val test by viewModel.screensaverSteps.collectAsState()
-    SetupScreen(
-        state = SetupUiState(granted = rememberGrantedPermissions(viewModel), screensaverSelected = system.screensaverSelected, screensaverTest = test, version = viewModel.versionLabel, shareCrashReports = viewModel.shareCrashReports.collectAsState().value, shareAnalytics = viewModel.shareAnalytics.collectAsState().value),
-        actions = SetupActions(
-            onAllowPermission = { allow(viewModel, it) },
-            onOpenScreensaverSettings = system.openScreensaverSettings,
-            onOpenDisplaySettings = system.openDisplaySettings,
-            onOpenScreensaverTest = onOpenScreensaverTest,
-            onOpenDebug = onOpenDebug,
-            onOpenPrivacy = onOpenPrivacy,
+fun SetupRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier) {
+    SetupScreen(SetupUiState(granted = rememberGrantedPermissions(viewModel)), SetupActions(onAllowPermission = viewModel::setupAllow), modifier)
+}
+
+/** The Settings tab: the way to every sub-page. */
+@Composable
+fun SettingsRoute(viewModel: StandbyViewModel, onOpen: (com.auradock.ui.settings.SettingsEntry) -> Unit, modifier: Modifier = Modifier) {
+    val granted = rememberGrantedPermissions(viewModel)
+    com.auradock.ui.settings.SettingsScreen("${granted.count { it.inSetup }} of ${SetupPermission.entries.count { it.inSetup }}", onOpen, modifier)
+}
+
+@Composable
+fun AboutRoute(viewModel: StandbyViewModel, onOpenDebug: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
+    com.auradock.ui.settings.AboutScreen(
+        state = com.auradock.ui.settings.AboutUiState(
+            version = viewModel.versionLabel,
+            shareCrashReports = viewModel.shareCrashReports.collectAsState().value,
+            shareAnalytics = viewModel.shareAnalytics.collectAsState().value
+        ),
+        actions = com.auradock.ui.settings.AboutActions(
             onShareCrashReports = viewModel::setShareCrashReports,
-            onShareAnalytics = viewModel::setShareAnalytics
+            onShareAnalytics = viewModel::setShareAnalytics,
+            onOpenPrivacy = onOpenPrivacy,
+            onOpenDebug = onOpenDebug
         ),
         modifier = modifier
     )
@@ -224,28 +261,15 @@ fun ScreensaverTestRoute(viewModel: StandbyViewModel, system: SystemSettings, mo
 }
 
 @Composable
-fun OnboardingRoute(viewModel: StandbyViewModel, system: SystemSettings, modifier: Modifier = Modifier) {
-    val dockFromAnywhere by viewModel.dockFromAnywhere.collectAsState()
-    val overlayGranted by viewModel.overlayGranted.collectAsState()
-    val test by viewModel.screensaverSteps.collectAsState()
+fun OnboardingRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier) {
+    val firstName by viewModel.firstName.collectAsState()
+    val notifications by viewModel.postNotificationsGranted.collectAsState()
     OnboardingScreen(
-        state = OnboardingUiState(
-            screensaverTest = test,
-            granted = rememberGrantedPermissions(viewModel),
-            screensaverSelected = system.screensaverSelected,
-            dockFromAnywhere = dockFromAnywhere,
-            overlayGranted = overlayGranted,
-            gallery = rememberGalleryState(viewModel)
-        ),
+        state = OnboardingUiState(gallery = rememberGalleryState(viewModel), firstName = firstName),
         actions = OnboardingActions(
-            onAllowPermission = { allow(viewModel, it) },
-            onOpenScreensaverSettings = system.openScreensaverSettings,
-            onOpenDisplaySettings = system.openDisplaySettings,
-            screensaverTest = ScreensaverTestActions(onChoose = system.openScreensaverSettings, onSetTimeout = system.openDisplaySettings),
-            onToggleDockFromAnywhere = { viewModel.setDockFromAnywhere(it) },
-            onAllowOverlay = { viewModel.openOverlaySettings() },
+            onName = viewModel::setFirstName,
             onPickTemplate = { viewModel.setTemplate(it) },
-            onPreviewing = { viewModel.setOnboardingPreviewing(it) },
+            onAllowNotifications = { if (!notifications) viewModel.requestPostNotifications() },
             onStep = { viewModel.onboardingStep(it) },
             onFinish = { viewModel.finishOnboarding() }
         ),
@@ -253,8 +277,17 @@ fun OnboardingRoute(viewModel: StandbyViewModel, system: SystemSettings, modifie
     )
 }
 
+/** The pages that share the Focus state and actions. */
+enum class FocusPageKind { TAB, FOCUS, DOCK, NOTIFICATIONS }
+
 @Composable
-fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier, onOpenSetup: () -> Unit = {}, onOpenPhotos: (() -> Unit)? = null) {
+fun FocusSettingsRoute(
+    viewModel: StandbyViewModel,
+    modifier: Modifier = Modifier,
+    kind: FocusPageKind = FocusPageKind.FOCUS,
+    onOpenFocusSettings: () -> Unit = {},
+    onOpenScreensaverTest: () -> Unit = {}
+) {
     LaunchedEffect(Unit) { viewModel.loadApps() }
     val focusWhileDocked by viewModel.focusWhileDocked.collectAsState()
     val dndAccess by viewModel.dndAccessGranted.collectAsState()
@@ -269,9 +302,16 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
     val ringThrough by viewModel.vipRingThrough.collectAsState()
     val onLoan by viewModel.vipsOnLoan.collectAsState()
     val vipConfirming by viewModel.vipConfirming.collectAsState()
+    val time by viewModel.currentTimeMillis.collectAsState()
+    val weekly by viewModel.weeklyFocus.collectAsState()
+    val whenIDock by viewModel.whenIDock.collectAsState()
+    val focusSessionEndsAt by viewModel.focusSessionEndsAt.collectAsState()
+    val exactAlarmsAllowed by viewModel.exactAlarmsAllowed.collectAsState()
+    val timerSnapshot by com.auradock.dock.live.LiveActivities.hub.timer.state.collectAsState()
 
-    FocusSettingsScreen(
-        state = FocusSettingsUiState(
+    val lastFocusMinutes by viewModel.lastFocusMinutes.collectAsState()
+
+    val state = FocusSettingsUiState(
             focusWhileDocked = focusWhileDocked,
             hasDndAccess = dndAccess,
             hasNotificationAccess = notificationAccess,
@@ -282,9 +322,18 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             dockFromAnywhere = dockFromAnywhere,
             overlayGranted = overlayGranted,
             vip = VipUiState(vips = vips, ringThrough = ringThrough, onLoan = onLoan, confirming = vipConfirming),
-            nightMode = viewModel.nightMode.collectAsState().value
-        ),
-        actions = FocusSettingsActions(
+            nightMode = viewModel.nightMode.collectAsState().value,
+            nowMillis = time,
+            weeklyFocus = weekly,
+            whenIDock = whenIDock,
+            focusSessionEndsAt = focusSessionEndsAt,
+            timerRunning = timerSnapshot.phase != com.auradock.dock.live.TimerPhase.IDLE,
+            exactAlarmsAllowed = exactAlarmsAllowed,
+            lastFocusMinutes = lastFocusMinutes,
+            refused = rememberRefused(viewModel)
+    )
+    val actions = FocusSettingsActions(
+            onTurnOn = { viewModel.allow(it) },
             onToggleFocus = { viewModel.setFocusWhileDocked(it) },
             onOpenDndSettings = { viewModel.askPermission(SetupPermission.DND_ACCESS) },
             onOpenNotificationAccess = { viewModel.askPermission(SetupPermission.NOTIFICATION_ACCESS) },
@@ -294,6 +343,11 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
             onToggleDockFromAnywhere = { viewModel.setDockFromAnywhere(it) },
             onAllowOverlay = { viewModel.openOverlaySettings() },
             onNightMode = viewModel::setNightMode,
+            onWhenIDock = viewModel::setWhenIDock,
+            onStartFocus = { viewModel.startFocusSession(it) },
+            onEndFocus = { viewModel.endFocusSession() },
+            onStartTimer = { viewModel.startTimerAndDock(it) },
+            onShowTimer = { viewModel.showTimerAndDock() },
             vip = VipActions(
                 onAdd = { viewModel.addVipTapped() },
                 onRemove = { viewModel.removeVip(it) },
@@ -303,11 +357,20 @@ fun FocusSettingsRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifie
                 onCancelConfirm = { viewModel.cancelVipRingThrough() }
             ),
             loadIcon = { viewModel.appIcon(it) }
-        ),
-        onOpenSetup = onOpenSetup,
-        onOpenPhotos = onOpenPhotos,
-        modifier = modifier
     )
+    when (kind) {
+        FocusPageKind.TAB -> com.auradock.ui.focus.FocusScreen(state, actions, onOpenSettings = onOpenFocusSettings, modifier = modifier)
+        FocusPageKind.FOCUS -> FocusSettingsScreen(state, actions, modifier = modifier)
+        FocusPageKind.NOTIFICATIONS -> com.auradock.ui.focus.NotificationSettingsScreen(state, actions, modifier = modifier)
+        FocusPageKind.DOCK -> com.auradock.ui.settings.DockSettingsScreen(
+            state, actions,
+            screensaverTest = viewModel.screensaverSteps.collectAsState().value,
+            // The last reading, however old: the page says when it is from.
+            weather = viewModel.weather.collectAsState().value,
+            onOpenScreensaverTest = onOpenScreensaverTest,
+            modifier = modifier
+        )
+    }
 }
 
 /**

@@ -9,45 +9,28 @@ import com.auradock.ui.preview.PreviewPortrait
 import com.auradock.ui.screens.TemplateGalleryUiState
 import com.auradock.ui.theme.AuraDockTheme
 
-private val NothingGranted = OnboardingUiState(
-    granted = emptySet(),
-    screensaverSelected = false,
-    dockFromAnywhere = false,
-    overlayGranted = false,
-    gallery = TemplateGalleryUiState(DockTemplate.CLASSIC, PreviewData.dockFull)
-)
-
-private val EverythingGranted = NothingGranted.copy(
-    granted = SetupPermission.entries.toSet(),
-    screensaverSelected = true,
-    dockFromAnywhere = true,
-    overlayGranted = true
-)
+private val FirstRun = OnboardingUiState(gallery = TemplateGalleryUiState(DockTemplate.BOLD, PreviewData.dockFull))
 
 @PreviewPortrait
 @Composable
-private fun OnboardingWelcome() = AuraDockTheme { OnboardingScreen(NothingGranted, OnboardingActions(), initialStep = 0) }
-
-/** The first dock, full screen, for about five seconds. */
-@PreviewPortrait
-@Composable
-private fun OnboardingDockPreview() = AuraDockTheme { OnboardingScreen(NothingGranted, OnboardingActions(), initialStep = 1) }
+private fun OnboardingWelcome() = AuraDockTheme { OnboardingScreen(FirstRun, OnboardingActions(), initialStep = 0) }
 
 @PreviewPortrait
 @Composable
-private fun OnboardingTemplate() = AuraDockTheme { OnboardingScreen(NothingGranted, OnboardingActions(), initialStep = 2) }
+private fun OnboardingHow() = AuraDockTheme { OnboardingScreen(FirstRun, OnboardingActions(), initialStep = 1) }
 
 @PreviewPortrait
 @Composable
-private fun OnboardingScreensaverStep() = AuraDockTheme { OnboardingScreen(NothingGranted, OnboardingActions(), initialStep = 3) }
+private fun OnboardingNameAndDock() = AuraDockTheme { OnboardingScreen(FirstRun, OnboardingActions(), initialStep = 2) }
 
 @PreviewPortrait
 @Composable
-private fun OnboardingDockFromAnywhereStep() = AuraDockTheme { OnboardingScreen(NothingGranted, OnboardingActions(), initialStep = 4) }
+private fun OnboardingNotifications() = AuraDockTheme { OnboardingScreen(FirstRun, OnboardingActions(), initialStep = 3) }
 
-@PreviewPortrait
+/** A refused permission, where its feature lives. */
+@PreviewComponent
 @Composable
-private fun OnboardingDockFromAnywhereOn() = AuraDockTheme { OnboardingScreen(EverythingGranted, OnboardingActions(), initialStep = 4) }
+private fun PermissionRefused() = AuraDockTheme { PermissionRows(listOf(SetupPermission.DND_ACCESS, SetupPermission.EXACT_ALARMS), onTurnOn = {}) }
 
 /** A permission asked when its feature is first used: the card as a sheet. */
 @PreviewPortrait
@@ -60,18 +43,18 @@ private fun PermissionSheetContacts() = AuraDockTheme { PermissionSheet(SetupPer
 
 @PreviewPortrait
 @Composable
-private fun SetupNothingGranted() = AuraDockTheme { SetupScreen(SetupUiState(emptySet(), screensaverSelected = false), SetupActions()) }
+private fun SetupNothingGranted() = AuraDockTheme { SetupScreen(SetupUiState(emptySet()), SetupActions()) }
 
 @PreviewPortrait
 @Composable
 private fun SetupEverythingGranted() = AuraDockTheme {
-    SetupScreen(SetupUiState(SetupPermission.entries.toSet(), screensaverSelected = true), SetupActions())
+    SetupScreen(SetupUiState(SetupPermission.entries.toSet()), SetupActions())
 }
 
 @PreviewPortrait
 @Composable
 private fun SetupSomeGranted() = AuraDockTheme {
-    SetupScreen(SetupUiState(setOf(SetupPermission.CALENDAR, SetupPermission.POST_NOTIFICATIONS), screensaverSelected = false), SetupActions())
+    SetupScreen(SetupUiState(setOf(SetupPermission.CALENDAR, SetupPermission.POST_NOTIFICATIONS)), SetupActions())
 }
 
 @PreviewComponent
@@ -82,22 +65,7 @@ private fun PermissionCardNotGranted() = AuraDockTheme { PermissionCard(SetupPer
 @Composable
 private fun PermissionCardGranted() = AuraDockTheme { PermissionCard(SetupPermission.DND_ACCESS, granted = true, onAllow = {}) }
 
-private val TestSteps1 = ScreensaverTestUiState(selected = true, timeoutOk = false)
 private val TestAppeared = ScreensaverTestUiState(selected = true, timeoutOk = true, appeared = true)
-
-/** The walkthrough's screensaver step, one step done. */
-@PreviewPortrait
-@Composable
-private fun OnboardingScreensaverTestOneDone() = AuraDockTheme {
-    OnboardingScreen(NothingGranted.copy(screensaverTest = TestSteps1), OnboardingActions(), initialStep = 3)
-}
-
-/** Waiting on the stand: the third step still open and no button but Continue. */
-@PreviewPortrait
-@Composable
-private fun OnboardingScreensaverTestWaiting() = AuraDockTheme {
-    OnboardingScreen(NothingGranted.copy(screensaverTest = ScreensaverTestUiState(selected = true, timeoutOk = true)), OnboardingActions(), initialStep = 3)
-}
 
 @PreviewPortrait
 @Composable

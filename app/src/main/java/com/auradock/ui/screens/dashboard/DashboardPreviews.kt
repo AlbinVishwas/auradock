@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import com.auradock.dock.DockTemplate
 import com.auradock.sessions.SessionCounts
 import com.auradock.sessions.SessionSummary
-import com.auradock.sessions.WeeklyFocus
 import com.auradock.ui.preview.PreviewData
 import com.auradock.ui.preview.PreviewPortrait
 import com.auradock.ui.theme.AuraDockTheme
@@ -44,36 +43,26 @@ private fun DashboardLoading() = AuraDockTheme {
     DashboardScreen(Full.copy(weather = null, events = null, tasks = null), DashboardActions())
 }
 
-/** Calendar and location both denied: the cards offer to ask. */
+/** Calendar denied: the Today card offers to connect it. */
 @PreviewPortrait
 @Composable
 private fun DashboardPermissionsMissing() = AuraDockTheme {
+    DashboardScreen(Full.copy(weather = null, events = emptyList(), calendarPermission = CalendarPermissionUiState.DENIED), DashboardActions())
+}
+
+/** A long name and a long task title. */
+@PreviewPortrait
+@Composable
+private fun DashboardLongText() = AuraDockTheme {
     DashboardScreen(
-        Full.copy(
-            weather = null,
-            events = emptyList(),
-            locationPermission = CalendarPermissionUiState.DENIED,
-            calendarPermission = CalendarPermissionUiState.DENIED,
-            exactAlarmsAllowed = false
-        ),
+        Full.copy(firstName = "Alexandria", tasks = PreviewData.tasks.map { it.copy(title = "Send the revised proposal and the invoice to the client today") }),
         DashboardActions()
     )
 }
 
-/** Both permanently denied: the prompts point to system Settings instead. */
 @PreviewPortrait
 @Composable
-private fun DashboardPermissionsBlocked() = AuraDockTheme {
-    DashboardScreen(
-        Full.copy(
-            weather = null,
-            events = emptyList(),
-            locationPermission = CalendarPermissionUiState.PERMANENTLY_DENIED,
-            calendarPermission = CalendarPermissionUiState.PERMANENTLY_DENIED
-        ),
-        DashboardActions()
-    )
-}
+private fun DockQuestion() = AuraDockTheme { DockNowSheet(50, { _, _ -> }, {}, {}) }
 
 // The card after a focus session: a normal one, one with nothing done and nothing held, and a long one.
 private fun summary(minutes: Long, tasks: Int, held: Int, through: Int = 0) =
@@ -91,21 +80,6 @@ private fun DashboardUndockSummaryQuiet() = AuraDockTheme { DashboardScreen(Full
 @Composable
 private fun DashboardUndockSummaryLong() = AuraDockTheme { DashboardScreen(Full.copy(undockSummary = summary(5 * 60 + 5, 1, 48)), DashboardActions()) }
 
-// The weekly line: a busy week, a week with one session (so one bar), and a week with none (the invitation).
-private fun week(vararg minutes: Long) = WeeklyFocus(minutes.map { it * 60_000L })
-
-@PreviewPortrait
-@Composable
-private fun DashboardWeeklyFocus() = AuraDockTheme { DashboardScreen(Full.copy(weeklyFocus = week(0, 45, 90, 20, 0, 60, 45)), DashboardActions()) }
-
-@PreviewPortrait
-@Composable
-private fun DashboardWeeklyFocusOneDay() = AuraDockTheme { DashboardScreen(Full.copy(weeklyFocus = week(0, 0, 0, 0, 0, 0, 25)), DashboardActions()) }
-
-@PreviewPortrait
-@Composable
-private fun DashboardWeeklyFocusEmpty() = AuraDockTheme { DashboardScreen(Full.copy(weeklyFocus = week(0, 0, 0, 0, 0, 0, 0)), DashboardActions()) }
-
 // The evening shutdown: the undock card's second step.
 @PreviewPortrait
 @Composable
@@ -114,10 +88,6 @@ private fun UndockTomorrowStep() = AuraDockTheme {
         UndockSummaryCard(summary(72, 3, 6, 2), onDismiss = {}, offerShutdown = true, startOnTomorrow = true)
     }
 }
-
-// The intention at the top of the Today card, open and done.
-@PreviewPortrait @Composable private fun DashboardIntention() = AuraDockTheme { DashboardScreen(Full.copy(intention = com.auradock.intention.IntentionLine("Ship the invoice to Meera", false)), DashboardActions()) }
-@PreviewPortrait @Composable private fun DashboardIntentionDone() = AuraDockTheme { DashboardScreen(Full.copy(intention = com.auradock.intention.IntentionLine("Ship the invoice to Meera", true)), DashboardActions()) }
 
 /** The screensaver appeared on its own (shown once, until "Done"). */
 @PreviewPortrait

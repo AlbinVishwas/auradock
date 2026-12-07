@@ -63,6 +63,12 @@ import com.auradock.permissions.openDndAccessSettings
 import com.auradock.permissions.openExactAlarmSettings
 import com.auradock.permissions.openOverlaySettings
 import com.auradock.ui.routes.DashboardRoute
+import com.auradock.ui.routes.TasksRoute
+import com.auradock.ui.components.GlassNav
+import com.auradock.ui.components.NavCover
+import com.auradock.ui.components.NavTab
+import com.auradock.ui.theme.LocalNavSpace
+import com.auradock.ui.theme.AuraDockUiDims
 import com.auradock.ui.routes.FocusSettingsRoute
 import com.auradock.ui.routes.Navigation
 import com.auradock.ui.routes.OnboardingRoute
@@ -70,6 +76,10 @@ import com.auradock.ui.routes.PhotoAlbumsRoute
 import com.auradock.ui.routes.DebugRoute
 import com.auradock.ui.routes.ScreensaverTestRoute
 import com.auradock.ui.routes.SetupRoute
+import com.auradock.ui.routes.SettingsRoute
+import com.auradock.ui.routes.AboutRoute
+import com.auradock.ui.routes.FocusPageKind
+import com.auradock.ui.settings.SettingsEntry
 import com.auradock.ui.routes.SystemSettings
 import com.auradock.ui.routes.TemplateGalleryRoute
 import com.auradock.permissions.openNotificationAccessSettings
@@ -143,8 +153,11 @@ class MainActivity : ComponentActivity() {
             AuraDockTheme {
                 val dockVisible by standbyViewModel.dockVisible.collectAsState()
                 val onboardingDone by standbyViewModel.onboardingDone.collectAsState()
-                // which page is open: "dashboard", "templates", "focus" or "setup"
+                // which page is open: "dashboard", "templates", "focus", "tasks" or "settings" (and the pages under them)
                 var page by rememberSaveable { mutableStateOf("dashboard") }
+                // Two pages have two doors: Back returns through the one used.
+                var focusSettingsFrom by rememberSaveable { mutableStateOf("focus") }
+                var screensaverFrom by rememberSaveable { mutableStateOf("dashboard") }
                 val calendarPermissionLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.RequestPermission()
                 ) { granted ->
@@ -254,17 +267,31 @@ class MainActivity : ComponentActivity() {
                 DockOrientation(dockVisible || previewing)
                 DockWindowMode(dockVisible || previewing)
                 BackHandler(enabled = dockVisible) { standbyViewModel.dismissDock() }
-                BackHandler(enabled = page != "dashboard" && !dockVisible) { page = "dashboard" }
-                BackHandler(enabled = page == "photos" && !dockVisible) { page = "focus" }
+                BackHandler(enabled = page != "dashboard" && !dockVisible) {
+                    page = when (page) {
+                        "dockSettings", "notificationSettings", "photos", "about", "setup" -> "settings"
+                        "focusSettings" -> focusSettingsFrom
+                        "screensaver" -> screensaverFrom
+                        "debug" -> "about"
+                        else -> "dashboard"
+                    }
+                }
 
                 val targetState = when {
                     dockVisible -> "dock"
                     !onboardingDone -> "onboarding"
                     page == "templates" -> "gallery"
                     page == "focus" -> "focus"
+                    page == "focusSettings" -> "focusSettings"
+                    page == "settings" -> "settings"
+                    page == "dockSettings" -> "dockSettings"
+                    page == "notificationSettings" -> "notificationSettings"
+                    page == "about" -> "about"
                     page == "setup" -> "setup"
+                    page == "tasks" -> "tasks"
                     page == "screensaver" -> "screensaver"
                     page == "debug" -> "debug"
+                    com.auradock.BuildConfig.DEBUG && intent?.getBooleanExtra("components", false) == true -> "components"
                     page == "photos" -> "photos"
                     else -> "dashboard"
                 }
@@ -286,7 +313,8 @@ class MainActivity : ComponentActivity() {
                     openTemplates = { page = "templates" },
                     openFocus = { page = "focus" },
                     openSetup = { page = "setup" },
-                    openScreensaverTest = { page = "screensaver" },
+                    openTasks = { page = "tasks" },
+                    openScreensaverTest = { screensaverFrom = "dashboard"; page = "screensaver" },
                     openDebug = { page = "debug" },
                     openPhotos = { page = "photos" },
                     backToDashboard = { page = "dashboard" }
@@ -298,7 +326,25 @@ class MainActivity : ComponentActivity() {
                 val auraWait = com.auradock.ui.aura.rememberAuraWaitRun(com.auradock.ui.aura.AuraWaits.app, nightRedNow)
                 Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().auraBackdrop(auraWait?.second)) {
+                com.auradock.ui.components.ScreenBackground(
+                    backdrop = when (targetState) {
+                        "onboarding" -> com.auradock.ui.components.Backdrop.SWEEP
+                        "dashboard", "focus", "focusSettings" -> com.auradock.ui.components.Backdrop.DOTS
+                        else -> com.auradock.ui.components.Backdrop.HERO
+                    }
+                ) {
                 DockMorphHost {
+                // The floating nav belongs to the five app pages (and the albums under Focus), never to onboarding, the dock or the tests.
+                val navTab = when (targetState) {
+                    "dashboard" -> NavTab.HOME
+                    "gallery" -> NavTab.TEMPLATES
+                    "focus" -> NavTab.FOCUS
+                    "focusSettings" -> if (focusSettingsFrom == "focus") NavTab.FOCUS else NavTab.SETTINGS
+                    "tasks" -> NavTab.TASKS
+                    "settings", "dockSettings", "notificationSettings", "photos", "about", "setup" -> NavTab.SETTINGS
+                    else -> null
+                }
+                Box(Modifier.fillMaxSize()) {
                 AnimatedContent(
                     targetState = targetState,
                     transitionSpec = {
@@ -323,7 +369,11 @@ class MainActivity : ComponentActivity() {
                 ) { mode ->
                     // On a tablet (Android 16 ignores the portrait lock there) the app screens keep a phone-sized column in the middle; the dock fills the screen.
                     PageWidth(limit = mode != "dock") {
-                    androidx.compose.runtime.CompositionLocalProvider(com.auradock.ui.components.LocalAppUi provides (mode != "dock")) {
+                    val underNav = mode in setOf("dashboard", "gallery", "focus", "focusSettings", "tasks", "settings", "dockSettings", "notificationSettings", "photos", "about", "setup")
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        com.auradock.ui.components.LocalAppUi provides (mode != "dock"),
+                        LocalNavSpace provides if (underNav) AuraDockUiDims.NavHeight + AuraDockUiDims.NavBottom else AuraDockSizes.none
+                    ) {
                     when (mode) {
                         // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
                         // here, above the dock and outside its burn-in drift.
@@ -335,17 +385,51 @@ class MainActivity : ComponentActivity() {
                             DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData)
                         }
 
-                        "onboarding" -> OnboardingRoute(standbyViewModel, system)
+                        "onboarding" -> OnboardingRoute(standbyViewModel)
                         "gallery" -> TemplateGalleryRoute(standbyViewModel, navigation)
-                        "setup" -> SetupRoute(standbyViewModel, system, onOpenScreensaverTest = navigation.openScreensaverTest, onOpenDebug = navigation.openDebug, onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) })
+                        "settings" -> SettingsRoute(standbyViewModel, onOpen = { entry ->
+                            if (entry == SettingsEntry.FOCUS) focusSettingsFrom = "settings"
+                            page = when (entry) {
+                                SettingsEntry.DOCK -> "dockSettings"
+                                SettingsEntry.FOCUS -> "focusSettings"
+                                SettingsEntry.NOTIFICATIONS -> "notificationSettings"
+                                SettingsEntry.PHOTOS -> "photos"
+                                SettingsEntry.ABOUT -> "about"
+                                SettingsEntry.SETUP -> "setup"
+                            }
+                        })
+                        "dockSettings" -> FocusSettingsRoute(standbyViewModel, kind = FocusPageKind.DOCK, onOpenScreensaverTest = { screensaverFrom = "dockSettings"; page = "screensaver" })
+                        "notificationSettings" -> FocusSettingsRoute(standbyViewModel, kind = FocusPageKind.NOTIFICATIONS)
+                        "about" -> AboutRoute(standbyViewModel, onOpenDebug = navigation.openDebug, onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) })
+                        "setup" -> SetupRoute(standbyViewModel)
                         "debug" -> DebugRoute(standbyViewModel)
+                        "components" -> com.auradock.ui.debug.ComponentsScreen()
                         "screensaver" -> ScreensaverTestRoute(standbyViewModel, system)
-                        "focus" -> FocusSettingsRoute(standbyViewModel, onOpenSetup = navigation.openSetup, onOpenPhotos = navigation.openPhotos)
+                        "focus" -> FocusSettingsRoute(standbyViewModel, kind = FocusPageKind.TAB, onOpenFocusSettings = { focusSettingsFrom = "focus"; page = "focusSettings" })
+                        "focusSettings" -> FocusSettingsRoute(standbyViewModel)
                         "photos" -> PhotoAlbumsRoute(dockData.photos, onChoosePhotos = { choosePhotos(it) })
+                        "tasks" -> TasksRoute(standbyViewModel)
                         else -> DashboardRoute(standbyViewModel, navigation)
                     }
                     }
                     }
+                }
+                if (navTab != null && NavCover.count == 0) {
+                    GlassNav(
+                        selected = navTab,
+                        onSelect = { tab ->
+                            page = when (tab) {
+                                NavTab.HOME -> "dashboard"
+                                NavTab.TEMPLATES -> "templates"
+                                NavTab.FOCUS -> "focus"
+                                NavTab.TASKS -> "tasks"
+                                NavTab.SETTINGS -> "settings"
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = AuraDockSizes.pageMaxWidth)
+                    )
+                }
+                }
                 }
                 }
                 }
@@ -357,12 +441,13 @@ class MainActivity : ComponentActivity() {
                 // A permission is asked when its feature is first used: its card shows as a sheet over the screen (never over the dock).
                 permissionPrompt?.let { permission ->
                     if (!dockVisible && !previewing) {
-                        PermissionSheet(
-                            permission = permission,
-                            onAllow = { standbyViewModel.answerPrompt(allow = true) },
-                            onSkip = { standbyViewModel.answerPrompt(allow = false) },
-                            onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) }
-                        )
+                        androidx.compose.runtime.CompositionLocalProvider(com.auradock.ui.components.LocalAppUi provides true) {
+                            PermissionSheet(
+                                permission = permission,
+                                onAllow = { standbyViewModel.answerPrompt(allow = true) },
+                                onSkip = { standbyViewModel.answerPrompt(allow = false) }
+                            )
+                        }
                     }
                 }
                 }
@@ -446,6 +531,7 @@ class MainActivity : ComponentActivity() {
         standbyViewModel.refreshCalendarPermission()
         standbyViewModel.updateNotificationAccess(isNotificationAccessEnabled(this))
         standbyViewModel.noteGrantedPermissions() // for the local event log: permissions seen allowed
+        standbyViewModel.onReturned() // back from a permission sheet's "Continue"
     }
 
     companion object {

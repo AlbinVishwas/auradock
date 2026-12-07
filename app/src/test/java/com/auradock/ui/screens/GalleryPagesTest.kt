@@ -39,4 +39,33 @@ class GalleryPagesTest {
             assertTrue("${card.code} is a DockTemplate code", card.code !in templateNames.map { it.lowercase() })
         }
     }
+
+    private fun grid(filter: TemplateFilter = TemplateFilter.ALL, query: String = "") =
+        gridPages(templates, ComingSoonTemplate.entries, filter, query)
+
+    private fun names(pages: List<GalleryPage>) = pages.map { (it as GalleryPage.Real).template }
+
+    @Test fun `All lists every template and then the coming soon cards`() {
+        assertEquals(galleryPages(templates, ComingSoonTemplate.entries), grid())
+    }
+
+    @Test fun `each chip lists its templates and every template is under exactly one chip`() {
+        assertEquals(
+            listOf(DockTemplate.BOLD, DockTemplate.DIGITAL, DockTemplate.ANALOG, DockTemplate.SOLAR, DockTemplate.WORLD).toSet(),
+            names(grid(TemplateFilter.CLOCKS)).toSet()
+        )
+        assertEquals(setOf(DockTemplate.CLASSIC, DockTemplate.SPLIT), names(grid(TemplateFilter.WIDGETS)).toSet())
+        assertEquals(listOf(DockTemplate.FOCUS), names(grid(TemplateFilter.FOCUS)))
+        assertTrue(grid(TemplateFilter.PHOTOS).isEmpty())
+        val chipped = TemplateFilter.entries.filter { it != TemplateFilter.ALL }.flatMap { names(grid(it)) }
+        assertEquals(templates.size, chipped.size)
+        assertEquals(templates.toSet(), chipped.toSet())
+    }
+
+    @Test fun `search ignores case and spaces, keeps to the chip, and can find nothing`() {
+        assertTrue(GalleryPage.Real(DockTemplate.ANALOG) in grid(query = "  ANALOG "))
+        assertEquals(listOf(GalleryPage.Soon(ComingSoonTemplate.GITHUB)), grid(query = "github"))
+        assertTrue(grid(TemplateFilter.WIDGETS, "analog").isEmpty())
+        assertTrue(grid(query = "zebra").isEmpty())
+    }
 }

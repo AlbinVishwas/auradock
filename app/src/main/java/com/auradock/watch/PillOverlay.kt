@@ -6,6 +6,7 @@ import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockColors
+import com.auradock.ui.theme.AuraDockUi
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -163,11 +164,11 @@ internal fun PillContent(pill: Pill?, visible: Boolean, onTap: () -> Unit, onCan
 private fun PillAction(text: String, modifier: Modifier) {
     Text(
         text = text,
-        color = AuraDockColors.OnAccent,
+        color = AuraDockUi.OnAccent,
         style = AuraDockTypography.PillAction,
         modifier = modifier
             .clip(RoundedCornerShape(AuraDockRadii.pill))
-            .background(AuraDockColors.Accent)
+            .background(AuraDockUi.Accent)
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.smd)
     )
 }

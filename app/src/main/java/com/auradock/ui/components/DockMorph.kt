@@ -74,7 +74,7 @@ private fun MorphOverlay(from: Rect, onFilled: () -> Unit) {
                 .offset { IntOffset(left.toInt(), top.toInt()) }
                 .size(with(density) { w.toDp() }, with(density) { h.toDp() })
                 .clip(RoundedCornerShape(with(density) { radius.toDp() }))
-                .background(lerp(AuraDockUi.AccentCoral, AuraDockColors.Background, p)),
+                .background(lerp(AuraDockUi.Accent, AuraDockColors.Background, p)),
             contentAlignment = Alignment.Center
         ) {
             Text(

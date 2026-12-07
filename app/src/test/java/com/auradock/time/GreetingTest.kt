@@ -43,4 +43,11 @@ class GreetingTest {
         assertEquals("Good morning", greetingFor(moment, zone))
         assertEquals("Good night", greetingFor(moment, ZoneId.of("UTC")))
     }
+
+    @Test fun `Home never says good night and adds a set name`() {
+        val zone = java.time.ZoneId.of("UTC")
+        val late = 23 * 3_600_000L
+        org.junit.Assert.assertEquals("Good evening", homeGreeting(late, "", zone))
+        org.junit.Assert.assertEquals("Good evening, Alexandria", homeGreeting(late, " Alexandria ", zone))
+    }
 }
