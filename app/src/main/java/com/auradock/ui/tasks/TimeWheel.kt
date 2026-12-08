@@ -1,5 +1,8 @@
 package com.auradock.ui.tasks
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -90,12 +93,17 @@ fun TimeWheel(hour: Int, minute: Int, is24Hour: Boolean, onChange: (hour: Int, m
 fun DurationWheel(totalMinutes: Int, maxHours: Int, onChange: (minutes: Int) -> Unit, modifier: Modifier = Modifier) {
     val hours = (totalMinutes / 60).coerceAtMost(maxHours)
     val minutes = totalMinutes % 60
+    val lengthLabel = stringResource(
+        R.string.home_length_picker,
+        pluralStringResource(R.plurals.home_hours, hours, hours),
+        pluralStringResource(R.plurals.home_minutes, minutes, minutes)
+    )
     val current = androidx.compose.runtime.rememberUpdatedState(hours to minutes)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(AuraDockSizes.wheelHeight)
-            .semantics { contentDescription = "Length picker, $hours hours $minutes minutes" }
+            .semantics { contentDescription = lengthLabel }
     ) {
         Box(
             Modifier

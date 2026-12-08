@@ -1,5 +1,7 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,10 +35,10 @@ fun PermissionSheet(permission: SetupPermission, onAllow: () -> Unit, onSkip: ()
     GlassSheet(onDismiss = onSkip) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
             GlassIcon(permission.icon)
-            Text(permission.sheetTitle, style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary, textAlign = TextAlign.Center)
-            Text(permission.sheetLine, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center)
-            PrimaryButton("Continue", onAllow)
-            SecondaryButton("Not now", onSkip)
+            Text(stringResource(permission.sheetTitle), style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary, textAlign = TextAlign.Center)
+            Text(stringResource(permission.sheetLine), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center)
+            PrimaryButton(stringResource(R.string.onb_continue), onAllow)
+            SecondaryButton(stringResource(R.string.onb_not_now), onSkip)
         }
     }
 }
@@ -53,9 +55,12 @@ internal fun GlassIcon(icon: ImageVector) {
 @Composable
 fun PermissionRow(permission: SetupPermission, onTurnOn: () -> Unit) {
     ListRow(
-        label = "Turn on ${permission.title} to use this",
+        label = stringResource(
+            R.string.onb_needs_permission,
+            stringResource(if (permission == SetupPermission.NOTIFICATION_ACCESS) R.string.onb_needs_name_notification_access else permission.title)
+        ),
         icon = permission.icon,
-        trailing = { SecondaryButton("Turn on", onTurnOn) }
+        trailing = { SecondaryButton(stringResource(R.string.onb_turn_on), onTurnOn) }
     )
 }
 

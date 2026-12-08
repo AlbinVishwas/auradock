@@ -1,5 +1,8 @@
 package com.auradock.ui.screens
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +48,7 @@ fun WorldCitiesSheetContent(selected: List<WorldCity>, onChange: (List<WorldCity
     ) {
         Text("More cities", color = AuraDockUi.TextPrimary, style = AuraDockTypography.SheetTitle)
         Text(
-            "Up to ${AuraDockWorld.MaxExtraCities} cities show on the map with their local time.",
+            pluralStringResource(R.plurals.tmpl_cities_hint, AuraDockWorld.MaxExtraCities, AuraDockWorld.MaxExtraCities),
             color = AuraDockUi.TextSecondary, style = AuraDockTypography.Secondary
         )
         GlassTextField(value = query, onValueChange = { query = it }, hint = "Search cities")
@@ -68,7 +71,7 @@ fun WorldCitiesSheetContent(selected: List<WorldCity>, onChange: (List<WorldCity
                         Text(city.name, color = AuraDockUi.TextPrimary, style = AuraDockTypography.RowTitle)
                         Text(city.zoneId.replace('_', ' '), color = AuraDockUi.TextSecondary, style = AuraDockTypography.RowCaption)
                     }
-                    if (on) Icon(Icons.Rounded.Check, contentDescription = "Picked", tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.icon))
+                    if (on) Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.tmpl_city_added), tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.icon))
                     else Box(Modifier.size(AuraDockSizes.icon))
                 }
             }

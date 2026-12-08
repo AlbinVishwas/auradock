@@ -1,5 +1,7 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.auradock.dock.live.TimerEntry
-import com.auradock.dock.menu.TIMER_INEXACT_NOTE
 import com.auradock.dock.live.TimerPresetsMinutes
 import com.auradock.ui.components.GlassSheet
 import com.auradock.ui.components.QuietPill
@@ -37,7 +38,7 @@ fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TimerPresetsMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
         }
-        if (inexact) Text(text = TIMER_INEXACT_NOTE, style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
+        if (inexact) Text(text = stringResource(R.string.dock_timer_inexact_note), style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.auradock.dock.lines
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -46,7 +48,7 @@ import com.auradock.ui.theme.AuraDockTypography
  * (its state in, its taps out), so the Split dock can place them as widgets of their own.
  */
 data class DockLines(
-    /** "Pick up: <task>" for the first 30 seconds of a re-dock. Always the first line. */
+    /** "Resume: <task>" for the first 30 seconds of a re-dock. Always the first line. */
     val resume: String? = null,
     /** The next meeting, from ten minutes before it starts. Always on top. */
     val meeting: MeetingCountdown? = null,
@@ -152,7 +154,7 @@ fun MeetingDockLine(meeting: MeetingCountdown, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Pick up: <task>": where you left off, for the first half minute of a dock. Quiet grey, no circle, no touch. */
+/** "Resume: <task>": where you left off, for the first half minute of a dock. Quiet grey, no circle, no touch. */
 @Composable
 fun ResumeDockLine(title: String, modifier: Modifier = Modifier) {
     Row(
@@ -160,7 +162,7 @@ fun ResumeDockLine(title: String, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockDockLayout.lineGap / 2)
     ) {
-        Text(text = "Pick up:", style = AuraDockTypography.DockLine, color = AuraDockColors.DockLineDone, maxLines = 1)
+        Text(text = stringResource(R.string.dock_resume_label), style = AuraDockTypography.DockLine, color = AuraDockColors.DockLineDone, maxLines = 1)
         Text(
             text = title,
             style = AuraDockTypography.DockLine,

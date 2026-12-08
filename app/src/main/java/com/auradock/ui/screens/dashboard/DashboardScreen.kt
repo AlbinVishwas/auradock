@@ -56,13 +56,13 @@ data class DashboardUiState(
     val calendarPermission: CalendarPermissionUiState = CalendarPermissionUiState.DENIED,
     /** A focus session just ended: its card shows for three seconds (null: no card). */
     val undockSummary: SessionSummary? = null,
-    /** The undock card gets a second step: "Tomorrow's top task?" (an evening session, not yet asked this evening). */
+    /** The undock card gets a second step: "What's first tomorrow?" (an evening session, not yet asked this evening). */
     val offerShutdown: Boolean = false,
     /** A quiet line about the screensaver test, if there is one to say. */
     val screensaverBanner: ScreensaverBanner = ScreensaverBanner.NONE,
     /** Empty: the greeting has no name. */
     val firstName: String = "",
-    /** Dock now asks "Start a focus session?" first (the "Ask" choice, and no session running). */
+    /** Dock now asks "Focus while docked?" first (the "Ask" choice, and no session running). */
     val askBeforeDocking: Boolean = true,
     val lastFocusMinutes: Int = 50,
     /** Asked about and still not allowed. */
@@ -80,7 +80,7 @@ data class DashboardActions(
     val onJustDock: (dontAskAgain: Boolean) -> Unit = {},
     val onEnableCalendarAccess: () -> Unit = {},
     val onDismissUndockSummary: () -> Unit = {},
-    /** The "Tomorrow's top task?" step was shown, for the session that ended at this time. */
+    /** The "What's first tomorrow?" step was shown, for the session that ended at this time. */
     val onShutdownShown: (endedAt: Long) -> Unit = {},
     val onSaveTomorrow: (title: String, dueAt: Long?) -> Unit = { _, _ -> },
     val onDismissScreensaverNote: () -> Unit = {},

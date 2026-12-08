@@ -1,5 +1,7 @@
 package com.auradock.ui.focus
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -48,7 +50,6 @@ import com.auradock.ui.components.ListRow
 import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.onboarding.PermissionRow
 import com.auradock.ui.onboarding.SetupPermission
-import com.auradock.ui.settings.Explain
 import com.auradock.ui.settings.SettingsPage
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
@@ -111,9 +112,8 @@ data class FocusSettingsActions(
 fun FocusSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActions, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
         SettingsPage("Focus") {
-            SettingsCard("When I dock") {
-                Explain("Do Not Disturb turns on when you dock.")
-                WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
+            SettingsCard(stringResource(R.string.focus_when_docked)) {
+                WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(stringResource(option.labelRes), option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
             }
             if (!state.hasDndAccess) SettingsCard { PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings) }
             VipCard(state.vip, actions.vip)
@@ -133,16 +133,14 @@ fun NotificationSettingsScreen(state: FocusSettingsUiState, actions: FocusSettin
             CompositionLocalProvider(LocalNavSpace provides AuraDockSizes.none) { AppPicker(state, actions, onDone = { picking = false }, modifier = Modifier) }
         } else SettingsPage("Notifications") {
             SettingsCard("Show on dock") {
-                Explain("Shown on your dock, silent during Focus.")
                 state.apps.orEmpty().filter { it.packageName in state.pickedApps }.forEach { app ->
                     ListRow(label = app.label, leading = { AppTile(app, actions.loadIcon) }, divider = true)
                 }
-                ListRow(label = "Choose apps", icon = Icons.Outlined.Apps, value = "${state.pickedApps.size} selected", onClick = { picking = true }, divider = true)
+                ListRow(label = stringResource(R.string.focus_apps_row), icon = Icons.Outlined.Apps, value = "${state.pickedApps.size} selected", onClick = { picking = true }, divider = true)
                 if (!state.hasNotificationAccess) PermissionRow(SetupPermission.NOTIFICATION_ACCESS, actions.onOpenNotificationAccess)
             }
             SettingsCard {
-                ListRow(label = "Show message text on dock", checked = state.showMessageText, onCheckedChange = actions.onToggleMessageText)
-                Explain("When off, only app and sender show.")
+                ListRow(label = stringResource(R.string.focus_show_previews), checked = state.showMessageText, onCheckedChange = actions.onToggleMessageText)
             }
         }
     }
@@ -203,8 +201,8 @@ internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsAction
         GlassTextField(value = query, onValueChange = { query = it }, hint = "Search apps")
         GlassCard(Modifier.fillMaxWidth().weight(1f)) {
             when {
-                shown == null -> EmptyState(Icons.Outlined.Apps, "Loading apps…")
-                shown.isEmpty() -> EmptyState(Icons.Outlined.Search, "No app matches.")
+                shown == null -> EmptyState(Icons.Outlined.Apps, stringResource(R.string.focus_apps_loading))
+                shown.isEmpty() -> EmptyState(Icons.Outlined.Search, stringResource(R.string.focus_apps_no_results))
                 else -> LazyColumn {
                     items(shown, key = { it.packageName }) { app ->
                         AppRow(app, app.packageName in state.pickedApps, actions.loadIcon) { actions.onToggleApp(app.packageName) }

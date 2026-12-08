@@ -1,5 +1,7 @@
 package com.auradock.dock.live
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -202,6 +204,6 @@ fun FocusLiveScreen(startElapsed: Long, clock: () -> Long, onRemove: () -> Unit,
         alpha = { 1f },
         modifier = modifier
     ) {
-        LiveRoundButton(Icons.Rounded.Close, "Remove focus from the dock", onRemove)
+        LiveRoundButton(Icons.Rounded.Close, stringResource(R.string.dock_remove_focus), onRemove)
     }
 }

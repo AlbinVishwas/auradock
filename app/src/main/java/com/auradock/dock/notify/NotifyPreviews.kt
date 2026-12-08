@@ -57,12 +57,12 @@ private fun Stage(content: @Composable androidx.compose.foundation.layout.BoxSco
 
 /** The strip: three chips, "+N", the counts. */
 @PreviewLandscape @Composable private fun StripFull() = Stage {
-    NotificationStrip(sampleItems, showText = false, caption = "2 held · 3 through", modifier = Modifier.align(Alignment.BottomCenter))
+    NotificationStrip(sampleItems, showText = false, caption = "2 silenced · 3 allowed", modifier = Modifier.align(Alignment.BottomCenter))
 }
 
 /** The strip with only the counts (no notifications). */
 @PreviewLandscape @Composable private fun StripEmpty() = Stage {
-    NotificationStrip(emptyList(), showText = false, caption = "4 held · 0 through", modifier = Modifier.align(Alignment.BottomCenter))
+    NotificationStrip(emptyList(), showText = false, caption = "4 silenced · 0 allowed", modifier = Modifier.align(Alignment.BottomCenter))
 }
 
 /** The call screen with no photo: the accent gradient and the initial. */

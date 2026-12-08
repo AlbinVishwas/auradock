@@ -47,21 +47,21 @@ class FocusTabTest {
         rule.onNodeWithText("50:00").assertExists()
         rule.onNodeWithText("25").performClick()
         rule.onNodeWithText("25:00").assertExists()
-        rule.onNodeWithText("Start focus").performScrollTo().performClick()
+        rule.onNodeWithText("Start Focus").performScrollTo().performClick()
         assertEquals(listOf(25), started)
     }
 
-    @Test fun `a running session offers End focus and no second start`() {
+    @Test fun `a running session offers End Focus and no second start`() {
         host(state.copy(focusSessionEndsAt = now + 1_930_000L))
         rule.onNodeWithText("32:10").assertExists()
         rule.onNodeWithText("of 50 min").assertExists()
-        rule.onNodeWithText("Allowed: 0 people · 1 app").assertExists()
-        rule.onNodeWithText("Start focus").assertDoesNotExist()
-        rule.onNodeWithText("End focus").performScrollTo().performClick()
+        rule.onNodeWithText("1 app allowed").assertExists()
+        rule.onNodeWithText("Start Focus").assertDoesNotExist()
+        rule.onNodeWithText("End Focus").performScrollTo().performClick()
         assertEquals(1, ended)
         rule.onNodeWithContentDescription("Back").performScrollTo().performClick()
-        rule.onNodeWithText("Open session").assertExists()
-        rule.onNodeWithText("Start focus").assertDoesNotExist()
+        rule.onNodeWithText("View session").assertExists()
+        rule.onNodeWithText("Start Focus").assertDoesNotExist()
     }
 
     @Test fun `session history is hidden while rituals are off`() {

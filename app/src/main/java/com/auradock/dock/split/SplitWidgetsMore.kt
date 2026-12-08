@@ -1,6 +1,8 @@
 package com.auradock.dock.split
 
 import android.text.format.DateFormat
+import androidx.compose.ui.res.pluralStringResource
+import com.auradock.R
 import com.auradock.tasks.dockTaskOrder
 import com.auradock.ui.components.DockTaskCheck
 import com.auradock.ui.components.StrikeText
@@ -266,7 +268,8 @@ fun FocusWidget(env: WidgetEnv, modifier: Modifier = Modifier) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(dockCaps("Focus"), style = AuraDockTypography.DockLabel, color = env.tones.secondary)
                 Text(focusClock(elapsed), style = AuraDockTypography.SplitFocusTime, color = env.tones.primary, modifier = Modifier.padding(top = 8.dp).dockLine(AuraDockTypography.SplitFocusTime.fontSize, lineEm = 0.9f, baselineEm = 0.1f))
-                Text("${session?.held ?: 0} held", style = AuraDockTypography.SplitFocusLabel, color = env.tones.secondary, modifier = Modifier.padding(top = 10.dp))
+                val silenced = session?.held ?: 0
+                Text(pluralStringResource(R.plurals.tmpl_silenced, silenced, silenced), style = AuraDockTypography.SplitFocusLabel, color = env.tones.secondary, modifier = Modifier.padding(top = 10.dp))
             }
         }
     }

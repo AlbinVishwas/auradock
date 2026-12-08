@@ -16,12 +16,6 @@ class SessionFormatTest {
     @Test fun `seconds are rounded down`() = assertEquals("2 m", formatFocusTime(2 * minute + 59_000))
     @Test fun `nothing is zero minutes`() = assertEquals("0 m", formatFocusTime(-5))
 
-    @Test fun `one task reads in the singular`() {
-        assertEquals("task done", tasksDoneLabel(1))
-        assertEquals("tasks done", tasksDoneLabel(0))
-        assertEquals("tasks done", tasksDoneLabel(3))
-    }
-
     @Test fun `a card is fresh for ten minutes after the session`() {
         assertTrue(summaryIsFresh(endedAt = 1_000, now = 1_000 + SUMMARY_MAX_AGE_MS))
         assertFalse(summaryIsFresh(endedAt = 1_000, now = 1_001 + SUMMARY_MAX_AGE_MS))

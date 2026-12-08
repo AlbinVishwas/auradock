@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home: Today card and weekly line -->
+    <string name="home_calendar_pitch">See today\'s events at a glance.</string>
+    <string name="home_connect_calendar">Connect Calendar</string>
+    <string name="home_all_done_today">All done for today</string>
+    <string name="home_nothing_planned">Nothing planned for today</string>
+    <string name="home_mark_done">Mark as done</string>
+    <string name="home_week_a11y">Focus time this week: %1$s</string>
+
+    <!-- Focus row and the Dock now question -->
+    <string name="home_focus_left">Focus · %1$d min left</string>
+    <string name="home_start_focus">Start Focus</string>
+    <string name="home_end_focus">End Focus</string>
+    <string name="home_focus_question">Focus while docked?</string>
+    <string name="home_focus_question_detail">Notifications are silenced. VIPs can still call.</string>
+    <string name="home_focus_for">Focus for %1$d min</string>
+
+    <!-- After undocking -->
+    <string name="home_session_title">Your session</string>
+    <string name="home_session_focused">focused</string>
+    <string name="home_session_silenced">silenced</string>
+    <!-- The label under the number of tasks, so it carries no number itself. -->
+    <plurals name="home_tasks_done">
+        <item quantity="one">task done</item>
+        <item quantity="other">tasks done</item>
+    </plurals>
+    <string name="home_tomorrow_question">What\'s first tomorrow?</string>
+    <string name="home_tomorrow_hint">Add a task</string>
+
+    <!-- Screensaver check card -->
+    <string name="home_screensaver_started">AuraDock started automatically</string>
+    <string name="home_screensaver_waiting">Waiting for AuraDock to start…</string>
+
+    <!-- Tasks -->
+    <string name="home_top_task">Top task</string>
+    <string name="home_add_task">Add task</string>
+    <string name="home_time_none">None</string>
+    <string name="home_reminders_late">Reminders may be a few minutes late.</string>
+    <string name="home_turn_on">Turn on</string>
+
+    <!-- System notification channel, survey, calendar -->
+    <string name="home_task_channel_name">Task reminders</string>
+    <string name="home_task_channel_description">When a task is due</string>
+    <string name="home_survey_hint">Tell us anything</string>
+    <string name="home_untitled_event">Untitled event</string>
+    <string name="home_length_picker">Length picker, %1$s %2$s</string>
+    <plurals name="home_hours"><item quantity="one">%d hour</item><item quantity="other">%d hours</item></plurals>
+    <plurals name="home_minutes"><item quantity="one">%d minute</item><item quantity="other">%d minutes</item></plurals>
+</resources>

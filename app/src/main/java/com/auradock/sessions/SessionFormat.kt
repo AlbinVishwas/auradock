@@ -12,9 +12,6 @@ fun formatFocusTime(millis: Long): String {
     }
 }
 
-/** "task done" or "tasks done": the label under the number on the summary card. */
-fun tasksDoneLabel(count: Int): String = if (count == 1) "task done" else "tasks done"
-
 /**
  * How long after a session the summary card may still appear. A session that ends while the app is not showing (the
  * screensaver) leaves its card waiting; if the app is opened much later the card would be stale, so it is dropped.

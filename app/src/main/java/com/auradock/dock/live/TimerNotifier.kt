@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
  *  - [DONE_CHANNEL] ("Timer done", high importance, the alarm sound on the alarm stream): rings when the end comes with the dock not showing,
  *    even if the app was killed. The notification is insistent (the sound repeats) and times out after [AuraDockLive.AlarmMaxMs], the same
  *    as the dock's own alarm.
- * Nothing here carries more than the length of the timer ("25 min timer").
+ * Nothing here carries more than the length of the timer ("25-minute timer").
  */
 class TimerNotifier(private val context: Context) {
     private val manager get() = context.getSystemService(NotificationManager::class.java)
@@ -31,7 +31,7 @@ class TimerNotifier(private val context: Context) {
     /** Creating a channel that exists does nothing, so this is safe to repeat. */
     fun ensureChannels() {
         val running = NotificationChannel(RUNNING_CHANNEL, "Timer", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Shows a running timer, so you can pause or cancel it from anywhere"
+            description = context.getString(R.string.dock_timer_channel_description)
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -63,7 +63,7 @@ class TimerNotifier(private val context: Context) {
     fun showOngoing(state: StoredTimerState) {
         val paused = state.phase == TimerPhase.PAUSED
         val builder = base(RUNNING_CHANNEL)
-            .setContentTitle("Timer")
+            .setContentTitle(label(state))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_PROGRESS)
@@ -73,7 +73,7 @@ class TimerNotifier(private val context: Context) {
                 .addAction(0, "Resume", action(TimerReceiver.ACTION_RESUME))
         } else {
             // The system draws the countdown itself, so nothing here wakes the app each second.
-            builder.setContentText(label(state)).setWhen(state.endAt).setShowWhen(true)
+            builder.setWhen(state.endAt).setShowWhen(true)
                 .setUsesChronometer(true).setChronometerCountDown(true)
                 .addAction(0, "Pause", action(TimerReceiver.ACTION_PAUSE))
         }
@@ -141,7 +141,10 @@ class TimerNotifier(private val context: Context) {
         compat.notify(id, notification)
     }
 
-    private fun label(state: StoredTimerState): String = "${TimeUnit.MILLISECONDS.toMinutes(state.totalMs)} min timer"
+    private fun label(state: StoredTimerState): String {
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(state.totalMs).toInt()
+        return context.resources.getQuantityString(R.plurals.dock_timer_length, minutes, minutes)
+    }
 
     companion object {
         const val RUNNING_CHANNEL = "timer_running"

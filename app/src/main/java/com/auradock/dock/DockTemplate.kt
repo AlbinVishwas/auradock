@@ -1,15 +1,18 @@
 package com.auradock.dock
 
+import androidx.annotation.StringRes
+import com.auradock.R
+
 /** The dock looks V1 offers. No customization: the user just picks one. */
-enum class DockTemplate(val label: String, val description: String, val shows: String, val bestFor: String) {
-    BOLD("Bold", "A giant two-tone clock. Nothing else.", "Time, one message line", "Reading across the room"),
-    DIGITAL("Digital", "Tall digits in blue, with the date, temperature and next alarm beside them.", "Time, date, temperature, next alarm", "The bedside"),
-    ANALOG("Analog", "A full-height dial with a sweeping second hand.", "Time on a dial", "A calm desk"),
-    SOLAR("Solar", "A soft gradient that follows the sun where you are.", "Time, sun or moon", "Feeling the time of day"),
-    CLASSIC("Classic", "A huge date, with your city, the temperature and the high and low.", "Date, city, temperature", "A glance at the day"),
-    FOCUS("Focus", "Giant digits, your next event and top task.", "Time, next event, top task", "Working at a desk"),
-    WORLD("World", "A dotted map with day and night, and your time.", "Time, map, up to two more cities", "Keeping in touch across time zones"),
-    SPLIT("Split", "Two halves, each its own stack of widgets.", "Dial, month, weather, tasks and more", "Making the dock your own");
+enum class DockTemplate(val label: String, @StringRes val description: Int, val shows: String, val bestFor: String) {
+    BOLD("Bold", R.string.tmpl_desc_bold, "Time, one message line", "Reading across the room"),
+    DIGITAL("Digital", R.string.tmpl_desc_digital, "Time, date, temperature, next alarm", "The bedside"),
+    ANALOG("Analog", R.string.tmpl_desc_analog, "Time on a dial", "A calm desk"),
+    SOLAR("Solar", R.string.tmpl_desc_solar, "Time, sun or moon", "Feeling the time of day"),
+    CLASSIC("Classic", R.string.tmpl_desc_classic, "Date, city, temperature", "A glance at the day"),
+    FOCUS("Focus", R.string.tmpl_desc_focus, "Time, next event, top task", "Working at a desk"),
+    WORLD("World", R.string.tmpl_desc_world, "Time, map, up to two more cities", "Keeping in touch across time zones"),
+    SPLIT("Split", R.string.tmpl_desc_split, "Dial, month, weather, tasks and more", "Making the dock your own");
 
     /** Shows weather, or the sun and the city where you are. */
     val usesLocation: Boolean get() = this != BOLD && this != ANALOG

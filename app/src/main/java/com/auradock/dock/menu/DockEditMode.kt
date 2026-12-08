@@ -1,5 +1,8 @@
 package com.auradock.dock.menu
 
+import androidx.annotation.StringRes
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.foundation.background
@@ -191,7 +194,7 @@ fun DockEditOverlay(
         val band = maxHeight * ((1f - AuraDockMotion.EditScale) / 2f)
         // Every clock face takes an accent (StandBy Build 2); Split keeps its own tones.
         val showDots = palette != null && !state.photos && FaceAccents.takesAccent(state.template)
-        // With the timer's presets up and only an inexact alarm possible, a one-line note sits under them (see [TIMER_INEXACT_NOTE]).
+        // With the timer's presets up and only an inexact alarm possible, a one-line note sits under them (R.string.dock_timer_inexact_note).
         val note = presets && onTimer != null && state.timerInexact
         val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight +
             (if (note) AuraDockLive.TimerNoteHeight else AuraDockSizes.none)
@@ -249,7 +252,7 @@ fun DockEditOverlay(
                     TimerPresetsMinutes.forEach { minutes -> PresetPill(text = "$minutes min", onClick = { if (open) onTimer(minutes) }) }
                     EditAction(text = "Back", onClick = { presets = false })
                 } else {
-                    state.actions.forEach { action -> EditAction(text = action.label(), onClick = { onAction(action) }) }
+                    state.actions.forEach { action -> EditAction(text = stringResource(action.labelRes()), onClick = { onAction(action) }) }
                     if (state.timer && onTimer != null) {
                         // A timer already on is shown, not replaced: Timer brings it full screen.
                         EditAction(text = "Timer", onClick = { if (state.timerRunning && onShowTimer != null) { if (open) onShowTimer() } else presets = true })
@@ -258,7 +261,7 @@ fun DockEditOverlay(
             }
             if (note) {
                 Text(
-                    text = TIMER_INEXACT_NOTE,
+                    text = stringResource(R.string.dock_timer_inexact_note),
                     style = AuraDockTypography.Caption,
                     color = AuraDockColors.EditAction,
                     maxLines = 1,
@@ -269,14 +272,12 @@ fun DockEditOverlay(
     }
 }
 
-/** Shown under the Timer presets (edit mode and the dashboard's sheet) when Android will not let the alarm be exact: it can ring a few minutes late. */
-const val TIMER_INEXACT_NOTE = "May ring a little late"
-
-internal fun DockMenuAction.label(): String = when (this) {
-    DockMenuAction.EXIT -> "Exit dock"
-    DockMenuAction.START_FOCUS -> "Start focus"
-    DockMenuAction.UNDO_FOCUS -> "End focus"
-    DockMenuAction.EDIT_WIDGETS -> "Edit widgets"
+@StringRes
+internal fun DockMenuAction.labelRes(): Int = when (this) {
+    DockMenuAction.EXIT -> R.string.dock_action_exit
+    DockMenuAction.START_FOCUS -> R.string.dock_action_start_focus
+    DockMenuAction.UNDO_FOCUS -> R.string.dock_end_focus
+    DockMenuAction.EDIT_WIDGETS -> R.string.dock_action_edit_widgets
 }
 
 /** Cancel or Done: a fully round [AuraDockSizes.smallPill] pill in [AuraDockColors.EditPill] with near-white text, in a 48 dp touch target. */

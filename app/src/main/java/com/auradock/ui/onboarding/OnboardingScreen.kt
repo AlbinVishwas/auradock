@@ -1,5 +1,6 @@
 package com.auradock.ui.onboarding
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.border
@@ -251,10 +252,10 @@ private fun Notifications() {
     Box(Modifier.size(AuraDockUiDims.HeroCircle).glass(CircleShape), contentAlignment = Alignment.Center) {
         Icon(Icons.Outlined.Notifications, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.HeroIcon))
     }
-    Heading("Stay in the loop.")
+    Heading(stringResource(R.string.onb_reminder_title))
     GlassCard(Modifier.fillMaxWidth()) {
         Text(
-            "For reminders and your timer.",
+            stringResource(R.string.onb_reminder_line),
             style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
     }

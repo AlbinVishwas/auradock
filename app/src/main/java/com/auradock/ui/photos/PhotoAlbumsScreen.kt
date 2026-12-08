@@ -1,5 +1,8 @@
 package com.auradock.ui.photos
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +69,7 @@ private sealed interface AlbumSheet {
 
 /**
  * The albums screen (Settings, Photos): the albums that the dock's Photos page swipes through. Add photos to one with the system photo picker, rename
- * it, delete it, make a new one, and the "Show photo places" switch. Stateless apart from which sheet is open.
+ * it, delete it, make a new one, and the "Show locations" switch. Stateless apart from which sheet is open.
  */
 @Composable
 fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, modifier: Modifier = Modifier) {
@@ -89,8 +92,8 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
                 }
             }
             SettingsCard {
-                ListRow(label = "Show photo places", checked = state.showPlaces, onCheckedChange = actions.onShowPlaces)
-                Explain("Uses your phone's location service. AuraDock sends nothing.")
+                ListRow(label = stringResource(R.string.tmpl_show_locations), checked = state.showPlaces, onCheckedChange = actions.onShowPlaces)
+                Explain(stringResource(R.string.tmpl_show_locations_note))
             }
         }
         when (val open = sheet) {
@@ -100,7 +103,7 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
             is AlbumSheet.Delete -> GlassSheet(onDismiss = { sheet = null }) {
                 Text(text = "Delete \"${open.name}\"?", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
                 Text(
-                    text = "Its photos are removed from AuraDock. The originals in your gallery are not touched.",
+                    text = stringResource(R.string.tmpl_delete_album_note),
                     style = AuraDockUiType.Body,
                     color = AuraDockUi.TextSecondary
                 )
@@ -116,7 +119,7 @@ private fun AlbumRow(album: PhotoAlbum, onAdd: () -> Unit, onRename: () -> Unit,
     ListRow(
         label = album.name,
         modifier = Modifier.testTag(ALBUM_ROW_TAG),
-        detail = if (album.photos.size == 1) "1 photo" else "${album.photos.size} photos",
+        detail = pluralStringResource(R.plurals.tmpl_photo_count, album.photos.size, album.photos.size),
         divider = true,
         trailing = {
             Row {

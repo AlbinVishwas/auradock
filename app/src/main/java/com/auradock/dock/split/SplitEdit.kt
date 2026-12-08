@@ -40,11 +40,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockAppWidget
 import com.auradock.ui.theme.AuraDockSmart
@@ -162,7 +164,7 @@ fun SplitEditPanel(
                     WidgetThumb(kind, env, AuraDockSplit.EditThumbWidth, AuraDockSplit.EditThumbHeight, AuraDockSplit.EditThumbScale, 10.dp)
                     Column(Modifier.weight(1f)) {
                         Text(if (kind == WidgetKind.APP_WIDGET) appLabel ?: kind.label else kind.label, style = AuraDockTypography.SplitEditRow, color = AuraDockColors.DockText, maxLines = 1)
-                        Text(if (kind == showingNow) "Showing now" else kind.blurb, style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.DockLabel, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
+                        Text(if (kind == showingNow) "Showing now" else stringResource(kind.blurb), style = AuraDockTypography.SplitEditRowSub, color = AuraDockColors.DockLabel, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
                     }
                     Box(
                         Modifier.size(AuraDockSplit.EditBadge).clip(CircleShape).background(AuraDockColors.Accent)
@@ -229,10 +231,10 @@ fun SplitAddSheet(
                     .padding(start = AuraDockSpacing.lg, end = AuraDockSpacing.lg, top = AuraDockSpacing.smd)
             ) {
                 Box(Modifier.align(Alignment.CenterHorizontally).size(AuraDockSizes.handleWidth, AuraDockSizes.handleHeight).clip(CircleShape).background(AuraDockColors.SheetHandle))
-                Row(Modifier.padding(vertical = AuraDockSpacing.smd), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm), verticalAlignment = Alignment.Bottom) {
-                    Text("Add widget", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-                    Text("to the $sideName stack", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
-                }
+                Text(
+                    stringResource(if (sideName == "left") R.string.tmpl_add_to_left else R.string.tmpl_add_to_right),
+                    style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.padding(vertical = AuraDockSpacing.smd)
+                )
                 // Two columns of sections, each scrolling on its own.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
                     listOf(listOf(WidgetGroup.TIME, WidgetGroup.DATE), listOf(WidgetGroup.APP, WidgetGroup.INFO)).forEach { groups ->

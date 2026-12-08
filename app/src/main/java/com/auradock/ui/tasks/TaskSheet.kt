@@ -1,5 +1,7 @@
 package com.auradock.ui.tasks
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
@@ -122,7 +124,7 @@ fun TaskSheet(
 
         if (!hasTime) {
             // The keyboard goes, so the wheel has room.
-            ListRow(label = "Time", icon = Icons.Outlined.Schedule, value = "Optional", onClick = { keyboard.clearFocus(); hasTime = true })
+            ListRow(label = "Time", icon = Icons.Outlined.Schedule, value = stringResource(R.string.home_time_none), onClick = { keyboard.clearFocus(); hasTime = true })
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -133,11 +135,11 @@ fun TaskSheet(
                 if (!exactAlarmsAllowed) {
                     // Without the exact-alarm permission Android may deliver the reminder a few minutes late.
                     Text(
-                        text = "May be late. Allow exact alarms.",
+                        text = stringResource(R.string.home_reminders_late),
                         style = AuraDockUiType.Body,
                         color = AuraDockUi.TextSecondary
                     )
-                    SecondaryButton(text = "Allow exact alarms", onClick = onAllowExactAlarms)
+                    SecondaryButton(text = stringResource(R.string.home_turn_on), onClick = onAllowExactAlarms)
                 }
             }
         }

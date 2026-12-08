@@ -1,5 +1,9 @@
 package com.auradock.ui.focus
 
+import android.content.res.Resources
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.components.textScrim
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -57,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import com.auradock.Features
 import com.auradock.dock.live.TimerPresetsMinutes
-import com.auradock.dock.menu.TIMER_INEXACT_NOTE
 import com.auradock.focus.FocusSessionMinutes
 import com.auradock.focus.MAX_FOCUS_HOURS
 import com.auradock.focus.vip.Vip
@@ -183,8 +186,8 @@ private fun FocusPage(
                     }
                 }
                 PeopleCard(state, actions, onOpenSettings, onChooseApps)
-                if (running) PrimaryButton("Open session", onOpenSession)
-                else PrimaryButton("Start focus", { actions.onStartFocus(minutes) })
+                if (running) PrimaryButton(stringResource(R.string.focus_view_session), onOpenSession)
+                else PrimaryButton(stringResource(R.string.focus_start), { actions.onStartFocus(minutes) })
                 PermissionRows(
                     listOf(SetupPermission.DND_ACCESS, SetupPermission.CONTACTS, SetupPermission.NOTIFICATION_ACCESS).filter { it in state.refused },
                     actions.onTurnOn
@@ -228,7 +231,7 @@ private fun CustomLengthSheet(minutes: Int, onSet: (Int) -> Unit, onDismiss: () 
     GlassSheet(onDismiss = onDismiss) {
         Text("Custom length", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
         DurationWheel(minutes, MAX_FOCUS_HOURS, onChange = { picked = it })
-        PrimaryButton("Set length", { onSet(picked.coerceAtMost(MAX_FOCUS_HOURS * 60)) }, enabled = picked > 0)
+        PrimaryButton(stringResource(R.string.focus_custom_done), { onSet(picked.coerceAtMost(MAX_FOCUS_HOURS * 60)) }, enabled = picked > 0)
     }
 }
 
@@ -240,19 +243,19 @@ private fun PeopleCard(state: FocusSettingsUiState, actions: FocusSettingsAction
     GlassCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
             Text("Who can reach you", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-            if (vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet.")
+            if (vips.isEmpty()) EmptyState(Icons.Outlined.People, stringResource(R.string.focus_vips_empty))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
                 vips.forEach { vip ->
                     val name = vip.name.ifBlank { "Contact" }
                     PersonCircle(name, onOpenSettings) { Text(name.take(1).uppercase(), style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary) }
                 }
-                if (canAddVip(vips)) PersonCircle("Add a person", actions.vip.onAdd) {
+                if (canAddVip(vips)) PersonCircle(stringResource(R.string.focus_add_person), actions.vip.onAdd) {
                     Icon(Icons.Outlined.Add, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.Icon))
                 }
             }
             // Calls only ring through once that switch is on: say so rather than promise it.
             if (vips.isNotEmpty() && !state.vip.ringThrough) {
-                Text("Turn on ring-through in Focus settings so their calls ring.", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                Text(stringResource(R.string.focus_ring_off, stringResource(R.string.focus_vip_switch)), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
             }
             ListRow(
                 label = "Allowed apps",
@@ -279,7 +282,7 @@ private fun PersonCircle(label: String, onClick: () -> Unit, content: @Composabl
 private fun TimerPane(state: FocusSettingsUiState, actions: FocusSettingsActions, minutes: Int, onMinutes: (Int) -> Unit) {
     if (state.timerRunning) {
         GlassCard(Modifier.fillMaxWidth()) {
-            Text("A timer is on.", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Text(stringResource(R.string.focus_timer_running), style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
         }
         PrimaryButton("Show timer", actions.onShowTimer)
     } else {
@@ -293,7 +296,7 @@ private fun TimerPane(state: FocusSettingsUiState, actions: FocusSettingsActions
         }
         PrimaryButton("Start timer", { actions.onStartTimer(minutes) }, enabled = minutes > 0)
     }
-    if (!state.exactAlarmsAllowed) Quiet(TIMER_INEXACT_NOTE)
+    if (!state.exactAlarmsAllowed) Quiet(stringResource(R.string.dock_timer_inexact_note))
     // Notifications can be refused while exact alarms are allowed, so the rows do not depend on the note above.
     PermissionRows(listOf(SetupPermission.EXACT_ALARMS, SetupPermission.POST_NOTIFICATIONS).filter { it in state.refused }, actions.onTurnOn)
 }
@@ -329,8 +332,7 @@ private fun SessionView(state: FocusSettingsUiState, left: Long, onBack: () -> U
             RoundButton(Icons.Outlined.MoreHoriz, "Focus settings", onMore)
         }
         Column(Modifier.align(Alignment.Start).textScrim()) {
-            Text("Deep work", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
-            Text("You're doing great.", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+            Text(stringResource(R.string.focus_session_title), style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
         }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Ring(AuraDockUiDims.SessionRing, (left.toFloat() / (total * 60_000L)).coerceIn(0f, 1f)) {
@@ -340,11 +342,11 @@ private fun SessionView(state: FocusSettingsUiState, left: Long, onBack: () -> U
         }
         GlassCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
-                AllowedRow(state.vip.vips, state.pickedApps.size)
+                if (state.vip.vips.isNotEmpty() || state.pickedApps.isNotEmpty()) AllowedRow(state.vip.vips, state.pickedApps.size)
                 Box(
                     modifier = Modifier.fillMaxWidth().heightIn(min = AuraDockUiDims.ButtonHeight).glass(CircleShape).clickable(role = Role.Button, onClick = onEnd),
                     contentAlignment = Alignment.Center
-                ) { Text("End focus", style = AuraDockUiType.CardTitle, color = AuraDockUi.Error) }
+                ) { Text(stringResource(R.string.focus_end), style = AuraDockUiType.CardTitle, color = AuraDockUi.Error) }
             }
         }
     }
@@ -357,7 +359,8 @@ private const val MAX_SHOWN_PEOPLE = 3
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AllowedRow(vips: List<Vip>, apps: Int) {
-    val spoken = allowedLine(vips.size, apps)
+    // Only called with someone or something allowed, so there is always a line.
+    val spoken = allowedLine(LocalContext.current.resources, vips.size, apps).orEmpty()
     Column(
         modifier = Modifier.fillMaxWidth().heightIn(min = AuraDockUiDims.ButtonHeight).glass(RoundedCornerShape(AuraDockUi.FrostedRadius))
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.sm)
@@ -375,12 +378,11 @@ private fun AllowedRow(vips: List<Vip>, apps: Int) {
             if (vips.isEmpty()) {
                 Text(spoken, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
             } else {
-                Text("Allowed:", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
                 vips.take(MAX_SHOWN_PEOPLE).forEach { AllowedCircle(it.name.ifBlank { "Contact" }.take(1).uppercase()) }
                 if (vips.size > MAX_SHOWN_PEOPLE) AllowedCircle("+${vips.size - MAX_SHOWN_PEOPLE}")
             }
         }
-        if (vips.isNotEmpty()) Text("Apps · $apps", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, maxLines = 1)
+        if (vips.isNotEmpty()) Text(spoken, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center)
     }
 }
 
@@ -391,9 +393,18 @@ private fun AllowedCircle(text: String) {
     }
 }
 
-/** "Allowed: 2 people · 3 apps". */
-fun allowedLine(people: Int, apps: Int): String =
-    "Allowed: $people ${if (people == 1) "person" else "people"} · $apps ${if (apps == 1) "app" else "apps"}"
+/** "2 people and 3 apps allowed". A part with nothing in it is left out; null when nothing is allowed. */
+fun allowedLine(resources: Resources, people: Int, apps: Int): String? {
+    val parts = listOfNotNull(
+        if (people > 0) resources.getQuantityString(R.plurals.focus_allowed_people, people, people) else null,
+        if (apps > 0) resources.getQuantityString(R.plurals.focus_allowed_apps, apps, apps) else null
+    )
+    return when (parts.size) {
+        0 -> null
+        1 -> resources.getString(R.string.focus_allowed_single, parts[0])
+        else -> resources.getString(R.string.focus_allowed_both, parts[0], parts[1])
+    }
+}
 
 @Composable
 private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit) {

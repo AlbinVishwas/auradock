@@ -1,5 +1,6 @@
 package com.auradock.ui.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
 import com.auradock.ui.theme.AuraDockUiType
 import com.auradock.ui.theme.AuraDockUiDims
 import androidx.compose.ui.graphics.SolidColor
@@ -97,7 +98,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 
 /** The quiet pill: `#2E2E2E`, for the actions that are not the one main thing on the screen. */
 @Composable
-fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     Box(
         modifier = modifier
             .defaultMinSize(minHeight = AuraDockSizes.touchTarget)
@@ -112,7 +113,10 @@ fun QuietPill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) 
                 .padding(horizontal = AuraDockSpacing.md),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = text, style = AuraDockTypography.Caption, color = AuraDockUi.TextPrimary, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+                if (icon != null) Icon(icon, contentDescription = null, tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.badgeIcon))
+                Text(text = text, style = AuraDockTypography.Caption, color = AuraDockUi.TextPrimary, maxLines = 1)
+            }
         }
     }
 }
@@ -265,7 +269,7 @@ private fun ControlsPreview() {
     AuraDockTheme {
         Column(Modifier.background(AuraDockColors.Background).padding(AuraDockSpacing.mdl), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
             PrimaryButton("Dock now", {})
-            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) { QuietPill("Allow", {}); SecondaryButton("Skip for now", {}) }
+            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) { QuietPill("Allow", {}); SecondaryButton("Skip", {}) }
             Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd), verticalAlignment = Alignment.CenterVertically) {
                 AuraSwitch(true, {}); AuraSwitch(false, {}); AuraCheckbox(true); AuraCheckbox(false); AuraCheckbox(false, dimmed = true); Badge("In use")
             }

@@ -1,5 +1,8 @@
 package com.auradock.ui.screens.dashboard
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import com.auradock.sessions.SessionSummary
 import com.auradock.sessions.formatFocusTime
-import com.auradock.sessions.tasksDoneLabel
 import com.auradock.ui.components.BlurIn
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockMotion
@@ -51,9 +53,9 @@ import kotlinx.coroutines.delay
 
 /**
  * What a focus session came to, shown for three seconds when the dock closes (tap to close it sooner): how long, how many
- * tasks were ticked off, how many notifications were held. It settles in with blur to focus. Counts only, never content.
+ * tasks were ticked off, how many notifications were silenced. It settles in with blur to focus. Counts only, never content.
  *
- * After an evening session ([offerShutdown]) the card gains a second step instead of going away: "Tomorrow's top task?", which
+ * After an evening session ([offerShutdown]) the card gains a second step instead of going away: "What's first tomorrow?", which
  * stays until it is saved or skipped. Tapping the first step then moves on to it at once.
  */
 @Composable
@@ -96,11 +98,11 @@ fun UndockSummaryCard(
                     modifier = Modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, role = Role.Button, onClick = ::next),
                     verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
                 ) {
-                    Text(text = "Focus session", style = AuraDockTypography.Caption, color = AuraDockUi.TextTertiary)
+                    Text(text = stringResource(R.string.home_session_title), style = AuraDockTypography.Caption, color = AuraDockUi.TextTertiary)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
-                        Stat(formatFocusTime(summary.durationMs), "focused", Modifier.weight(1.4f))
-                        Stat(summary.tasksCompleted.toString(), tasksDoneLabel(summary.tasksCompleted), Modifier.weight(1f))
-                        Stat(summary.counts.held.toString(), "held", Modifier.weight(1f))
+                        Stat(formatFocusTime(summary.durationMs), stringResource(R.string.home_session_focused), Modifier.weight(1.4f))
+                        Stat(summary.tasksCompleted.toString(), pluralStringResource(R.plurals.home_tasks_done, summary.tasksCompleted), Modifier.weight(1f))
+                        Stat(summary.counts.held.toString(), stringResource(R.string.home_session_silenced), Modifier.weight(1f))
                     }
                 }
             } else {
@@ -112,7 +114,7 @@ fun UndockSummaryCard(
 
 private enum class UndockStep { SUMMARY, TOMORROW }
 
-/** "Tomorrow's top task?": a text field, a time chip (no time unless chosen) and Save / Skip. Saving makes a task for tomorrow. */
+/** "What's first tomorrow?": a text field, a time chip (no time unless chosen) and Save / Skip. Saving makes a task for tomorrow. */
 @Composable
 private fun TomorrowStep(nowMillis: Long, onSave: (title: String, dueAt: Long?) -> Unit, onSkip: () -> Unit) {
     val context = LocalContext.current
@@ -129,8 +131,8 @@ private fun TomorrowStep(nowMillis: Long, onSave: (title: String, dueAt: Long?) 
         Unit
     }
 
-    Text(text = "Tomorrow's top task?", style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
-    GlassTextField(value = title, onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it }, hint = "One task", onDone = { save() })
+    Text(text = stringResource(R.string.home_tomorrow_question), style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
+    GlassTextField(value = title, onValueChange = { if (it.length <= MAX_TITLE_LENGTH) title = it }, hint = stringResource(R.string.home_tomorrow_hint), onDone = { save() })
     TimeChip(
         label = if (hasTime) formatChipTime(hour, minute, is24Hour) else "No time",
         active = hasTime,

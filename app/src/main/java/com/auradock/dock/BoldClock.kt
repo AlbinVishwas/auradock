@@ -1,5 +1,8 @@
 package com.auradock.dock
 
+import com.auradock.R
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.stringResource
 import android.graphics.Paint as NativePaint
 import android.graphics.LinearGradient
 import android.graphics.Matrix
@@ -270,8 +273,8 @@ private fun FloatAlarm(alarm: String?, palette: BoldPalette, modifier: Modifier)
         modifier = modifier
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockBold.StripIconGap)) {
-            Icon(Icons.Rounded.Alarm, contentDescription = "Next alarm", tint = palette.tone(0), modifier = Modifier.size(AuraDockDigital.FloatAlarmIcon))
-            Text(text = shown.orEmpty(), color = palette.tone(0), style = AuraDockTypography.FloatAlarm, maxLines = 1)
+            Icon(Icons.Rounded.Alarm, contentDescription = shown?.let { stringResource(R.string.dock_alarm_time, it) }, tint = palette.tone(0), modifier = Modifier.size(AuraDockDigital.FloatAlarmIcon))
+            Text(text = shown.orEmpty(), color = palette.tone(0), style = AuraDockTypography.FloatAlarm, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

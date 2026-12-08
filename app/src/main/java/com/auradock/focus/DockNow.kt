@@ -1,7 +1,12 @@
 package com.auradock.focus
 
-/** "When I dock" (0.4.4): what the Dock now button does when no focus session is running. */
-enum class WhenIDock(val label: String) { ASK("Ask"), ALWAYS_FOCUS("Always focus"), JUST_DOCK("Just dock") }
+import androidx.annotation.StringRes
+import com.auradock.R
+
+/** "Focus when docked" (0.4.4): what the Dock now button does when no focus session is running. The names are what is saved. */
+enum class WhenIDock(@StringRes val labelRes: Int) {
+    ASK(R.string.focus_when_docked_ask), ALWAYS_FOCUS(R.string.focus_when_docked_always), JUST_DOCK(R.string.focus_when_docked_never)
+}
 
 /**
  * The one setting since 0.4.5, from the two before it. A choice of "Always focus" or "Just dock" is kept. Otherwise it is "Always focus" only

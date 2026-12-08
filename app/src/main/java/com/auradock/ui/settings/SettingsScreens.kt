@@ -1,5 +1,7 @@
 package com.auradock.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -75,7 +77,7 @@ fun Explain(text: String) {
     Text(text, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, modifier = Modifier.padding(bottom = AuraDockSpacing.sm))
 }
 
-/** The Settings tab. [setupStatus] is how many permissions are allowed, "6 of 7". */
+/** The Settings tab. [setupStatus] is how many permissions are allowed, "6 of 7 allowed". */
 @Composable
 fun SettingsScreen(setupStatus: String, onOpen: (SettingsEntry) -> Unit, modifier: Modifier = Modifier) {
     SettingsPage("Settings", modifier, back = false) {
@@ -87,7 +89,7 @@ fun SettingsScreen(setupStatus: String, onOpen: (SettingsEntry) -> Unit, modifie
             ListRow("About", icon = Icons.Outlined.Info, onClick = { onOpen(SettingsEntry.ABOUT) }, divider = true)
         }
         SettingsCard {
-            ListRow("Setup and permissions", icon = Icons.Outlined.Shield, value = setupStatus, onClick = { onOpen(SettingsEntry.SETUP) })
+            ListRow(stringResource(R.string.focus_settings_permissions), icon = Icons.Outlined.Shield, value = setupStatus, onClick = { onOpen(SettingsEntry.SETUP) })
         }
     }
 }
@@ -118,18 +120,19 @@ fun DockSettingsScreen(
     SettingsPage("Dock", modifier) {
         NightModeCard(state.nightMode, actions.onNightMode)
         SettingsCard {
-            ListRow("Open Now playing when music starts", checked = state.nowPlayingAutoOpen, onCheckedChange = actions.onToggleNowPlayingAutoOpen)
-            Explain("Shows the song full screen when music starts.")
+            ListRow(stringResource(R.string.focus_show_now_playing), checked = state.nowPlayingAutoOpen, onCheckedChange = actions.onToggleNowPlayingAutoOpen)
         }
         SettingsCard {
             ListRow(
-                "Screensaver test",
+                stringResource(R.string.focus_screensaver),
                 value = if (screensaverTest.appeared) null else "Fix",
-                detail = when {
-                    screensaverTest.appeared -> "Appeared on its own"
-                    screensaverTest.selected -> "Waiting for it"
-                    else -> "Not set up"
-                },
+                detail = stringResource(
+                    when {
+                        screensaverTest.appeared -> R.string.focus_screensaver_working
+                        screensaverTest.selected -> R.string.focus_screensaver_waiting
+                        else -> R.string.focus_screensaver_not_set_up
+                    }
+                ),
                 onClick = onOpenScreensaverTest
             )
             if (weather != null) {
@@ -168,10 +171,10 @@ fun AboutScreen(state: AboutUiState, actions: AboutActions, modifier: Modifier =
         SettingsCard {
             // Crash and performance data to Sentry, never anything personal. Off closes it at once.
             ListRow("Share crash reports", checked = state.shareCrashReports, onCheckedChange = actions.onShareCrashReports)
-            Explain("Sends crash and performance data with no personal content.")
+            Explain(stringResource(R.string.focus_crash_reports_about))
             // Anonymous counts of how the app is used. Off calls PostHog.optOut() at once.
             ListRow("Share usage analytics", checked = state.shareAnalytics, onCheckedChange = actions.onShareAnalytics, divider = true)
-            Explain("Anonymous usage counts. Never your content.")
+            Explain(stringResource(R.string.focus_analytics_about))
         }
         SettingsCard {
             ListRow("Replay onboarding", onClick = actions.onReplayOnboarding, divider = true)
@@ -180,7 +183,7 @@ fun AboutScreen(state: AboutUiState, actions: AboutActions, modifier: Modifier =
         if (state.version.isNotEmpty()) {
             var taps by remember { mutableIntStateOf(0) }
             Text(
-                text = "AuraDock ${state.version}",
+                text = stringResource(R.string.focus_version, state.version),
                 style = AuraDockUiType.Body,
                 color = AuraDockUi.TextTertiary,
                 textAlign = TextAlign.Center,

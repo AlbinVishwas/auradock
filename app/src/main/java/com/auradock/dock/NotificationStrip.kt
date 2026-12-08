@@ -25,12 +25,12 @@ import com.auradock.ui.theme.AuraDockNotify
 import com.auradock.ui.theme.AuraDockSizes
 
 /**
- * "6 held · 2 through": how many notifications Do Not Disturb silenced during this session and how many reached the user (a
- * picked app, or someone Do Not Disturb lets through). Counts only, never what a notification said. Null when both are zero,
- * so a quiet session shows nothing.
+ * The counts behind "6 silenced · 2 allowed": how many notifications Do Not Disturb silenced during this session and how many reached the
+ * user (a picked app, or someone Do Not Disturb allows). Counts only, never what a notification said. Null when both are zero, so a quiet
+ * session shows nothing. The words are added by the caller (R.string.dock_strip_counts).
  */
-fun heldCaption(held: Int, through: Int): String? =
-    if (held <= 0 && through <= 0) null else "${held.coerceAtLeast(0)} held · ${through.coerceAtLeast(0)} through"
+fun heldCounts(held: Int, through: Int): Pair<Int, Int>? =
+    if (held <= 0 && through <= 0) null else held.coerceAtLeast(0) to through.coerceAtLeast(0)
 
 /** The apps whose chips the strip shows: newest first, one per app, the first [AuraDockNotify.MaxChips] (then a "+N" chip, see [stripOverflow]). */
 fun stripChips(items: List<NotificationItem>): List<String> =
@@ -42,7 +42,7 @@ fun stripOverflow(items: List<NotificationItem>): Int =
 
 /**
  * The notification strip along the bottom centre: one quiet row of overlapping app-icon chips (newest first, three, then "+N"), then the
- * held/through [caption] a step quieter. What a notification says is in the capsule that shows when it arrives. It draws nothing when there is nothing to say. It sits inside the dock
+ * counts [caption] a step quieter. What a notification says is in the capsule that shows when it arrives. It draws nothing when there is nothing to say. It sits inside the dock
  * content, so it drifts with it ([com.auradock.ui.components.BurnInProtection]) and no pixel stays lit. [onTap] (null: the row takes no
  * taps) opens the newest one's details; the dock passes it only when message text is allowed.
  */

@@ -1,5 +1,7 @@
 package com.auradock.ui.screens
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockUiDims
 import com.auradock.ui.theme.AuraDockUiType
@@ -101,7 +103,7 @@ fun TemplateGalleryScreen(
                     Text(text = shown.label, color = AuraDockUi.TextPrimary, style = AuraDockUiType.CardTitle)
                     if (shown == DockTemplate.default) Badge("Default")
                 }
-                Text(text = shown.description, color = AuraDockUi.TextSecondary, style = AuraDockUiType.Body)
+                Text(text = stringResource(shown.description), color = AuraDockUi.TextSecondary, style = AuraDockUiType.Body)
                 Text(
                     text = "${pagerState.currentPage + 1} of ${templates.size} · ${templates.joinToString { it.label }}",
                     color = AuraDockUi.TextTertiary,
@@ -116,7 +118,7 @@ fun TemplateGalleryScreen(
         ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { footer() }
             PrimaryButton(
-                text = "Use this dock",
+                text = stringResource(R.string.tmpl_use_template),
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onApply(shown)

@@ -1,5 +1,7 @@
 package com.auradock.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
@@ -42,7 +44,7 @@ fun SurveyHost() {
                 verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
             ) {
                 Text(text = survey.question, style = AuraDockTypography.SheetTitle, color = AuraDockUi.TextPrimary)
-                GlassTextField(value = text, onValueChange = { text = it }, hint = "Anything at all", onDone = {})
+                GlassTextField(value = text, onValueChange = { text = it }, hint = stringResource(R.string.home_survey_hint), onDone = {})
                 PrimaryButton(
                     text = survey.buttonText,
                     enabled = text.isNotBlank(),

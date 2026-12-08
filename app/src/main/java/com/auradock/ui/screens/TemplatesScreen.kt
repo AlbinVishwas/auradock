@@ -48,11 +48,13 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import com.auradock.R
 import com.auradock.dock.DockContent
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.DockUiState
@@ -121,7 +123,8 @@ fun TemplatesScreen(
     // The grid's previews are still pictures to the minute, so a ticking clock does not redraw every card.
     val minute = state.dockState.timeMillis - state.dockState.timeMillis % MINUTE_MILLIS
     val still = remember(state.dockState.copy(timeMillis = minute)) { state.dockState.copy(timeMillis = minute) }
-    val pages = gridPages(state.templates, state.comingSoon, filter, query)
+    val resources = LocalContext.current.resources
+    val pages = gridPages(state.templates, state.comingSoon, filter, query) { resources.getString(it) }
     val focus = LocalFocusManager.current
 
     Column(modifier = modifier.fillMaxSize().padding(top = fromScreenTop(AuraDockUiDims.SectionGap))) {
@@ -142,9 +145,9 @@ fun TemplatesScreen(
         if (pages.isEmpty()) {
             GlassCard(Modifier.fillMaxWidth().padding(horizontal = AuraDockUiDims.Margin, vertical = AuraDockSpacing.sm)) {
                 if (query.isBlank() && filter == TemplateFilter.PHOTOS) {
-                    EmptyState(Icons.Outlined.Image, "No photo template yet. Split can show a photo in a widget.")
+                    EmptyState(Icons.Outlined.Image, stringResource(R.string.tmpl_empty_photos))
                 } else {
-                    EmptyState(Icons.Outlined.SearchOff, "No templates match.")
+                    EmptyState(Icons.Outlined.SearchOff, stringResource(R.string.tmpl_empty_search))
                 }
             }
         } else {
@@ -201,11 +204,12 @@ internal fun DockPicture(template: DockTemplate, state: DockUiState, modifier: M
 
 @Composable
 private fun TemplateGridCard(template: DockTemplate, state: DockUiState, inUse: Boolean, onClick: () -> Unit) {
+    val line = stringResource(template.line)
     Box {
         GlassCard(Modifier.fillMaxWidth(), padding = AuraDockSpacing.hairline) {
             Column {
                 DockSnapshot(template, state, Modifier.clip(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius)))
-                CardText(template.label, template.line)
+                CardText(template.label, stringResource(template.line))
             }
         }
         if (inUse) {
@@ -219,7 +223,7 @@ private fun TemplateGridCard(template: DockTemplate, state: DockUiState, inUse: 
         // On top of the preview, so the dock under it never takes the tap.
         Box(Modifier.matchParentSize().clip(RoundedCornerShape(AuraDockUi.FrostedRadius)).clickable(role = Role.Button, onClickLabel = "Open", onClick = onClick)
             // It covers the card's words, so it says them.
-            .semantics { contentDescription = "${template.label}, ${template.line}" + if (inUse) ", in use" else "" })
+            .semantics { contentDescription = "${template.label}, $line" + if (inUse) ", in use" else "" })
     }
 }
 
@@ -232,7 +236,7 @@ private fun ComingSoonGridCard(card: ComingSoonTemplate, thanked: Boolean, onCli
     ) {
         Column {
             Box(Modifier.fillMaxWidth().aspectRatio(AuraDockUiDims.DockPreviewRatio), contentAlignment = Alignment.Center) { Badge("Coming soon") }
-            CardText(card.title, if (thanked) INTEREST_THANKS else card.description)
+            CardText(card.title, if (thanked) stringResource(R.string.tmpl_interest_thanks) else card.description)
         }
     }
 }
@@ -276,7 +280,7 @@ private fun TemplateDetail(
                     GlassCard(Modifier.fillMaxWidth(), padding = AuraDockSpacing.sm) {
                         DockPicture(template, state.dockState, Modifier.clip(RoundedCornerShape(AuraDockRadii.templateCard)))
                     }
-                    Text("LANDSCAPE PREVIEW", style = AuraDockUiType.Caption, color = AuraDockUi.TextSecondary)
+                    Text(stringResource(R.string.tmpl_preview_caption), style = AuraDockUiType.Caption, color = AuraDockUi.TextSecondary)
                 }
                 GlassCard(Modifier.fillMaxWidth()) {
                     Column(verticalArrangement = Arrangement.spacedBy(AuraDockUiDims.CardPadding)) {
@@ -285,11 +289,11 @@ private fun TemplateDetail(
                                 Text(template.label, style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
                                 if (template == state.selected) Badge("In use", checked = true)
                             }
-                            Text(template.description, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                            Text(stringResource(template.description), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
                         }
                         if (FaceAccents.takesAccent(template)) {
                             Column {
-                                Text("Accent colour", style = AuraDockUiType.Body, color = AuraDockUi.TextPrimary)
+                                Text(stringResource(R.string.tmpl_colour), style = AuraDockUiType.Body, color = AuraDockUi.TextPrimary)
                                 // The same eleven accents as edit mode; a narrow phone scrolls the row.
                                 AccentDots(
                                     current = state.dockState.accents.of(template),
@@ -316,7 +320,7 @@ private fun TemplateDetail(
                         }
                         DockFacts(state)
                         PrimaryButton(
-                            text = "Use this template",
+                            text = stringResource(R.string.tmpl_use_template),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onApply(template)

@@ -1,0 +1,29 @@
+<resources>
+    <!-- Clock faces -->
+    <string name="dock_alarm_time">Alarm %1$s</string>
+
+    <!-- Lines, captions and the notification strip -->
+    <string name="dock_resume_label">Resume:</string>
+    <string name="dock_hint_options">Touch and hold for options.</string>
+    <string name="dock_focus_ended">Focus ended</string>
+    <string name="dock_session_minutes">%1$d min focused</string>
+    <string name="dock_strip_counts">%1$d silenced · %2$d allowed</string>
+
+    <!-- Live activities -->
+    <string name="dock_end_focus">End Focus</string>
+    <string name="dock_remove_focus">Remove Focus from the dock</string>
+    <string name="dock_open_focus_session">Open Focus session</string>
+
+    <!-- Edit menu -->
+    <string name="dock_action_exit">Exit dock</string>
+    <string name="dock_action_start_focus">Start Focus</string>
+    <string name="dock_action_edit_widgets">Edit widgets</string>
+    <string name="dock_timer_inexact_note">May be a few minutes late</string>
+
+    <!-- Timer notifications -->
+    <string name="dock_timer_channel_description">Your running timer, so you can pause or cancel it</string>
+    <plurals name="dock_timer_length">
+        <item quantity="one">%1$d-minute timer</item>
+        <item quantity="other">%1$d-minute timer</item>
+    </plurals>
+</resources>

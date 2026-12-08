@@ -163,13 +163,13 @@ class DockGestureTest {
                 DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(hint = shown))
             }
         }
-        rule.onNodeWithText("Press and hold for options.").assertDoesNotExist()
+        rule.onNodeWithText("Touch and hold for options.").assertDoesNotExist()
         hint.value = true
         rule.waitForIdle()
-        rule.onNodeWithText("Press and hold for options.").assertExists()
+        rule.onNodeWithText("Touch and hold for options.").assertExists()
         hint.value = false
         rule.waitUntil(timeoutMillis = 3_000) {
-            rule.onAllNodesWithText("Press and hold for options.").fetchSemanticsNodes().isEmpty()
+            rule.onAllNodesWithText("Touch and hold for options.").fetchSemanticsNodes().isEmpty()
         }
     }
 
@@ -182,10 +182,10 @@ class DockGestureTest {
                 DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(focusOffNotice = shown))
             }
         }
-        rule.onNodeWithText("Focus off for this session").assertExists()
+        rule.onNodeWithText("Focus ended").assertExists()
         notice.value = false
         rule.waitUntil(timeoutMillis = 3_000) {
-            rule.onAllNodesWithText("Focus off for this session").fetchSemanticsNodes().isEmpty()
+            rule.onAllNodesWithText("Focus ended").fetchSemanticsNodes().isEmpty()
         }
     }
 }

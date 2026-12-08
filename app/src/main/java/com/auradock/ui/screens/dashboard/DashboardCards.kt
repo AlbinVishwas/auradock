@@ -1,5 +1,7 @@
 package com.auradock.ui.screens.dashboard
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -118,7 +120,7 @@ fun DockCard(
 fun upcomingEvents(events: List<CalendarEvent>, nowMillis: Long): List<CalendarEvent> =
     events.filter { !it.declined && (it.allDay || it.startTime >= nowMillis || it.endTime > nowMillis) }.sortedBy { it.startTime }.take(2)
 
-/** What the Today card says about tasks: the top open one, "All tasks done", or nothing. */
+/** What the Today card says about tasks: the top open one, "All done for today", or nothing. */
 enum class TaskLine { TOP, ALL_DONE, NONE }
 
 fun taskLine(tasks: List<TaskEntity>): TaskLine = when {
@@ -127,7 +129,7 @@ fun taskLine(tasks: List<TaskEntity>): TaskLine = when {
     else -> TaskLine.NONE
 }
 
-/** "Nothing planned today" only when the calendar is readable and empty and there are no tasks either. */
+/** "Nothing planned for today" only when the calendar is readable and empty and there are no tasks either. */
 fun nothingPlanned(calendarGranted: Boolean, events: List<CalendarEvent>?, tasks: List<TaskEntity>?, nowMillis: Long): Boolean =
     calendarGranted && events != null && tasks != null && upcomingEvents(events, nowMillis).isEmpty() && tasks.isEmpty()
 
@@ -161,7 +163,7 @@ fun TodayCard(
             val next = if (granted && events != null) upcomingEvents(events, nowMillis) else emptyList()
             val line = if (tasks != null) taskLine(tasks) else TaskLine.NONE
             if (!granted) {
-                EmptyState(Icons.Outlined.CalendarToday, "Connect your calendar to see what's next.", action = "Connect", onAction = onConnectCalendar)
+                EmptyState(Icons.Outlined.CalendarToday, stringResource(R.string.home_calendar_pitch), action = stringResource(R.string.home_connect_calendar), onAction = onConnectCalendar)
             }
             next.forEachIndexed { index, event ->
                 if (index > 0) RowLine()
@@ -170,10 +172,10 @@ fun TodayCard(
             if (next.isNotEmpty() && line != TaskLine.NONE || !granted && line != TaskLine.NONE) RowLine()
             when (line) {
                 TaskLine.TOP -> tasks?.firstOrNull { !it.done }?.let { top -> TopTaskRow(top, onToggle = { onToggleTask(top) }, onOpen = onSeeAll) }
-                TaskLine.ALL_DONE -> EmptyState(Icons.Outlined.CheckCircle, "All tasks done")
+                TaskLine.ALL_DONE -> EmptyState(Icons.Outlined.CheckCircle, stringResource(R.string.home_all_done_today))
                 TaskLine.NONE -> Unit
             }
-            if (nothingPlanned(granted, events, tasks, nowMillis)) EmptyState(Icons.Outlined.CalendarToday, "Nothing planned today")
+            if (nothingPlanned(granted, events, tasks, nowMillis)) EmptyState(Icons.Outlined.CalendarToday, stringResource(R.string.home_nothing_planned))
         }
     }
 }
@@ -200,12 +202,13 @@ private fun EventRow(title: String, time: String) {
 
 @Composable
 private fun TopTaskRow(task: TaskEntity, onToggle: () -> Unit, onOpen: () -> Unit) {
+    val markDone = stringResource(R.string.home_mark_done)
     Row(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
                 .size(AuraDockSizes.touchTarget)
                 .clickable(role = Role.Checkbox, onClick = onToggle)
-                .semantics { contentDescription = "Mark done" },
+                .semantics { contentDescription = markDone },
             contentAlignment = Alignment.CenterStart
         ) { Box(Modifier.size(AuraDockUiDims.TaskCircle).border(AuraDockUiDims.TaskCircleLine, AuraDockUi.TextSecondary, CircleShape)) }
         Text(

@@ -39,15 +39,14 @@ class ClockFacesRenderTest {
         show(DockTemplate.DIGITAL, DockUiState(now, nextAlarmMillis = alarm))
         val column = digitalColumn(now, null, alarm, use24Hour = false)
         rule.onNodeWithText("${column.weekday} ${column.day}").assertExists()
-        rule.onNodeWithContentDescription("Next alarm").assertExists()
-        rule.onNodeWithText(alarmTimeLabel(alarm, use24Hour = false)).assertExists()
+        rule.onNodeWithContentDescription("Alarm ${alarmTimeLabel(alarm, use24Hour = false)}").assertExists()
     }
 
     @Test fun `Digital hides the alarm line when no alarm is set`() {
         show(DockTemplate.DIGITAL, DockUiState(now))
         val column = digitalColumn(now, null, null, use24Hour = false)
         rule.onNodeWithText("${column.weekday} ${column.day}").assertExists()
-        rule.onNodeWithContentDescription("Next alarm").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Alarm ", substring = true).assertDoesNotExist()
     }
 
     @Test fun `Digital shows the temperature when there is weather`() {
@@ -58,12 +57,12 @@ class ClockFacesRenderTest {
 
     @Test fun `Bold floats the alarm within 12 hours`() {
         show(DockTemplate.BOLD, DockUiState(now, nextAlarmMillis = now + 8 * hour))
-        rule.onNodeWithContentDescription("Next alarm").assertExists()
+        rule.onNodeWithContentDescription("Alarm ", substring = true).assertExists()
     }
 
     @Test fun `Bold shows no alarm more than 12 hours away`() {
         show(DockTemplate.BOLD, DockUiState(now, nextAlarmMillis = now + 13 * hour))
-        rule.onNodeWithContentDescription("Next alarm").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Alarm ", substring = true).assertDoesNotExist()
     }
 
     @Test fun `Analog and Solar draw`() {

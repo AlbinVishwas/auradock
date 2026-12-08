@@ -1,5 +1,7 @@
 package com.auradock.dock.live
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -245,7 +247,7 @@ private fun LivePill(kind: LiveKind, timer: TimerSnapshot, clock: () -> Long, on
     val description: String
     when (kind) {
         LiveKind.TIMER -> { dot = AuraDockLive.TimerFill; description = "Open timer" }
-        LiveKind.FOCUS -> { dot = AuraDockLive.FocusFill; description = "Open focus session" }
+        LiveKind.FOCUS -> { dot = AuraDockLive.FocusFill; description = stringResource(R.string.dock_open_focus_session) }
         LiveKind.MUSIC -> { dot = AuraDockLive.MusicDot; description = "Open now playing" }
     }
     val timerText by rememberTimerText(timer, clock)

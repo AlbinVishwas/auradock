@@ -40,9 +40,9 @@ data class DockUiState(
     val world: WorldUiState = WorldUiState(),
     /** The Split dock: its two stacks and the days of this month with events. */
     val split: SplitUiState = SplitUiState(),
-    /** The one-time "Press and hold for options." hint is showing (first dock only). */
+    /** The one-time "Touch and hold for options." hint is showing (first dock only). */
     val hint: Boolean = false,
-    /** "Focus off for this session" is showing, for a few seconds after End focus. */
+    /** "Focus ended" is showing, for a few seconds after End focus. */
     val focusOffNotice: Boolean = false
 ) {
     /** The Bold clock's colourway: Bold's accent. */

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Focus tab -->
+    <string name="focus_view_session">View session</string>
+    <string name="focus_start">Start Focus</string>
+    <string name="focus_custom_done">Done</string>
+    <string name="focus_vips_empty">Add people who can call you during Focus.</string>
+    <string name="focus_add_person">Add person</string>
+    <string name="focus_ring_off">Their calls won\'t ring yet. Turn on \"%1$s\".</string>
+    <string name="focus_timer_running">Timer running</string>
+    <string name="focus_session_title">Focus</string>
+    <string name="focus_end">End Focus</string>
+    <plurals name="focus_allowed_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <plurals name="focus_allowed_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="focus_allowed_both">%1$s and %2$s allowed</string>
+    <string name="focus_allowed_single">%1$s allowed</string>
+
+    <!-- VIPs -->
+    <string name="focus_vip_title">VIPs</string>
+    <string name="focus_vip_about">Their calls ring during Focus. Messages stay silent.</string>
+    <string name="focus_vip_full">Remove one to add another</string>
+    <string name="focus_vip_switch">Let calls ring through</string>
+    <string name="focus_vip_switch_about">AuraDock adds them to Favourites while docked, and removes them after.</string>
+    <string name="focus_vip_leftover">Still in Favourites</string>
+    <string name="focus_vip_restore">Restore</string>
+    <plurals name="focus_vip_leftover_count">
+        <item quantity="one">%d contact is still in Favourites.</item>
+        <item quantity="other">%d contacts are still in Favourites.</item>
+    </plurals>
+    <string name="focus_vip_confirm_title">Let VIP calls ring through?</string>
+    <string name="focus_vip_confirm_body">While you\'re docked, AuraDock adds your VIPs to Favourites so their calls ring. Favourites can sync to your other devices. They\'re removed when you undock.</string>
+
+    <!-- Focus and Notifications settings -->
+    <string name="focus_when_docked">Focus when docked</string>
+    <string name="focus_when_docked_ask">Ask each time</string>
+    <string name="focus_when_docked_always">Always</string>
+    <string name="focus_when_docked_never">Never</string>
+    <string name="focus_apps_row">Apps</string>
+    <string name="focus_show_previews">Show previews</string>
+    <string name="focus_apps_loading">Loading…</string>
+    <string name="focus_apps_no_results">No results</string>
+
+    <!-- Settings, Dock and About -->
+    <string name="focus_settings_permissions">Permissions</string>
+    <string name="focus_settings_allowed_count">%1$d of %2$d allowed</string>
+    <string name="focus_show_now_playing">Show Now Playing</string>
+    <string name="focus_screensaver">Screensaver</string>
+    <string name="focus_screensaver_working">Working</string>
+    <string name="focus_screensaver_waiting">Waiting</string>
+    <string name="focus_screensaver_not_set_up">Not set up</string>
+    <string name="focus_crash_reports_about">Helps fix crashes. No personal content.</string>
+    <string name="focus_analytics_about">Helps improve AuraDock. Never your tasks or messages.</string>
+    <string name="focus_version">Version %1$s</string>
+
+    <!-- Focus notification -->
+    <string name="focus_channel_name">Focus</string>
+    <string name="focus_channel_description">Your running session, so you can end it anytime</string>
+    <string name="focus_notification_title">Focus on · %1$d min left</string>
+</resources>

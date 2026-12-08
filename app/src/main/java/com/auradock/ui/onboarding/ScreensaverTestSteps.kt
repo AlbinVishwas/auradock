@@ -1,5 +1,7 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import com.auradock.ui.components.glass
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.background
@@ -46,27 +48,26 @@ data class ScreensaverTestActions(
 )
 
 /** The label and action of the one pill under the steps: the first step still to do. Null once the test is done. */
-fun screensaverTestPill(state: ScreensaverTestUiState, actions: ScreensaverTestActions): Pair<String, () -> Unit>? =
+fun screensaverTestPill(state: ScreensaverTestUiState, actions: ScreensaverTestActions): Pair<Int, () -> Unit>? =
     when (nextScreensaverStep(state.selected, state.timeoutOk, state.appeared)) {
-        ScreensaverNext.CHOOSE -> "Choose AuraDock as screensaver" to actions.onChoose
-        ScreensaverNext.TIMEOUT -> "Set screen timeout" to actions.onSetTimeout
+        ScreensaverNext.CHOOSE -> R.string.onb_test_choose to actions.onChoose
+        ScreensaverNext.TIMEOUT -> R.string.onb_set_timeout to actions.onSetTimeout
         ScreensaverNext.WAIT, ScreensaverNext.DONE -> null
     }
 
 /**
  * The guided test, three steps: choose AuraDock as screensaver, set the screen timeout, then put the phone on the stand and wait.
- * The third step is done when the screensaver has really started by itself (reported by the dream). Used in the walkthrough and
- * on its own page from Setup.
+ * The third step is done when the screensaver has really started by itself (reported by the dream). Used on its own page.
  */
 @Composable
 fun ScreensaverTestSteps(state: ScreensaverTestUiState, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
-        TestStep(1, "Choose AuraDock as screensaver", null, state.selected)
-        TestStep(2, "Set screen timeout", "A minute or two is enough.", state.timeoutOk)
+        TestStep(1, stringResource(R.string.onb_test_choose), null, state.selected)
+        TestStep(2, stringResource(R.string.onb_set_timeout), stringResource(R.string.onb_test_timeout_hint), state.timeoutOk)
         if (state.appeared) {
-            TestStep(3, "AuraDock appeared on its own", null, true)
+            TestStep(3, stringResource(R.string.onb_test_appeared), null, true)
         } else {
-            TestStep(3, "Now put your phone on the stand and wait.", "Plugged in and sideways. It starts by itself, and the app tells you when it did.", false)
+            TestStep(3, stringResource(R.string.onb_test_wait), null, false)
         }
     }
 }
@@ -85,7 +86,7 @@ private fun TestStep(number: Int, title: String, detail: String?, done: Boolean)
             Modifier.size(AuraDockSizes.allowedCheck).clip(CircleShape).background(if (done) AuraDockUi.Accent else AuraDockUi.Hairline),
             contentAlignment = Alignment.Center
         ) {
-            if (done) Icon(Icons.Rounded.Check, contentDescription = "Done", tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
+            if (done) Icon(Icons.Rounded.Check, contentDescription = stringResource(R.string.onb_done), tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockSizes.allowedCheckIcon))
             else Text(text = number.toString(), style = AuraDockTypography.RowCaption, color = AuraDockUi.TextSecondary)
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -113,16 +114,8 @@ fun ScreensaverTestScreen(
         verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)
     ) {
         BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
-        Column(modifier = Modifier.padding(horizontal = AuraDockSpacing.sm)) {
-            Text(text = "Screensaver test", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
-            Text(
-                text = "AuraDock opens on its own when the phone is charging, sideways on a stand, and the screen times out.",
-                color = AuraDockUi.TextSecondary,
-                style = AuraDockTypography.Secondary,
-                modifier = Modifier.padding(top = AuraDockSpacing.smd)
-            )
-        }
+        Text(text = stringResource(R.string.onb_test_title), color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle, modifier = Modifier.padding(horizontal = AuraDockSpacing.sm))
         ScreensaverTestSteps(state)
-        screensaverTestPill(state, actions)?.let { (label, onClick) -> PrimaryButton(text = label, onClick = onClick) }
+        screensaverTestPill(state, actions)?.let { (label, onClick) -> PrimaryButton(text = stringResource(label), onClick = onClick) }
     }
 }

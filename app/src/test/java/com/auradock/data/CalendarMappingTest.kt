@@ -86,11 +86,11 @@ class CalendarMappingTest {
     }
 
     @Test
-    fun `missing or blank titles become No title`() {
+    fun `missing or blank titles become Untitled event`() {
         val events = rowsToEvents(
             listOf(InstanceRow(null, 1, 2, false), InstanceRow("  ", 2, 3, false)),
             today
         )
-        assertEquals(listOf("(No title)", "(No title)"), events.map { it.title })
+        assertEquals(listOf("Untitled event", "Untitled event"), events.map { it.title })
     }
 }

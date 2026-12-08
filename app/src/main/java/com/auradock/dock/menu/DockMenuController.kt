@@ -31,7 +31,7 @@ data class DockMenuState(
     val timer: Boolean = false,
     /** A timer is on when edit mode opens: "Timer" then brings it full screen instead of showing the presets. */
     val timerRunning: Boolean = false,
-    /** Only an inexact end alarm can be set (no exact alarms permission): the presets say "May ring a little late". Fixed when it opens. */
+    /** Only an inexact end alarm can be set (no exact alarms permission): the presets say "May be a few minutes late". Fixed when it opens. */
     val timerInexact: Boolean = false,
     /** Opened from the Photos page: edit mode is titled "Photos" and offers no colour dots (no face is showing). */
     val photos: Boolean = false
@@ -47,7 +47,7 @@ data class DockMenuState(
  * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and End focus go to [onAction].
  *   End focus runs only if Focus is still on by then; afterwards the dock shows [focusOffNotice] and the menu stops offering End focus
  *   until the dock closes.
- * - The hint ("Press and hold for options.") appears once ever, [AuraDockMotion.DockHintDelay] after the dock is showing with nothing else up
+ * - The hint ("Touch and hold for options.") appears once ever, [AuraDockMotion.DockHintDelay] after the dock is showing with nothing else up
  *   (no morning question, no notification strip, no menu), stays [AuraDockMotion.DockHintShown], and is then marked shown. Opening the menu
  *   before or during it also marks it shown.
  */
@@ -57,7 +57,7 @@ class DockMenuController(
     private val hints: HintFlag,
     private val voice: VoiceLauncher? = null,
     private val timer: TimerEntry? = null,
-    /** Whether "Start focus" is offered now (the choice is "Ask", Do Not Disturb is allowed, Focus is off). */
+    /** Whether "Start Focus" is offered now (the choice is "Ask", Do Not Disturb is allowed, Focus is off). */
     private val canStartFocus: () -> Boolean = { false },
     private val onAction: (DockMenuAction) -> Unit
 ) {
@@ -73,7 +73,7 @@ class DockMenuController(
     val splitEditing: StateFlow<SplitSide?> = _splitEditing.asStateFlow()
 
     private val _focusOffNotice = MutableStateFlow(false)
-    /** True for [AuraDockMotion.FocusOffNotice] after End focus ran: the dock shows "Focus off for this session". */
+    /** True for [AuraDockMotion.FocusOffNotice] after End focus ran: the dock shows "Focus ended". */
     val focusOffNotice: StateFlow<Boolean> = _focusOffNotice.asStateFlow()
 
     private val _listening = MutableStateFlow(false)

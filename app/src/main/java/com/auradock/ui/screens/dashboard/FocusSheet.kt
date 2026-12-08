@@ -1,5 +1,7 @@
 package com.auradock.ui.screens.dashboard
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,9 +18,14 @@ import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockSpacing
 import com.auradock.ui.theme.AuraDockTypography
 
-/** The Focus row's words: "Start focus", or "Focus on · 32 min left" while a session runs. */
+/** The minutes left for the Focus row, or null when no session is running. */
+fun focusRowMinutes(endsAtMs: Long?, nowMs: Long): Int? =
+    if (endsAtMs != null && endsAtMs > nowMs) focusMinutesLeft(endsAtMs, nowMs) else null
+
+/** The Focus row's words: "Start Focus", or "Focus · 32 min left" while a session runs. */
+@Composable
 fun focusRowText(endsAtMs: Long?, nowMs: Long): String =
-    if (endsAtMs != null && endsAtMs > nowMs) "Focus on · ${focusMinutesLeft(endsAtMs, nowMs)} min left" else "Start focus"
+    focusRowMinutes(endsAtMs, nowMs)?.let { stringResource(R.string.home_focus_left, it) } ?: stringResource(R.string.home_start_focus)
 
 /**
  * The dashboard's Focus sheet (0.4.2): Do Not Disturb for a set time. With no session, the lengths ([FocusSessionMinutes]); a pick reports its
@@ -36,7 +43,7 @@ fun FocusSheet(endsAtMs: Long?, nowMs: Long, onStart: (minutes: Int) -> Unit, on
         )
         if (running) {
             Text(text = focusRowText(endsAtMs, nowMs), style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
-            QuietPill(text = "End focus", onClick = onEnd)
+            QuietPill(text = stringResource(R.string.home_end_focus), onClick = onEnd)
         } else {
             Text(text = "VIPs still ring.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {

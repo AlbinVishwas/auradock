@@ -51,6 +51,6 @@ class PhotoAlbumsScreenTest {
     @Test fun `the places switch reports the change`() {
         var places: Boolean? = null
         rule.setContent { AuraDockTheme { PhotoAlbumsScreen(PhotoAlbumsUiState(albums, showPlaces = false), PhotoAlbumsActions(onShowPlaces = { places = it })) } }
-        rule.onNodeWithText("Show photo places").assertIsDisplayed()
+        rule.onNodeWithText("Show locations").assertIsDisplayed()
     }
 }

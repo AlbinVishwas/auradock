@@ -233,7 +233,7 @@ private val placeCache = ConcurrentHashMap<String, String>() // "" = looked up, 
 
 /**
  * The place name for a photo's position, from the phone's own geocoder, or null when there is none (no geocoder on the phone, no answer, no
- * connection to whatever the phone's location service uses). Only asked when the user turned on "Show photo places". A place is looked up once
+ * connection to whatever the phone's location service uses). Only asked when the user turned on "Show locations". A place is looked up once
  * per area and kept for as long as the app runs; the position goes to the geocoder rounded to about 1 km; the position and the name are never logged or sent anywhere by AuraDock.
  */
 suspend fun lookUpPlace(context: Context, rawLat: Double, rawLon: Double): String? {

@@ -141,7 +141,7 @@ class LiveActivityTest {
         host()
         rule.onNodeWithContentDescription("Open timer").assertDoesNotExist()
         rule.onNodeWithContentDescription("Open now playing").assertDoesNotExist()
-        rule.onNodeWithContentDescription("Open focus session").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Open Focus session").assertDoesNotExist()
     }
 
     @Test fun `tapping the pill opens the timer full screen, and Back closes it to the pill`() {
@@ -257,13 +257,13 @@ class LiveActivityTest {
     @Test fun `the focus session gets a pill once it is put on the dock`() {
         inputs = LiveInputs(null, sessionStartElapsed = 0L, autoOpenMusic = false)
         host()
-        rule.onNodeWithContentDescription("Open focus session").assertDoesNotExist() // a session runs whenever docked: no pill until asked
+        rule.onNodeWithContentDescription("Open Focus session").assertDoesNotExist() // a session runs whenever docked: no pill until asked
         hub.showFocus()
         settle()
         rule.onNodeWithText("FOCUS").assertIsDisplayed()
         hub.closeFullScreen()
         settle()
-        rule.onNodeWithContentDescription("Open focus session").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Open Focus session").assertIsDisplayed()
     }
 
     // ── The art's colour ──────────────────────────────────────────────────────────────────────────────────────────────

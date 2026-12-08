@@ -3,6 +3,7 @@ package com.auradock.robolectric
 import android.app.Application
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.core.app.ApplicationProvider
 import com.auradock.ui.focus.FocusSettingsActions
 import com.auradock.ui.focus.FocusSettingsScreen
 import com.auradock.ui.focus.FocusSettingsUiState
@@ -31,26 +32,25 @@ class FocusWordingTest {
         pickedApps = listOf("pkg.chat"), showMessageText = false
     )
 
-    @Test fun `the picked apps card is called Show on dock and says they are silent during Focus`() {
+    @Test fun `the picked apps card is called Show on dock and promises nothing more`() {
         rule.setContent { AuraDockTheme { NotificationSettingsScreen(state, FocusSettingsActions()) } }
         rule.onNodeWithText("Show on dock").assertExists()
-        rule.onNodeWithText(
-            "Shown on your dock, silent during Focus."
-        ).assertExists()
         rule.onNodeWithText("Apps that can reach you").assertDoesNotExist()
         rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()
     }
 
-    @Test fun `the people card says their calls ring through, not that they can reach you`() {
+    @Test fun `the VIPs card says their calls ring, not that they can reach you`() {
         rule.setContent { AuraDockTheme { FocusSettingsScreen(state, FocusSettingsActions()) } }
-        rule.onNodeWithText("People whose calls ring through").assertExists()
+        rule.onNodeWithText("VIPs").assertExists()
+        rule.onNodeWithText("Their calls ring during Focus. Messages stay silent.").assertExists()
         rule.onNodeWithText("People who can always reach you").assertDoesNotExist()
         rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()
     }
 
     @Test fun `onboarding does not promise people can always reach you`() {
         val contacts = SetupPermission.CONTACTS
-        assertFalse(contacts.why.contains("reach you"))
-        assertFalse(contacts.sheetTitle.contains("reach you"))
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        assertFalse(app.getString(contacts.why).contains("reach you"))
+        assertFalse(app.getString(contacts.sheetTitle).contains("reach you"))
     }
 }

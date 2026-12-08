@@ -1,5 +1,7 @@
 package com.auradock.ui.routes
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -226,7 +228,8 @@ fun SetupRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier) {
 @Composable
 fun SettingsRoute(viewModel: StandbyViewModel, onOpen: (com.auradock.ui.settings.SettingsEntry) -> Unit, modifier: Modifier = Modifier) {
     val granted = rememberGrantedPermissions(viewModel)
-    com.auradock.ui.settings.SettingsScreen("${granted.count { it.inSetup }} of ${SetupPermission.entries.count { it.inSetup }}", onOpen, modifier)
+    val status = stringResource(R.string.focus_settings_allowed_count, granted.count { it.inSetup }, SetupPermission.entries.count { it.inSetup })
+    com.auradock.ui.settings.SettingsScreen(status, onOpen, modifier)
 }
 
 @Composable

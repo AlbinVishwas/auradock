@@ -19,7 +19,7 @@ private val Missing = Full.copy(hasNotificationAccess = false, pickedApps = empt
 
 @PreviewPortrait
 @Composable
-private fun SettingsTab() = AuraDockTheme { SettingsScreen("6 of 7", {}) }
+private fun SettingsTab() = AuraDockTheme { SettingsScreen("6 of 7 allowed", {}) }
 
 @PreviewPortrait
 @Composable

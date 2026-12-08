@@ -1,5 +1,7 @@
 package com.auradock.dock
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -39,10 +41,11 @@ fun SessionLine(elapsedMillis: Long, modifier: Modifier = Modifier) {
     val track = AuraDockColors.SessionTrack
     val bar = AuraDockColors.SessionFill
     val minutes = (elapsedMillis / 60_000L).coerceAtLeast(0)
+    val description = stringResource(R.string.dock_session_minutes, minutes.toInt())
     Canvas(
         modifier = modifier
             .size(AuraDockDockLayout.sessionLineWidth, AuraDockDockLayout.sessionLineHeight)
-            .semantics { contentDescription = "Focus session: $minutes minutes" }
+            .semantics { contentDescription = description }
     ) {
         val radius = CornerRadius(size.height / 2f)
         drawRoundRect(track, Offset.Zero, size, radius)

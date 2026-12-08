@@ -1,5 +1,7 @@
 package com.auradock.ui.tasks
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -162,7 +164,7 @@ fun TaskTimeline(
         if (intention != null) {
             TimelineRow(
                 title = intention.text,
-                note = "The one thing",
+                note = stringResource(R.string.home_top_task),
                 time = null,
                 done = intention.done,
                 first = true,
@@ -297,5 +299,5 @@ fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.size(AuraDockUiDims.AddButton).clip(CircleShape).background(AuraDockUi.Accent).clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
-    ) { Icon(Icons.Outlined.Add, contentDescription = "Add task", tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockUiDims.Icon)) }
+    ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.home_add_task), tint = AuraDockUi.OnAccent, modifier = Modifier.size(AuraDockUiDims.Icon)) }
 }

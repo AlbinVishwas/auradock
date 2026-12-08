@@ -1,5 +1,7 @@
 package com.auradock.ui.screens.dashboard
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +47,7 @@ fun WeeklyFocusLine(weekly: WeeklyFocus, modifier: Modifier = Modifier) {
 private fun WeekBars(perDayMillis: List<Long>) {
     val widest = perDayMillis.maxOrNull()?.coerceAtLeast(1L) ?: 1L
     val width = AuraDockSizes.weekBar * perDayMillis.size + AuraDockSizes.weekBarGap * (perDayMillis.size - 1)
-    val description = "Focus time over the last seven days: " + perDayMillis.joinToString(", ") { formatFocusTime(it) }
+    val description = stringResource(R.string.home_week_a11y, perDayMillis.joinToString(", ") { formatFocusTime(it) })
     Canvas(Modifier.size(width, AuraDockSizes.weekBarMax).semantics { contentDescription = description }) {
         val barWidth = AuraDockSizes.weekBar.toPx()
         val gap = AuraDockSizes.weekBarGap.toPx()

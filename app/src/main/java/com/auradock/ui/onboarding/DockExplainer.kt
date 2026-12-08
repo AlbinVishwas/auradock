@@ -1,5 +1,9 @@
 package com.auradock.ui.onboarding
 
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.Icons
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockIllustration
@@ -34,7 +38,7 @@ import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockTypography
 import kotlinx.coroutines.delay
 
-private val CAPTIONS = listOf("Place it sideways on a charger", "The screen times out", "AuraDock appears")
+private val CAPTIONS = listOf(R.string.onb_dock_caption_place, R.string.onb_dock_caption_timeout, R.string.onb_dock_caption_appears)
 
 /**
  * What docking looks like, in three looping frames: the phone is put sideways on a stand, the screen dims while a
@@ -62,7 +66,7 @@ fun DockAnimation(modifier: Modifier = Modifier) {
             }
         }
         Crossfade(targetState = frame, animationSpec = AuraDockMotion.tween(AuraDockMotion.Slow), label = "dockCaption") {
-            Text(CAPTIONS[it], style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
+            Text(stringResource(CAPTIONS[it]), style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
         }
     }
 }
@@ -116,26 +120,26 @@ fun DockExplainer(
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
         if (showTitle) {
-            Text("Dock it, and AuraDock appears", color = AuraDockUi.TextPrimary, style = AuraDockTypography.ScreenTitle)
+            Text(stringResource(R.string.onb_explainer_title), color = AuraDockUi.TextPrimary, style = AuraDockTypography.ScreenTitle)
         }
         Text(
-            text = "Place your phone sideways on a charger. When the screen times out, AuraDock takes over automatically. " +
-                "Upright or lying flat? It stays out of the way.",
+            text = stringResource(R.string.onb_explainer_line) + " " + stringResource(R.string.onb_explainer_upright),
             style = AuraDockTypography.Secondary,
             color = AuraDockUi.TextSecondary
         )
         DockAnimation()
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
             QuietPill(
-                text = if (screensaverSelected) "✓ AuraDock is your screensaver" else "Choose AuraDock as screensaver",
+                text = stringResource(if (screensaverSelected) R.string.onb_is_screensaver else R.string.onb_set_screensaver),
+                icon = if (screensaverSelected) Icons.Rounded.Check else null,
                 onClick = onChooseScreensaver
             )
-            Text("Select AuraDock in the list.", style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
+            Text(stringResource(R.string.onb_select_in_list), style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-            QuietPill(text = "Set screen timeout", onClick = onSetScreenTimeout)
+            QuietPill(text = stringResource(R.string.onb_set_timeout), onClick = onSetScreenTimeout)
             Text(
-                "A shorter timeout, like 30 seconds, makes AuraDock appear faster.",
+                stringResource(R.string.onb_timeout_hint),
                 style = AuraDockTypography.Caption,
                 color = AuraDockUi.TextSecondary
             )

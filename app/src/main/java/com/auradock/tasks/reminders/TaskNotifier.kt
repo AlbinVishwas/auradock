@@ -27,8 +27,8 @@ class TaskNotifier @Inject constructor(
      * channel in system settings. Creating an existing channel again does nothing, so this is safe to repeat.
      */
     fun ensureChannel() {
-        val channel = NotificationChannel(CHANNEL_ID, "Task reminders", NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Tells you when a task with a time is due"
+        val channel = NotificationChannel(CHANNEL_ID, context.getString(R.string.home_task_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = context.getString(R.string.home_task_channel_description)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }

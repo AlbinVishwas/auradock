@@ -143,13 +143,13 @@ class FocusEndTest {
         assertTrue(focus.focusOn.value)
     }
 
-    @Test fun `a running session has a silent ongoing notification with End focus, and the end alarm clears it`() {
+    @Test fun `a running session has a silent ongoing notification with End Focus, and the end alarm clears it`() {
         session.start(25)
 
         val shownNow = notification()
         assertEquals("Focus on · 25 min left", shownNow.extras.getString(Notification.EXTRA_TITLE))
         assertTrue(shownNow.flags and Notification.FLAG_ONGOING_EVENT != 0)
-        assertEquals(listOf("End focus"), shownNow.actions.map { it.title.toString() })
+        assertEquals(listOf("End Focus"), shownNow.actions.map { it.title.toString() })
         assertEquals(FocusSession.ACTION_STOP, shadowOf(shownNow.actions[0].actionIntent).savedIntent.action)
         val channel = manager.getNotificationChannel(FocusNotification.CHANNEL)
         assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)

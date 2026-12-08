@@ -101,7 +101,7 @@ class TimerAlarmTest {
 
         val n = active(TimerNotifier.ONGOING_ID)!!
         assertEquals(TimerNotifier.RUNNING_CHANNEL, n.channelId)
-        assertEquals("Timer", title(n))
+        assertEquals("5-minute timer", title(n))
         assertTrue(n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER))
         assertTrue(n.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN))
         assertEquals(now + 5 * minute, n.`when`)

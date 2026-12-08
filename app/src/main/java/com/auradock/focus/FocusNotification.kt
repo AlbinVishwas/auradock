@@ -14,7 +14,7 @@ import com.auradock.MainActivity
 import com.auradock.R
 
 /**
- * The ongoing, silent notification of a running focus session: "Focus on · 32 min left", the system's own countdown, and "End focus".
+ * The ongoing, silent notification of a running focus session: "Focus on · 32 min left", the system's own countdown, and "End Focus".
  * The minutes in the title are redrawn by an alarm that does not wake the phone, so they are brought up to date whenever it is awake.
  * It says nothing but the time left.
  */
@@ -37,8 +37,8 @@ object FocusNotification {
         scheduleTick(context, endsAtMs - (minutes - 1) * MINUTE_MS, minutes)
         val compat = NotificationManagerCompat.from(context)
         if (!compat.areNotificationsEnabled()) return
-        val channel = NotificationChannel(CHANNEL, "Focus", NotificationManager.IMPORTANCE_LOW).apply {
-            description = "Shows a running focus session, so you can end it from anywhere"
+        val channel = NotificationChannel(CHANNEL, context.getString(R.string.focus_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+            description = context.getString(R.string.focus_channel_description)
             setSound(null, null)
             enableVibration(false)
             setShowBadge(false)
@@ -51,9 +51,9 @@ object FocusNotification {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_auradock)
-            .setContentTitle("Focus on · $minutes min left")
+            .setContentTitle(context.getString(R.string.focus_notification_title, minutes))
             .setContentIntent(open)
-            .setGroup(CHANNEL) // its own group, or Android bundles it with the other silent ones and "End focus" is a tap further away
+            .setGroup(CHANNEL) // its own group, or Android bundles it with the other silent ones and "End Focus" is a tap further away
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -61,7 +61,7 @@ object FocusNotification {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setWhen(endsAtMs).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
             .setTimeoutAfter(endsAtMs - nowMs)
-            .addAction(0, "End focus", broadcast(context, REQUEST_STOP, FocusSession.ACTION_STOP))
+            .addAction(0, context.getString(R.string.focus_end), broadcast(context, REQUEST_STOP, FocusSession.ACTION_STOP))
             .build()
         compat.notify(ID, notification)
     }

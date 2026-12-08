@@ -1,23 +1,26 @@
 package com.auradock.dock.split
 
+import androidx.annotation.StringRes
+import com.auradock.R
+
 /** The groups the Add widget sheet lists the widgets under, in the frame's order. */
 enum class WidgetGroup(val label: String) { TIME("Time"), DATE("Date"), INFO("Info"), APP("Apps") }
 
 /** One thing a half of the Split dock can show. Every widget works on either side. */
-enum class WidgetKind(val label: String, val group: WidgetGroup, val blurb: String) {
-    DIAL("Dial", WidgetGroup.TIME, "Analog clock"),
-    BOLD_TIME("Bold time", WidgetGroup.TIME, "Giant two-tone digits"),
-    DIGITAL("Digital", WidgetGroup.TIME, "Time and date"),
-    MONTH("Month", WidgetGroup.DATE, "This month at a glance"),
-    BIG_DATE("Big date", WidgetGroup.DATE, "Today's date, large"),
-    UP_NEXT("Up next", WidgetGroup.DATE, "Calendar"),
-    WEATHER("Weather", WidgetGroup.INFO, "Now and today's range"),
-    NOW_PLAYING("Now playing", WidgetGroup.INFO, "Hides when nothing plays"),
-    PHOTO("Photo", WidgetGroup.INFO, "A photo from your album"),
-    TASKS("Tasks", WidgetGroup.INFO, "What is left today"),
-    FOCUS("Focus", WidgetGroup.INFO, "This session, and what was held"),
+enum class WidgetKind(val label: String, val group: WidgetGroup, @StringRes val blurb: Int) {
+    DIAL("Dial", WidgetGroup.TIME, R.string.tmpl_widget_dial),
+    BOLD_TIME("Bold time", WidgetGroup.TIME, R.string.tmpl_widget_bold_time),
+    DIGITAL("Digital", WidgetGroup.TIME, R.string.tmpl_widget_digital),
+    MONTH("Month", WidgetGroup.DATE, R.string.tmpl_widget_month),
+    BIG_DATE("Big date", WidgetGroup.DATE, R.string.tmpl_widget_big_date),
+    UP_NEXT("Up next", WidgetGroup.DATE, R.string.tmpl_widget_up_next),
+    WEATHER("Weather", WidgetGroup.INFO, R.string.tmpl_widget_weather),
+    NOW_PLAYING("Now playing", WidgetGroup.INFO, R.string.tmpl_widget_now_playing),
+    PHOTO("Photo", WidgetGroup.INFO, R.string.tmpl_widget_photo),
+    TASKS("Tasks", WidgetGroup.INFO, R.string.tmpl_widget_tasks),
+    FOCUS("Focus", WidgetGroup.INFO, R.string.tmpl_widget_focus),
     /** Another app's widget (Build 5). A stack holds at most one; its AppWidgetHost id is kept beside the stack ([SplitStacks.appIdOf]). */
-    APP_WIDGET("App widget", WidgetGroup.APP, "Another app's widget");
+    APP_WIDGET("App widget", WidgetGroup.APP, R.string.tmpl_widget_app_widget);
 
     /** Time widgets: at least one side shows one, or the small corner time appears. */
     val showsTime: Boolean get() = group == WidgetGroup.TIME

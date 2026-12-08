@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockPhotos
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -42,7 +43,7 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
 
     private val _showPlaces = MutableStateFlow(prefs.getBoolean(KEY_SHOW_PLACES, false))
 
-    /** "Show photo places": the place a photo was taken under the date, when the photo carries it. Off until the user turns it on. */
+    /** "Show locations": the place a photo was taken under the date, when the photo carries it. Off until the user turns it on. */
     val showPlaces: StateFlow<Boolean> = _showPlaces.asStateFlow()
 
     fun setShowPlaces(show: Boolean) {
@@ -90,11 +91,11 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
     /** [addPhotos] without waiting: what the picker's result calls. */
     fun addPhotosInBackground(albumId: String?, uris: List<Uri>) {
         if (uris.isEmpty()) return
-        // A copy that takes longer than the aura's threshold shows "Bringing in your photos" over the app; it blooms only if photos came in.
+        // A copy that takes longer than the aura's threshold shows "Importing photos…" over the app; it blooms only if photos came in.
         com.auradock.ui.aura.AuraWaits.app.run(
             scope = copyScope,
-            status = IMPORT_STATUS,
-            resultOf = { added: Int -> if (added > 0) importResult(added) else null },
+            status = context.getString(R.string.tmpl_importing),
+            resultOf = { added: Int -> if (added > 0) context.resources.getQuantityString(R.plurals.tmpl_photos_added, added, added) else null },
             block = { runCatching { addPhotos(albumId, uris) }.getOrDefault(0) },
             onDone = { added -> android.util.Log.d("PhotoLibrary", "added $added of ${uris.size}") } // counts only
         )
@@ -129,10 +130,6 @@ class PhotoLibrary @Inject constructor(@ApplicationContext private val context: 
         const val PREFS_NAME = "auradock_photos"
         private const val KEY_LIBRARY = "library"
         private const val KEY_SHOW_PLACES = "show_places"
-
-        /** The aura's lines while photos are copied in, and after (0.4.2). */
-        const val IMPORT_STATUS = "Bringing in your photos"
-        fun importResult(added: Int): String = if (added == 1) "1 photo added" else "$added photos added"
 
         /** The album made when photos are chosen from an empty dock. */
         const val DEFAULT_ALBUM = "Photos"

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tmpl_empty_photos">No photo templates yet. Add a Photo widget to Split.</string>
+    <string name="tmpl_empty_search">No results</string>
+    <string name="tmpl_interest_thanks">Thanks for your interest.</string>
+    <string name="tmpl_desc_bold">A giant clock. Nothing else.</string>
+    <string name="tmpl_desc_digital">Tall digits with the date, weather and next alarm.</string>
+    <string name="tmpl_desc_analog">A full-height dial with a sweeping second hand.</string>
+    <string name="tmpl_desc_solar">A soft gradient that follows the sun where you are.</string>
+    <string name="tmpl_desc_classic">A large date with today\'s weather.</string>
+    <string name="tmpl_desc_focus">The time, your next event and your top task.</string>
+    <string name="tmpl_desc_world">Day and night across the world.</string>
+    <string name="tmpl_desc_split">Two stacks of widgets, side by side.</string>
+    <string name="tmpl_line_bold">A giant clock</string>
+    <string name="tmpl_line_digital">Tall digits and date</string>
+    <string name="tmpl_line_analog">A sweeping dial</string>
+    <string name="tmpl_line_solar">Follows the sun</string>
+    <string name="tmpl_line_classic">Date and weather</string>
+    <string name="tmpl_line_focus">Next event and task</string>
+    <string name="tmpl_line_world">Day and night map</string>
+    <string name="tmpl_line_split">Two widget stacks</string>
+    <string name="tmpl_preview_caption">PREVIEW</string>
+    <string name="tmpl_colour">Colour</string>
+    <string name="tmpl_use_template">Use this template</string>
+    <string name="tmpl_city_added">Added</string>
+    <string name="tmpl_widget_dial">Analog clock</string>
+    <string name="tmpl_widget_bold_time">Giant two-tone digits</string>
+    <string name="tmpl_widget_digital">Time and date</string>
+    <string name="tmpl_widget_month">This month at a glance</string>
+    <string name="tmpl_widget_big_date">Today\'s date, large</string>
+    <string name="tmpl_widget_up_next">Calendar</string>
+    <string name="tmpl_widget_weather">Now, high and low</string>
+    <string name="tmpl_widget_now_playing">What\'s playing</string>
+    <string name="tmpl_widget_photo">A photo from your album</string>
+    <string name="tmpl_widget_tasks">What\'s left today</string>
+    <string name="tmpl_widget_focus">This session and what was silenced</string>
+    <string name="tmpl_widget_app_widget">Another app\'s widget</string>
+    <string name="tmpl_add_to_left">Add to left stack</string>
+    <string name="tmpl_add_to_right">Add to right stack</string>
+    <string name="tmpl_show_locations">Show locations</string>
+    <string name="tmpl_show_locations_note">Uses your phone\'s location service to name places.</string>
+    <string name="tmpl_delete_album_note">The photos stay in your gallery.</string>
+    <string name="tmpl_importing">Importing photos…</string>
+    <plurals name="tmpl_cities_hint">
+        <item quantity="one">Add up to %d city to the map.</item>
+        <item quantity="other">Add up to %d cities to the map.</item>
+    </plurals>
+    <plurals name="tmpl_silenced">
+        <item quantity="one">%d silenced</item>
+        <item quantity="other">%d silenced</item>
+    </plurals>
+    <plurals name="tmpl_photo_count">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+    <plurals name="tmpl_photos_added">
+        <item quantity="one">%d photo added</item>
+        <item quantity="other">%d photos added</item>
+    </plurals>
+</resources>

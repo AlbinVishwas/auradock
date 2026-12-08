@@ -1,5 +1,8 @@
 package com.auradock.ui.onboarding
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,25 +35,24 @@ import com.auradock.ui.theme.AuraDockUiType
 
 /** Everything AuraDock can ask the user for, each with the one-line reason shown on its card (handoff v1 wording). */
 enum class SetupPermission(
-    val title: String,
-    val why: String,
+    @StringRes val title: Int,
+    @StringRes val why: Int,
     val icon: ImageVector,
     /** The sheet shown before Android's own prompt: its title and its one line. */
-    val sheetTitle: String,
-    val sheetLine: String,
-    val trust: String = "Nothing leaves this phone.",
+    @StringRes val sheetTitle: Int,
+    @StringRes val sheetLine: Int,
     /** False for the two that belong to one feature only and have no card on the Setup page. */
     val inSetup: Boolean = true
 ) {
-    CALENDAR("Calendar", "Today's events", Icons.Outlined.CalendarToday, "See what's next", "Today's events on Home and your dock. They stay on this phone."),
-    NOTIFICATION_ACCESS("Notification access", "Messages on the dock", Icons.Outlined.ChatBubbleOutline, "Show messages on the dock", "From the apps you pick. They stay on this phone."),
-    DND_ACCESS("Do Not Disturb access", "Silence while docked", Icons.Outlined.DarkMode, "Let AuraDock silence your phone", "Only while you focus. Your VIPs still get through."),
-    LOCATION("Location", "Local weather", Icons.Outlined.LocationOn, "Show the local weather", "Sends a rounded position to get the forecast.", trust = "Sends a rounded position."),
-    POST_NOTIFICATIONS("Notifications", "Task reminders", Icons.Outlined.Notifications, "Get your reminders", "So your tasks and timer can notify you."),
-    EXACT_ALARMS("Alarms and reminders", "On-time reminders", Icons.Outlined.Alarm, "Ring on time", "So your timer and reminders ring at the exact minute."),
-    CONTACTS("Contacts", "Calls that ring through", Icons.Outlined.People, "Choose your VIPs", "So their calls ring through. Contacts stay on this phone."),
-    SCREENSAVER("Screen saver", "Dock on its own", Icons.Outlined.BatteryChargingFull, "Dock on its own", "Choose AuraDock as your screen saver. It starts when the phone is charging, sideways, and the screen times out.", inSetup = false),
-    BATTERY("unrestricted battery", "Keeps the dock open", Icons.Outlined.BatteryFull, "Keep the dock running", "Stops Android from closing AuraDock while it's docked.", inSetup = false)
+    CALENDAR(R.string.onb_perm_calendar_title, R.string.onb_perm_calendar_why, Icons.Outlined.CalendarToday, R.string.onb_perm_calendar_sheet_title, R.string.onb_perm_calendar_sheet_line),
+    NOTIFICATION_ACCESS(R.string.onb_perm_messages_title, R.string.onb_perm_messages_why, Icons.Outlined.ChatBubbleOutline, R.string.onb_perm_messages_sheet_title, R.string.onb_perm_messages_sheet_line),
+    DND_ACCESS(R.string.onb_perm_dnd_title, R.string.onb_perm_dnd_why, Icons.Outlined.DarkMode, R.string.onb_perm_dnd_sheet_title, R.string.onb_perm_dnd_sheet_line),
+    LOCATION(R.string.onb_perm_location_title, R.string.onb_perm_location_why, Icons.Outlined.LocationOn, R.string.onb_perm_location_sheet_title, R.string.onb_perm_location_sheet_line),
+    POST_NOTIFICATIONS(R.string.onb_perm_notifications_title, R.string.onb_perm_notifications_why, Icons.Outlined.Notifications, R.string.onb_reminder_title, R.string.onb_reminder_line),
+    EXACT_ALARMS(R.string.onb_perm_alarms_title, R.string.onb_perm_alarms_why, Icons.Outlined.Alarm, R.string.onb_perm_alarms_sheet_title, R.string.onb_perm_alarms_sheet_line),
+    CONTACTS(R.string.onb_perm_contacts_title, R.string.onb_perm_contacts_why, Icons.Outlined.People, R.string.onb_perm_contacts_sheet_title, R.string.onb_perm_contacts_sheet_line),
+    SCREENSAVER(R.string.onb_perm_screensaver_title, R.string.onb_perm_screensaver_why, Icons.Outlined.BatteryChargingFull, R.string.onb_perm_screensaver_sheet_title, R.string.onb_perm_screensaver_sheet_line, inSetup = false),
+    BATTERY(R.string.onb_perm_battery_title, R.string.onb_perm_battery_why, Icons.Outlined.BatteryFull, R.string.onb_perm_battery_sheet_title, R.string.onb_perm_battery_sheet_line, inSetup = false)
 }
 
 /**
@@ -72,27 +74,26 @@ fun PermissionCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
             GlassIcon(permission.icon)
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = permission.title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-                Text(text = permission.why, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
-                // The Setup page says "Nothing leaves this phone" once at the top, so its cards only add a line where that differs.
-                if (!showStatus || permission == SetupPermission.LOCATION) Text(text = permission.trust, style = AuraDockUiType.Caption, color = AuraDockUi.TextTertiary)
+                Text(text = stringResource(permission.title), style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
+                // The Setup page's cards carry the title and status only; the walkthrough keeps the one-line reason.
+                if (!showStatus) Text(text = stringResource(permission.why), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
                 if (showStatus) {
                     Row(modifier = Modifier.padding(top = AuraDockSpacing.xs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-                        if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
-                        Text(text = if (granted) "Allowed" else "Not allowed", style = AuraDockUiType.Caption, color = if (granted) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
+                        if (granted) Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.statusIcon))
+                        Text(text = stringResource(if (granted) R.string.onb_allowed else R.string.onb_not_allowed), style = AuraDockUiType.Caption, color = if (granted) AuraDockUi.TextPrimary else AuraDockUi.TextSecondary)
                     }
                 }
             }
             when {
-                showStatus && granted -> SecondaryButton("Manage", onAllow)
+                showStatus && granted -> SecondaryButton(stringResource(R.string.onb_manage), onAllow)
                 granted -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.statusIcon))
-                    Text(text = "Allowed", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.Accent, modifier = Modifier.size(AuraDockSizes.statusIcon))
+                    Text(text = stringResource(R.string.onb_allowed), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
                 }
-                skipped -> Text(text = "Skipped", style = AuraDockUiType.Body, color = AuraDockUi.TextTertiary)
+                skipped -> Text(text = stringResource(R.string.onb_skipped), style = AuraDockUiType.Body, color = AuraDockUi.TextTertiary)
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    SecondaryButton("Allow", onAllow)
-                    if (onSkip != null) SecondaryButton("Skip", onSkip)
+                    SecondaryButton(stringResource(R.string.onb_allow), onAllow)
+                    if (onSkip != null) SecondaryButton(stringResource(R.string.onb_skip), onSkip)
                 }
             }
         }

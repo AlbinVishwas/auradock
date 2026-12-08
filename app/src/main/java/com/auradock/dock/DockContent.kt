@@ -1,5 +1,7 @@
 package com.auradock.dock
 
+import com.auradock.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,7 +121,7 @@ fun DockContent(
         }
         // What a notification says is in the capsule; the strips keep only the chips and the counts.
         val lines = emptyList<String>()
-        val caption = state.session?.let { heldCaption(it.held, it.through) }
+        val caption = state.session?.let { heldCounts(it.held, it.through) }?.let { (held, through) -> stringResource(R.string.dock_strip_counts, held, through) }
         // The strip is one row (Build 6): chips, the newest sender, the counts.
         val rows = if (state.notifications.isNotEmpty() || caption != null) 1 else 0
         // The strip's own room under the template (Bold draws its strip inside the clock, so it needs none here).
@@ -215,8 +217,8 @@ fun DockContent(
         }
         // The bottom caption (the first-dock hint, or the End focus confirmation) sits where the session line is, so the line steps aside.
         val bottomCaption = when {
-            state.focusOffNotice -> FOCUS_OFF_TEXT
-            state.hint -> HINT_TEXT
+            state.focusOffNotice -> stringResource(R.string.dock_focus_ended)
+            state.hint -> stringResource(R.string.dock_hint_options)
             else -> null
         }
         if (bottomCaption == null) state.session?.let {
@@ -237,9 +239,6 @@ fun DockContent(
         DockCaption(text = bottomCaption)
     }
 }
-
-private const val HINT_TEXT = "Press and hold for options."
-private const val FOCUS_OFF_TEXT = "Focus off for this session"
 
 /**
  * A quiet caption at the bottom centre of the safe area, no background: the one-time first-dock hint, or the confirmation after Undo

@@ -1,5 +1,8 @@
 package com.auradock.ui.focus
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +38,7 @@ import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockUiDims
 import com.auradock.ui.theme.AuraDockUiType
 
-/** What the "People whose calls ring through" card shows. */
+/** What the "VIPs" card shows. */
 data class VipUiState(
     val vips: List<Vip> = emptyList(),
     /** Calls from them ring through Do Not Disturb while docked (on only if the permission to do it is also granted). */
@@ -57,30 +60,29 @@ data class VipActions(
 )
 
 /**
- * "People whose calls ring through": up to five contacts, a switch for letting their calls ring through, and, if AuraDock is
+ * "VIPs": up to five contacts, a switch for letting their calls ring through, and, if AuraDock is
  * still holding a loaned mark (after a crash, say), a button to put it back. Self-contained: it takes only [state] and [actions].
  */
 @Composable
 fun VipCard(state: VipUiState, actions: VipActions) {
-    SettingsCard("People whose calls ring through") {
-        Explain("Up to $MAX_VIPS. Messages stay silent during Focus.")
-        if (state.vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet.")
+    SettingsCard(stringResource(R.string.focus_vip_title)) {
+        Explain(stringResource(R.string.focus_vip_about))
+        if (state.vips.isEmpty()) EmptyState(Icons.Outlined.People, stringResource(R.string.focus_vips_empty))
         state.vips.forEach { vip -> VipRow(vip, onRemove = { actions.onRemove(vip) }) }
         val canAdd = canAddVip(state.vips)
         ListRow(
-            label = if (canAdd) "Add a person" else "Remove someone to add another",
+            label = stringResource(if (canAdd) R.string.focus_add_person else R.string.focus_vip_full),
             icon = Icons.Outlined.Add,
             value = "${state.vips.size} of $MAX_VIPS",
             onClick = if (canAdd) actions.onAdd else null,
             divider = true
         )
-        ListRow(label = "Let their calls ring through", checked = state.ringThrough, onCheckedChange = actions.onToggleRingThrough, divider = true)
-        Explain(
-            "Adds them to your Contacts Favourites while docked, then removes them."
-        )
+        ListRow(label = stringResource(R.string.focus_vip_switch), checked = state.ringThrough, onCheckedChange = actions.onToggleRingThrough, divider = true)
+        Explain(stringResource(R.string.focus_vip_switch_about))
         if (state.onLoan > 0) {
-            ListRow(label = "Still on loan", trailing = { SecondaryButton("Put back", actions.onPutBack) }, divider = true)
-            Explain("${state.onLoan} ${if (state.onLoan == 1) "person is" else "people are"} still in your Favourites because of AuraDock.")
+            val restore = stringResource(R.string.focus_vip_restore)
+            ListRow(label = stringResource(R.string.focus_vip_leftover), trailing = { SecondaryButton(restore, actions.onPutBack) }, divider = true)
+            Explain(pluralStringResource(R.plurals.focus_vip_leftover_count, state.onLoan, state.onLoan))
         }
     }
 }
@@ -107,16 +109,15 @@ private fun VipRow(vip: Vip, onRemove: () -> Unit) {
 }
 
 /**
- * The one-time sheet shown the first time "Let their calls ring through" is turned on: says what changes in Contacts, that
+ * The one-time sheet shown the first time "Let calls ring through" is turned on: says what changes in Contacts, that
  * Favourites can sync, and that everything is put back. Put it last in a Box that fills the screen ([GlassSheet] covers what is under it).
  */
 @Composable
 fun VipConfirmSheet(onTurnOn: () -> Unit, onCancel: () -> Unit) {
     GlassSheet(onDismiss = onCancel) {
-        Text(text = "Let their calls ring through?", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
+        Text(text = stringResource(R.string.focus_vip_confirm_title), style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
         Text(
-            text = "While docked, AuraDock marks these people as Favourites in Contacts so their calls ring. Favourites can sync to your " +
-                "other devices. Everything is put back when you undock.",
+            text = stringResource(R.string.focus_vip_confirm_body),
             style = AuraDockUiType.Body,
             color = AuraDockUi.TextSecondary
         )

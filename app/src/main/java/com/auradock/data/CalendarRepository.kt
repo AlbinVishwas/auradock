@@ -165,7 +165,7 @@ class CalendarRepository @Inject constructor(
                     )
                 }
             }
-            rowsToEvents(rows, today = LocalDate.now())
+            rowsToEvents(rows, today = LocalDate.now(), context.getString(com.auradock.R.string.home_untitled_event))
         }.onFailure {
             Log.e(TAG, "Failed to fetch calendar events", it)
         }.getOrDefault(emptyList())

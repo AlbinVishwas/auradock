@@ -43,14 +43,17 @@ private fun InstanceRow.coversDate(today: LocalDate): Boolean {
     return !today.isBefore(first) && today.isBefore(lastExclusive)
 }
 
+/** The title of an event that has none (mirrors R.string.home_untitled_event; this mapping has no Context). */
+const val UNTITLED_EVENT = "Untitled event"
+
 /** All-day events first (they have no time of day), then timed events by start time. */
-fun rowsToEvents(rows: List<InstanceRow>, today: LocalDate): List<CalendarEvent> =
+fun rowsToEvents(rows: List<InstanceRow>, today: LocalDate, untitled: String = UNTITLED_EVENT): List<CalendarEvent> =
     rows.filter { it.coversDate(today) }
         .sortedWith(compareByDescending<InstanceRow> { it.allDay }.thenBy { it.begin })
         .map {
             CalendarEvent(
                 endTime = it.end,
-                title = it.title?.takeIf { t -> t.isNotBlank() } ?: "(No title)",
+                title = it.title?.takeIf { t -> t.isNotBlank() } ?: untitled,
                 startTime = it.begin,
                 allDay = it.allDay,
                 declined = it.declined,

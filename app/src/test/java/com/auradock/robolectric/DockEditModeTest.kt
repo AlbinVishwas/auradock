@@ -76,8 +76,8 @@ class DockEditModeTest {
     @Test
     fun `on the Widgets page with focus on, Cancel, Done, Exit, End focus and Edit widgets show and an action reports itself`() {
         host()
-        listOf("Cancel", "Done", "Exit dock", "End focus", "Edit widgets").forEach { rule.onNodeWithText(it).assertExists() }
-        rule.onNodeWithText("End focus").performClick()
+        listOf("Cancel", "Done", "Exit dock", "End Focus", "Edit widgets").forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("End Focus").performClick()
         assertEquals(listOf(DockMenuAction.UNDO_FOCUS), chosen)
         assertEquals(0, done)
         assertEquals(1, touched)
@@ -86,7 +86,7 @@ class DockEditModeTest {
     @Test
     fun `End focus is hidden while focus is off, Exit stays`() {
         host(template = DockTemplate.CLASSIC, focusOn = false)
-        rule.onNodeWithText("End focus").assertDoesNotExist()
+        rule.onNodeWithText("End Focus").assertDoesNotExist()
         rule.onNodeWithText("Edit widgets").assertDoesNotExist()
         rule.onNodeWithText("Exit dock").performClick()
         assertEquals(listOf(DockMenuAction.EXIT), chosen)
@@ -110,17 +110,17 @@ class DockEditModeTest {
     @Test
     fun `Timer sits with the other actions, and is absent where there is no timer`() {
         host(timer = true)
-        listOf("Exit dock", "End focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
+        listOf("Exit dock", "End Focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("5 min").assertDoesNotExist()
     }
 
     @Test
     fun `with only an inexact alarm possible the presets say the timer may ring a little late`() {
         host(timer = true, timerInexact = true)
-        rule.onNodeWithText("May ring a little late").assertDoesNotExist() // not on the actions row
+        rule.onNodeWithText("May be a few minutes late").assertDoesNotExist() // not on the actions row
         rule.onNodeWithText("Timer").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("May ring a little late").assertExists()
+        rule.onNodeWithText("May be a few minutes late").assertExists()
     }
 
     @Test
@@ -129,7 +129,7 @@ class DockEditModeTest {
         rule.onNodeWithText("Timer").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("25 min").assertExists()
-        rule.onNodeWithText("May ring a little late").assertDoesNotExist()
+        rule.onNodeWithText("May be a few minutes late").assertDoesNotExist()
     }
 
     @Test
@@ -144,7 +144,7 @@ class DockEditModeTest {
         rule.onNodeWithText("Timer").performClick()
         rule.waitForIdle()
         listOf("5 min", "15 min", "25 min", "50 min").forEach { rule.onNodeWithText(it).assertExists() }
-        listOf("Exit dock", "End focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        listOf("Exit dock", "End Focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
         assertEquals(emptyList<Int>(), timers)
         rule.onNodeWithText("25 min").performClick()
         assertEquals(listOf(25), timers)

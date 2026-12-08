@@ -544,8 +544,8 @@ class StandbyViewModel @Inject constructor(
         // that, "Setting up your dock" plays over the app (0.4.2).
         com.auradock.ui.aura.AuraWaits.app.run(
             scope = viewModelScope,
-            status = "Setting up your dock",
-            resultOf = { _: Unit -> "Your dock is ready" },
+            status = context.getString(com.auradock.R.string.onb_setup_status),
+            resultOf = { _: Unit -> context.getString(com.auradock.R.string.onb_setup_done) },
             block = { onboardingState.complete() }
         )
     }
@@ -659,7 +659,7 @@ class StandbyViewModel @Inject constructor(
     val focusSessionEndsAt: StateFlow<Long?> = focusSession.endsAt
 
     /**
-     * The Focus sheet's Start: turns Do Not Disturb on for [minutes], under the aura ("Turning on Focus", then "Focus on · 50 min"). Without
+     * The Focus sheet's Start: turns Do Not Disturb on for [minutes], under the aura ("Turning on Focus…", then "Focus on · 50 min"). Without
      * Do Not Disturb access the existing permission card shows instead. If Do Not Disturb does not come on, the glow fades with no bloom.
      */
     fun startFocusSession(minutes: Int) {
@@ -672,7 +672,7 @@ class StandbyViewModel @Inject constructor(
         }
         com.auradock.ui.aura.AuraWaits.app.runNow(
             scope = viewModelScope,
-            status = "Turning on Focus",
+            status = context.getString(com.auradock.R.string.onb_turning_on_focus),
             swirlMaxMs = com.auradock.ui.theme.AuraDockMotion.AuraSwirlMaxFocus.toLong(),
             resultOf = { on: Boolean -> if (on) com.auradock.focus.focusOnLine(minutes) else null },
             block = { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { focusSession.start(minutes) } }

@@ -21,7 +21,7 @@ fun dockMenuActions(focusOn: Boolean, template: DockTemplate, splitEditing: Bool
 /** The half a long press at [x] in a dock [width] wide is on (the dock's own landscape coordinates). */
 fun sideAt(x: Float, width: Float): SplitSide = if (x < width / 2f) SplitSide.LEFT else SplitSide.RIGHT
 
-/** The one-time "Press and hold for options." hint may count down only when nothing else is on screen and it was never shown. */
+/** The one-time "Touch and hold for options." hint may count down only when nothing else is on screen and it was never shown. */
 fun hintMayStart(alreadyShown: Boolean, dockShowing: Boolean, promptShowing: Boolean, stripShowing: Boolean, menuOpen: Boolean): Boolean =
     !alreadyShown && dockShowing && !promptShowing && !stripShowing && !menuOpen
 

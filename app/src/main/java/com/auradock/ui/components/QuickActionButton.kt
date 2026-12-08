@@ -1,5 +1,7 @@
 package com.auradock.ui.components
 
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockSizes
@@ -102,7 +104,7 @@ fun QuickActionButton(
 private fun QuickActionButtonPreview() {
     AuraDockTheme {
         QuickActionButton(
-            text = "Add Reminder",
+            text = stringResource(R.string.home_add_task),
             onClick = {},
             isActive = false
         )

@@ -2,13 +2,10 @@ package com.auradock.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.auradock.ui.settings.SettingsPage
 import com.auradock.ui.theme.AuraDockSpacing
-import com.auradock.ui.theme.AuraDockUi
-import com.auradock.ui.theme.AuraDockUiType
 
 /** What the Setup page shows. */
 data class SetupUiState(
@@ -23,11 +20,6 @@ data class SetupActions(val onAllowPermission: (SetupPermission) -> Unit = {})
 @Composable
 fun SetupScreen(state: SetupUiState, actions: SetupActions, modifier: Modifier = Modifier) {
     SettingsPage("Setup and permissions", modifier) {
-        Text(
-            text = "${state.granted.count { it.inSetup }} of ${SetupPermission.entries.count { it.inSetup }} allowed. What they read stays on this phone unless a card says otherwise.",
-            style = AuraDockUiType.Body,
-            color = AuraDockUi.TextSecondary
-        )
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
             SetupPermission.entries.filter { it.inSetup }.forEach { permission ->
                 PermissionCard(

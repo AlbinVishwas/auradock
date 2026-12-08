@@ -1,5 +1,8 @@
 package com.auradock.dock
 
+import com.auradock.R
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -106,8 +109,8 @@ fun DigitalClock(timeMillis: Long, use24Hour: Boolean, accent: Color, column: Di
             }
             column.alarm?.let { alarm ->
                 Column(verticalArrangement = Arrangement.spacedBy(AuraDockDigital.AlarmIconGap)) {
-                    Icon(Icons.Rounded.Alarm, contentDescription = "Next alarm", tint = columnColor, modifier = Modifier.size(AuraDockDigital.AlarmIcon))
-                    Text(text = alarm, color = columnColor, style = AuraDockTypography.DigitalAlarm, maxLines = 1)
+                    Icon(Icons.Rounded.Alarm, contentDescription = stringResource(R.string.dock_alarm_time, alarm), tint = columnColor, modifier = Modifier.size(AuraDockDigital.AlarmIcon))
+                    Text(text = alarm, color = columnColor, style = AuraDockTypography.DigitalAlarm, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
                 }
             }
         }

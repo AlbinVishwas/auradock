@@ -2,7 +2,7 @@ package com.auradock.ui.aura
 
 import com.auradock.focus.focusMinutesLeft
 import com.auradock.focus.focusOnLine
-import com.auradock.ui.screens.dashboard.focusRowText
+import com.auradock.ui.screens.dashboard.focusRowMinutes
 import com.auradock.ui.theme.AuraDockMotion as M
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -177,9 +177,9 @@ class AuraSequenceTest {
         assertEquals(31, focusMinutesLeft(endsAtMs = 31 * 60_000L + 1, nowMs = 0))
         assertEquals(50, focusMinutesLeft(endsAtMs = 50 * 60_000L, nowMs = -59_000)) // a fresh 50 min session, read off a minute clock that is up to a minute behind
         assertEquals(1, focusMinutesLeft(endsAtMs = 30_000, nowMs = 0))
-        assertEquals("Start focus", focusRowText(null, 0))
-        assertEquals("Start focus", focusRowText(1_000, 2_000))
-        assertEquals("Focus on · 25 min left", focusRowText(25 * 60_000L, 0))
+        assertEquals(null, focusRowMinutes(null, 0))
+        assertEquals(null, focusRowMinutes(1_000, 2_000))
+        assertEquals(25, focusRowMinutes(25 * 60_000L, 0))
     }
 
     private fun kotlinx.coroutines.CoroutineScope.launchWatch(waits: AuraWaits, onShow: () -> Unit) =

@@ -68,13 +68,13 @@ class DashboardTimerTest {
     @Test
     fun `without exact alarms the segment says the timer may ring a little late`() {
         host(exactAlarmsAllowed = false)
-        rule.onNodeWithText("May ring a little late").assertExists()
+        rule.onNodeWithText("May be a few minutes late").assertExists()
     }
 
     @Test
     fun `with exact alarms there is no note`() {
         host(exactAlarmsAllowed = true)
-        rule.onNodeWithText("May ring a little late").assertDoesNotExist()
+        rule.onNodeWithText("May be a few minutes late").assertDoesNotExist()
     }
 
     @Test

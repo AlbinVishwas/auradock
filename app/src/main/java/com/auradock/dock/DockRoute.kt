@@ -125,7 +125,7 @@ fun DockScreen(
         onDispose { com.auradock.monitoring.Monitoring.dockHidden() }
     }
 
-    // "Pick up: <task>" for the first 30 seconds of a dock (not on the dock that asks the morning question). It follows the
+    // "Resume: <task>" for the first 30 seconds of a dock (not on the dock that asks the morning question). It follows the
     // session's start, so a screensaver handing over to the app does not start another half minute.
     val sessionStart = session?.startedAt
     var askedThisDock by remember { mutableStateOf(false) }

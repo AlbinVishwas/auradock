@@ -1,5 +1,12 @@
 package com.auradock.ui.screens.dashboard
 
+import com.auradock.ui.theme.AuraDockSizes
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
 import com.auradock.ui.theme.AuraDockUi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +24,7 @@ import com.auradock.ui.theme.AuraDockSpacing
 import com.auradock.ui.theme.AuraDockTypography
 
 /**
- * A quiet line about the screensaver test, under the weekly line: "AuraDock appeared on its own" once the screensaver has really
+ * A quiet line about the screensaver test, under the weekly line: "AuraDock started automatically" once the screensaver has really
  * started (with "Done" to put it away), or, a day after install with no screensaver yet, a gentle hint with "Try again".
  */
 @Composable
@@ -29,7 +36,8 @@ fun ScreensaverNote(banner: ScreensaverBanner, onDone: () -> Unit, onTryAgain: (
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)
     ) {
         if (banner == ScreensaverBanner.APPEARED) {
-            Text(text = "✓ AuraDock appeared on its own", style = AuraDockTypography.Secondary, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
+            Icon(Icons.Rounded.Check, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockSizes.iconSmall))
+            Text(text = stringResource(R.string.home_screensaver_started), style = AuraDockTypography.Secondary, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
             Text(
                 text = "Done",
                 style = AuraDockTypography.SmallAction,
@@ -37,7 +45,7 @@ fun ScreensaverNote(banner: ScreensaverBanner, onDone: () -> Unit, onTryAgain: (
                 modifier = Modifier.clickable(role = Role.Button, onClick = onDone).padding(vertical = AuraDockSpacing.sm, horizontal = AuraDockSpacing.xs)
             )
         } else {
-            Text(text = "The screensaver hasn't started yet.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary, modifier = Modifier.weight(1f))
+            Text(text = stringResource(R.string.home_screensaver_waiting), style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary, modifier = Modifier.weight(1f))
             Text(
                 text = "Try again",
                 style = AuraDockTypography.SmallAction,
