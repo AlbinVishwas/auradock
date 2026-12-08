@@ -63,8 +63,8 @@ data class VipActions(
 @Composable
 fun VipCard(state: VipUiState, actions: VipActions) {
     SettingsCard("People whose calls ring through") {
-        Explain("Up to $MAX_VIPS. Their calls ring through. Their messages stay silent during Focus; the dock counts them as through, not held.")
-        if (state.vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet. Add people who can always reach you.")
+        Explain("Up to $MAX_VIPS. Messages stay silent during Focus.")
+        if (state.vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet.")
         state.vips.forEach { vip -> VipRow(vip, onRemove = { actions.onRemove(vip) }) }
         val canAdd = canAddVip(state.vips)
         ListRow(
@@ -76,8 +76,7 @@ fun VipCard(state: VipUiState, actions: VipActions) {
         )
         ListRow(label = "Let their calls ring through", checked = state.ringThrough, onCheckedChange = actions.onToggleRingThrough, divider = true)
         Explain(
-            "Do Not Disturb has no list of its own. While you are docked, AuraDock adds them to your Favourites in Contacts, then takes " +
-                "them out again when you undock. Anyone who was already a Favourite stays one. Needs permission to change contacts."
+            "Adds them to your Contacts Favourites while docked, then removes them."
         )
         if (state.onLoan > 0) {
             ListRow(label = "Still on loan", trailing = { SecondaryButton("Put back", actions.onPutBack) }, divider = true)

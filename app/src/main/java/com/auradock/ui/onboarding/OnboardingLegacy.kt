@@ -30,7 +30,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.delay
-import com.auradock.ui.focus.DockFromAnywhereCard
 import com.auradock.ui.theme.AuraDockMotion
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -104,25 +103,6 @@ internal fun DockPreview(dockState: DockUiState, onPreviewing: (Boolean) -> Unit
                 modifier = Modifier.align(Alignment.TopStart).padding(start = AuraDockSpacing.xl, top = AuraDockSpacing.xl)
             )
         }
-    }
-}
-
-/** The optional pill that starts the dock from any app (it was in the first walkthrough and is back after the screensaver step). */
-@Composable
-internal fun DockFromAnywhereStep(enabled: Boolean, overlayGranted: Boolean, onToggle: (Boolean) -> Unit, onAllowOverlay: () -> Unit) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.md)) {
-        Text(text = "Start it from anywhere", color = AuraDockUi.TextPrimary, style = AuraDockTypography.StepTitle)
-        Text(
-            text = "Optional. You can turn this on later in Focus settings.",
-            color = AuraDockUi.TextSecondary,
-            style = AuraDockTypography.StepBody
-        )
-        DockFromAnywhereCard(
-            enabled = enabled,
-            overlayGranted = overlayGranted,
-            onToggle = onToggle,
-            onAllowOverlay = onAllowOverlay
-        )
     }
 }
 

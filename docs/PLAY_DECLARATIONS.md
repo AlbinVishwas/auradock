@@ -2,14 +2,13 @@
 
 For Google Play closed testing. Version 0.4.0 (17), targetSdk 36, minSdk 26. Rechecked against the code on 5 December 2026.
 
-**Permission count: 14.** This is the number of `<uses-permission>` entries in the merged release manifest
+**Permission count: 11 (from 0.4.8; it was 14).** This is the number of `<uses-permission>` entries in the merged release manifest
 (`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`, version 0.4.0, code 17, built with `./gradlew :app:processReleaseMainManifest`).
-Every one has a row in the table below. Thirteen are in `app/src/main/AndroidManifest.xml`. The fourteenth,
+Every one has a row in the table below. Ten are in `app/src/main/AndroidManifest.xml`. The fourteenth,
 `com.auradock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, is added by AndroidX Core.
 
 Libraries (SplashScreen, Sentry, PostHog, Room, Hilt, Compose, and the AppWidget host in the framework) add no other permissions. The merged manifest has no `WAKE_LOCK`, no
-`ACCESS_FINE_LOCATION`, no `USE_EXACT_ALARM`, no `QUERY_ALL_PACKAGES`, no `FOREGROUND_SERVICE_*` type other than
-`SPECIAL_USE`, and no `RECORD_AUDIO`.
+`ACCESS_FINE_LOCATION`, no `USE_EXACT_ALARM`, no `QUERY_ALL_PACKAGES`, no `FOREGROUND_SERVICE_*` permission, and no `RECORD_AUDIO`.
 
 "Declaration form" means a form in Play Console (App content, or the release page) beyond the Data safety form and the
 privacy policy. I have not browsed Play's policies. Where I am not sure, the cell says "to check in Console".
@@ -41,8 +40,7 @@ Surprises, in order of how much a reviewer might care:
 2. **Call answer and decline start another app's activity from the dock** with `PendingIntent.send`, with the background-activity-start
    mode allowed on Android 14 and later. It needs no permission. The dock is on screen when it happens.
 3. **The timer and timed focus sessions need no new permission.** Since 0.4.2 their ends are alarms on the same path as task reminders, so they use `SCHEDULE_EXACT_ALARM` when the user allowed it and the inexact fallback otherwise (see "Timer alarm").
-4. **The overlay and foreground service rows are unchanged**, so their risk is unchanged: `SYSTEM_ALERT_WINDOW` is still the
-   highest-risk item.
+4. **0.4.8 removed the overlay and foreground service rows** (`SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`): the permission count goes from 14 to 11.
 5. **No `QUERY_ALL_PACKAGES`, no `BIND_APPWIDGET`, no phone, microphone or media permissions.** Checked in the merged manifest and by grep.
 
 The rest of this file is the 0.3.5 audit. Where a section below changed for 0.4.x, it says so.
@@ -57,54 +55,22 @@ The rest of this file is the 0.3.5 audit. Where a section below changed for 0.4.
 | 4 | `READ_CALENDAR` | Shows today's events on the dashboard and some dock templates. Read only. Events never leave the phone. | Calendar card (`SetupPermission.CALENDAR`): onboarding, dashboard "enable calendar" prompt, Setup page. Runtime prompt. | No form expected. To check in Console. |
 | 5 | `READ_CONTACTS` | Lets the user pick VIPs and lets the app look up whether a VIP is already a favourite. Names and numbers stay on the phone. | Contacts card (`SetupPermission.CONTACTS`): the VIP card in Focus settings, when the user adds a person. Runtime prompt, then the system contact picker. | No form expected. To check in Console. |
 | 6 | `WRITE_CONTACTS` | Only when the user turns on "ring through". The app sets the favourite flag on VIPs while docked and puts it back afterwards. It changes nothing else (`focus/vip/VipContacts.kt`). | The "ring through" switch on the VIP card in Focus settings. Runtime prompt. | No form expected. To check in Console. Expect a reviewer question about why a write permission is needed; see "Contacts". |
-| 7 | `POST_NOTIFICATIONS` | Task reminders (Android 13+). Also the foreground-service notification for Dock from anywhere. | Notifications card (`SetupPermission.POST_NOTIFICATIONS`): first time the user saves a task with a time. Runtime prompt. | No. |
+| 7 | `POST_NOTIFICATIONS` | Task reminders (Android 13+). | Notifications card (`SetupPermission.POST_NOTIFICATIONS`): first time the user saves a task with a time. Runtime prompt. | No. |
 | 8 | `ACCESS_NOTIFICATION_POLICY` | Turns Do Not Disturb on while docked and restores the previous state afterwards (`focus/DndController.kt`). Lets AuraDock appear in the system "Do Not Disturb access" list. | Do Not Disturb access card (`SetupPermission.DND_ACCESS`): first dock with Focus on, and the Focus settings "Do Not Disturb access" row. Opens the system settings page (`ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS`). | No form expected. To check in Console. |
 | 9 | `SCHEDULE_EXACT_ALARM` | Task reminders at the exact minute. See "Exact alarms". | Alarms and reminders card (`SetupPermission.EXACT_ALARMS`): first timed task, after the notification prompt, and the Setup page. Opens the system "Alarms & reminders" page. | Possibly. To check in Console. |
-| 10 | `RECEIVE_BOOT_COMPLETED` | `TaskBootReceiver` sets task alarms again after a restart or app update, restarts Dock from anywhere if it was on, and puts back any contact favourite flag still on loan. | None, granted at install. | No. |
-| 11 | `FOREGROUND_SERVICE` | Base permission for `DockWatcherService`. | None, granted at install. | Covered by the foreground service declaration in row 12. To check in Console. |
-| 12 | `FOREGROUND_SERVICE_SPECIAL_USE` | The foreground service type for `DockWatcherService`. See "specialUse foreground service". | None at install. The service only starts when the user switches on "Dock from anywhere" (Focus settings, onboarding) and has allowed "Display over other apps". | Yes, expected: the foreground service permissions declaration, with a description. To check in Console. |
-| 13 | `SYSTEM_ALERT_WINDOW` | Draws the small "Docking in 5..." or "Switch to dock?" pill over other apps for Dock from anywhere. See "Display over other apps". | Overlay row under the "Dock from anywhere" switch (Focus settings and onboarding). Opens the system "Display over other apps" page (`ACTION_MANAGE_OVERLAY_PERMISSION`). | To check in Console. Play restricts this permission and may ask for a reason. |
-| 14 | `com.auradock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX Core. A signature-level permission AuraDock defines for itself, so receivers registered in code are not exported. Other apps cannot hold it. | None. | No. Not a sensitive permission. |
+| 10 | `RECEIVE_BOOT_COMPLETED` | `TaskBootReceiver` sets task alarms again after a restart or app update, and puts back any contact favourite flag still on loan. | None, granted at install. | No. |
+| 11 | `com.auradock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Added by AndroidX Core. A signature-level permission AuraDock defines for itself, so receivers registered in code are not exported. Other apps cannot hold it. | None. | No. Not a sensitive permission. |
 
 The Notification listener service has no `<uses-permission>` line. It is declared as a service with
 `BIND_NOTIFICATION_LISTENER_SERVICE` and the user turns it on in system settings. It has its own section below.
 
-## specialUse foreground service
+## Removed in 0.4.8: foreground service and overlay
 
-- Class: `com.auradock.watch.DockWatcherService` (`app/src/main/java/com/auradock/watch/DockWatcherService.kt`).
-- Manifest: `android:foregroundServiceType="specialUse"`, `android:exported="false"`.
-- Property in the manifest, `android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE`, current value:
-  "Reads the accelerometer while the screen is on to notice the phone being set on a stand, then offers AuraDock's dock mode".
-- Started by `DockWatcherController.sync()` only when "Dock from anywhere" is on (off by default) and "Display over other
-  apps" is allowed. Also started again after a restart by `TaskBootReceiver`. A remote flag (`dock_from_anywhere`) can turn it off.
-- On Android 14 and later the code calls `startForeground` with `FOREGROUND_SERVICE_TYPE_SPECIAL_USE`.
-- The manifest comment says no standard type fits. The service reads the accelerometer, not the microphone, camera or
-  location, and does not play media, so none of the standard types (for example `location`, `mediaPlayback`,
-  `connectedDevice`, `health`) describe it.
-
-### Draft description for Play Console
-
-> Dock from anywhere is an optional feature, off by default. When the user switches it on, AuraDock watches the phone's
-> motion sensor (the accelerometer) to notice when the phone has been set sideways and still on a stand. When that
-> happens, it shows a small button over the current app that offers to open AuraDock's dock screen. The user can tap it
-> to dock now, or cancel.
->
-> It needs to be a foreground service because Android stops background apps from reading sensors, and the feature only
-> works if the app is watching while another app is open. The service reads the sensor only while the screen is on. It
-> stops when the screen turns off, when the user switches the feature off, or when the user takes away the "Display over
-> other apps" permission. It stays quiet during calls and while audio or video is playing.
->
-> The user sees a small, silent, ongoing notification titled "AuraDock is ready to dock" for as long as the service
-> runs. Tapping it opens the app, and it says how to turn the feature off in Focus settings. Sensor readings are never
-> stored or sent anywhere.
-
-Points for the Console form, from the code:
-
-- User-initiated: yes, the user turns it on with a switch and a permission.
-- Visible: yes, a persistent notification (channel "Dock from anywhere", low importance).
-- Stoppable by the user: yes, the Focus settings switch, and the notification text points to it.
-- Data: none stored or sent (the service never calls the network).
-- Which Console fields and what evidence Play wants (for example a video): to check in Console.
+"Dock from anywhere" is gone. The manifest no longer has `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `SYSTEM_ALERT_WINDOW`
+or the `DockWatcherService` entry, so there is no foreground service, no `specialUse` declaration, no "Display over other apps" and no
+background activity start for the dock. The dock now starts by itself through the system's own screensaver (`DockDreamService`), which
+Android starts when the phone is charging and the screen times out. On upgrade the app deletes the old "Dock from anywhere" notification
+channel (`dock_watcher`).
 
 ## Exact alarms
 
@@ -154,19 +120,6 @@ Points for the Console form, from the code:
 - Screen: Do Not Disturb access card (first dock with Focus on) and the Focus settings "Do Not Disturb access" row.
 - Without it the dock still works. Only the silencing is skipped.
 - Play form: none that I know of. To check in Console.
-
-## Display over other apps (SYSTEM_ALERT_WINDOW)
-
-- Use: only the pill for Dock from anywhere. It says "Docking in 5..." (charging) or "Switch to dock?" (not charging).
-  It hides by itself after about 6 seconds or on cancel. Nothing else is drawn over other apps.
-- Not asked at install. The user switches on "Dock from anywhere", then taps Allow, which opens the system page.
-- `DockWatcherController.shouldRun()` also requires that the permission is allowed, so with the permission off the service
-  does not run.
-- Related: `DockWatcherService` opens `MainActivity` from the background to start the dock when the pill is tapped or the
-  countdown ends (`launchDock()`). Android allows this because the app holds the overlay permission. Play reviewers may
-  ask about it.
-- `docs/V1_SPEC.md` names a plan B if Play rejects the overlay: a heads-up notification with a "Dock now" action. Not built.
-- Play form: Play restricts this permission and may ask for a reason. To check in Console.
 
 ## Contacts (READ_CONTACTS, WRITE_CONTACTS)
 
@@ -234,9 +187,8 @@ Points for the Console form, from the code:
 
 - Red night mode reads `Sensor.TYPE_LIGHT` (`dock/night/LightSensorSource.kt`) at `SENSOR_DELAY_NORMAL`. The light sensor needs no
   permission.
-- It listens only while a dock is showing (`NightRepository` collects it then, and stops). It is not used in the background and not
-  by the foreground service. Values are not stored or sent. Without a light sensor, Auto stays off.
-- The foreground service still reads only the accelerometer. The `specialUse` description above is unchanged and still true.
+- It listens only while a dock is showing (`NightRepository` collects it then, and stops). It is not used in the background. Values are
+  not stored or sent. Without a light sensor, Auto stays off.
 - Play form: none. Data safety: nothing leaves the phone. To check in Console only if it asks about sensor data.
 
 ## Assistant hand-off (0.4.x)
@@ -295,11 +247,8 @@ Permissions in this app touch these Data safety areas. Check each against what `
 1. `USE_EXACT_ALARM` is not declared. Good. Do not add it.
 2. `SCHEDULE_EXACT_ALARM` is declared for task reminders. It has a working inexact fallback, so the app does not depend on it.
    If Console asks for a declaration or justification, say so.
-3. `SYSTEM_ALERT_WINDOW` plus a background activity start, used for an optional feature. This is the highest-risk item.
-   Plan B is written in the spec.
-4. `FOREGROUND_SERVICE_SPECIAL_USE` needs the description above in Console. The text in the manifest property and in the
-   Console form should say the same thing.
-5. `WRITE_CONTACTS` is unusual for a dock app. Be ready to explain the favourite-flag approach.
+3. Since 0.4.8 there is no overlay permission, no foreground service and no background activity start for the dock.
+4. `WRITE_CONTACTS` is unusual for a dock app. Be ready to explain the favourite-flag approach.
 6. `READ_CALENDAR` is declared and used. It was not in the original checklist for this document, so check it appears in the
    Console permissions list and in the privacy policy (it does).
 7. No unused permissions found. Every permission in the table has a code path that uses it. Rechecked for 0.4.0: nothing was added.
@@ -312,9 +261,6 @@ Permissions in this app touch these Data safety areas. Check each against what `
 ## To check in Console
 
 - Whether `SCHEDULE_EXACT_ALARM` needs a declaration form or justification for a task app targeting API 36.
-- Whether `SYSTEM_ALERT_WINDOW` needs a declaration, and what reason Play accepts for a pill shown over other apps.
-- The exact fields and evidence required by the foreground service permissions declaration for `specialUse`.
-- Whether `FOREGROUND_SERVICE` (row 11) is covered by the same declaration as row 12.
 - Whether `READ_CONTACTS` and `WRITE_CONTACTS` need any form beyond the Data safety form, and how reviewers treat a write permission.
 - Whether `READ_CALENDAR` needs any form beyond Data safety.
 - Whether `ACCESS_NOTIFICATION_POLICY` and the notification listener service need any form.

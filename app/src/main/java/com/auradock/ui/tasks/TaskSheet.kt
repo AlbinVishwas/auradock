@@ -133,7 +133,7 @@ fun TaskSheet(
                 if (!exactAlarmsAllowed) {
                     // Without the exact-alarm permission Android may deliver the reminder a few minutes late.
                     Text(
-                        text = "Reminders may arrive a few minutes late. Allow exact alarms for on-the-minute reminders.",
+                        text = "May be late. Allow exact alarms.",
                         style = AuraDockUiType.Body,
                         color = AuraDockUi.TextSecondary
                     )

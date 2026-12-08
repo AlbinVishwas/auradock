@@ -61,7 +61,6 @@ import com.auradock.permissions.openDisplaySettings
 import com.auradock.permissions.openAppSettings
 import com.auradock.permissions.openDndAccessSettings
 import com.auradock.permissions.openExactAlarmSettings
-import com.auradock.permissions.openOverlaySettings
 import com.auradock.ui.routes.DashboardRoute
 import com.auradock.ui.routes.TasksRoute
 import com.auradock.ui.components.GlassNav
@@ -133,7 +132,6 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) openDockIfAsked(intent)
 
         // Do Not Disturb follows the dock: on while it is showing and this screen is visible, off when it closes or the
         // app goes to the background. The finally block also runs if the Activity is destroyed while docked.
@@ -221,6 +219,7 @@ class MainActivity : ComponentActivity() {
                             }
 
                             PermissionAction.OpenBatterySettings -> com.auradock.permissions.openBatterySettings(this@MainActivity)
+                            PermissionAction.OpenScreensaverSettings -> com.auradock.permissions.openScreensaverSettings(this@MainActivity)
                             PermissionAction.RequestLocationPermission -> {
                                 locationPermissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
                             }
@@ -233,10 +232,6 @@ class MainActivity : ComponentActivity() {
 
                             PermissionAction.OpenDndAccessSettings -> {
                                 openDndAccessSettings(this@MainActivity)
-                            }
-
-                            PermissionAction.OpenOverlaySettings -> {
-                                openOverlaySettings(this@MainActivity)
                             }
 
                             PermissionAction.OpenExactAlarmSettings -> {
@@ -271,6 +266,7 @@ class MainActivity : ComponentActivity() {
                 BackHandler(enabled = page != "dashboard" && !dockVisible) {
                     page = when (page) {
                         "dockSettings", "notificationSettings", "photos", "about", "setup" -> "settings"
+                        "onboardingReplay" -> "about"
                         "focusSettings" -> focusSettingsFrom
                         "screensaver" -> screensaverFrom
                         "debug" -> "about"
@@ -288,6 +284,7 @@ class MainActivity : ComponentActivity() {
                     page == "dockSettings" -> "dockSettings"
                     page == "notificationSettings" -> "notificationSettings"
                     page == "about" -> "about"
+                    page == "onboardingReplay" -> "onboardingReplay"
                     page == "setup" -> "setup"
                     page == "tasks" -> "tasks"
                     page == "screensaver" -> "screensaver"
@@ -329,7 +326,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().auraBackdrop(auraWait?.second)) {
                 com.auradock.ui.components.ScreenBackground(
                     backdrop = when (targetState) {
-                        "onboarding" -> com.auradock.ui.components.Backdrop.SWEEP
+                        "onboarding", "onboardingReplay" -> com.auradock.ui.components.Backdrop.SWEEP
                         "dashboard", "focus", "focusSettings" -> com.auradock.ui.components.Backdrop.DOTS
                         else -> com.auradock.ui.components.Backdrop.HERO
                     }
@@ -387,6 +384,7 @@ class MainActivity : ComponentActivity() {
                         }
 
                         "onboarding" -> OnboardingRoute(standbyViewModel)
+                        "onboardingReplay" -> OnboardingRoute(standbyViewModel, replay = true, onExit = { page = "about" })
                         "gallery" -> TemplateGalleryRoute(standbyViewModel, navigation)
                         "settings" -> SettingsRoute(standbyViewModel, onOpen = { entry ->
                             if (entry == SettingsEntry.FOCUS) focusSettingsFrom = "settings"
@@ -401,7 +399,7 @@ class MainActivity : ComponentActivity() {
                         })
                         "dockSettings" -> FocusSettingsRoute(standbyViewModel, kind = FocusPageKind.DOCK, onOpenScreensaverTest = { screensaverFrom = "dockSettings"; page = "screensaver" })
                         "notificationSettings" -> FocusSettingsRoute(standbyViewModel, kind = FocusPageKind.NOTIFICATIONS)
-                        "about" -> AboutRoute(standbyViewModel, onOpenDebug = navigation.openDebug, onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) })
+                        "about" -> AboutRoute(standbyViewModel, onOpenDebug = navigation.openDebug, onOpenPrivacy = { openPrivacyPolicy(this@MainActivity) }, onReplayOnboarding = { page = "onboardingReplay" })
                         "setup" -> SetupRoute(standbyViewModel)
                         "debug" -> DebugRoute(standbyViewModel)
                         "components" -> com.auradock.ui.debug.ComponentsScreen()
@@ -498,7 +496,6 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         screensaverTest.onAppOpened() // the screensaver appeared since the app was last open? the dashboard says so
         standbyViewModel.refreshCalendarPermission()
-        standbyViewModel.refreshOverlayAccess()
         standbyViewModel.updateNotificationAccess(isNotificationAccessEnabled(this))
         standbyViewModel.refreshLocationPermission()
         standbyViewModel.refreshWeather() // the app is visible: refreshes only if the weather is 30+ minutes old
@@ -507,16 +504,6 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        openDockIfAsked(intent)
-    }
-
-    /** "Dock from anywhere" starts this activity with a request to go straight to the dock. */
-    private fun openDockIfAsked(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_DOCK_NOW, false) == true) {
-            intent.removeExtra(EXTRA_DOCK_NOW)
-            sessions.noteWatcherLaunch()
-            standbyViewModel.enterDock("watcher")
-        }
     }
 
     override fun onResume() {
@@ -533,11 +520,6 @@ class MainActivity : ComponentActivity() {
         standbyViewModel.updateNotificationAccess(isNotificationAccessEnabled(this))
         standbyViewModel.noteGrantedPermissions() // for the local event log: permissions seen allowed
         standbyViewModel.onReturned() // back from a permission sheet's "Continue"
-    }
-
-    companion object {
-        /** Set by the dock watcher when it opens AuraDock to show the dock. */
-        const val EXTRA_DOCK_NOW = "com.auradock.extra.DOCK_NOW"
     }
 }
 

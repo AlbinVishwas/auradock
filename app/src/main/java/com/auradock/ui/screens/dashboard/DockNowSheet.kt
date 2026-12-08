@@ -43,7 +43,7 @@ fun DockNowSheet(
     GlassSheet(onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
             Text(text = "Start a focus session?", style = AuraDockUiType.Title, color = AuraDockUi.TextPrimary)
-            Text(text = "Do Not Disturb turns on, and your VIPs still get through.", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+            Text(text = "Your VIPs still get through.", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
             FocusSessionMinutes.forEach { Chip(label = "$it min", selected = it == minutes, onClick = { minutes = it }) }

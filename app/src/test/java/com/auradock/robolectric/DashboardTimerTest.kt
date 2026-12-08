@@ -46,7 +46,7 @@ class DashboardTimerTest {
                 FocusScreen(
                     state = FocusSettingsUiState(
                         hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = emptyList(),
-                        showMessageText = false, dockFromAnywhere = false, overlayGranted = false,
+                        showMessageText = false,
                         timerRunning = timerRunning, exactAlarmsAllowed = exactAlarmsAllowed
                     ),
                     actions = FocusSettingsActions(onStartTimer = { startedFromTab += it }, onShowTimer = { shownFromTab++ })

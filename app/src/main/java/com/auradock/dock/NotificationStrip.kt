@@ -3,7 +3,12 @@ package com.auradock.dock
 import com.auradock.ui.theme.AuraDockTypography
 import com.auradock.ui.theme.AuraDockColors
 import com.auradock.ui.theme.AuraDockDockLayout
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -20,17 +25,6 @@ import com.auradock.ui.theme.AuraDockNotify
 import com.auradock.ui.theme.AuraDockSizes
 
 /**
- * One quiet line for a notification: "Who · App", the same words as the redesigned strip ([stripHeadline]). The message text is only added when the user turned that on,
- * because a docked phone sits where other people can read it. Bold, World and Split draw these lines in their own strips.
- */
-fun stripLine(item: NotificationItem, showText: Boolean): String {
-    return stripHeadline(item, showText)
-}
-
-/** The lines the strip shows: nothing at all (so no strip) when there are no notifications. */
-fun stripLines(items: List<NotificationItem>, showText: Boolean): List<String> = items.map { stripLine(it, showText) }
-
-/**
  * "6 held · 2 through": how many notifications Do Not Disturb silenced during this session and how many reached the user (a
  * picked app, or someone Do Not Disturb lets through). Counts only, never what a notification said. Null when both are zero,
  * so a quiet session shows nothing.
@@ -38,23 +32,17 @@ fun stripLines(items: List<NotificationItem>, showText: Boolean): List<String> =
 fun heldCaption(held: Int, through: Int): String? =
     if (held <= 0 && through <= 0) null else "${held.coerceAtLeast(0)} held · ${through.coerceAtLeast(0)} through"
 
-/**
- * The redesigned strip's words for the newest notification (Build 6): "Sender · App", plus ": text" only when the user allowed message text
- * (the same rule as [stripLine]).
- */
-fun stripHeadline(item: NotificationItem, showText: Boolean): String {
-    val head = "${item.title} · ${item.appName}"
-    val text = item.content.trim()
-    return if (showText && text.isNotEmpty()) "$head: $text" else head
-}
-
-/** The apps whose chips the strip shows: newest first, one per app, at most [AuraDockNotify.MaxChips]. */
+/** The apps whose chips the strip shows: newest first, one per app, the first [AuraDockNotify.MaxChips] (then a "+N" chip, see [stripOverflow]). */
 fun stripChips(items: List<NotificationItem>): List<String> =
     items.sortedByDescending { it.postedAt }.map { it.packageName }.distinct().take(AuraDockNotify.MaxChips)
 
+/** How many more apps than [AuraDockNotify.MaxChips] have something to show: the "+N" chip. Zero when they all fit. */
+fun stripOverflow(items: List<NotificationItem>): Int =
+    (items.map { it.packageName }.distinct().size - AuraDockNotify.MaxChips).coerceAtLeast(0)
+
 /**
- * The notification strip along the bottom centre (Build 6): one quiet row of overlapping app-icon chips (newest first), then "Sender · App"
- * for the newest, then the held/through [caption] a step quieter. It draws nothing when there is nothing to say. It sits inside the dock
+ * The notification strip along the bottom centre: one quiet row of overlapping app-icon chips (newest first, three, then "+N"), then the
+ * held/through [caption] a step quieter. What a notification says is in the capsule that shows when it arrives. It draws nothing when there is nothing to say. It sits inside the dock
  * content, so it drifts with it ([com.auradock.ui.components.BurnInProtection]) and no pixel stays lit. [onTap] (null: the row takes no
  * taps) opens the newest one's details; the dock passes it only when message text is allowed.
  */
@@ -67,7 +55,6 @@ fun NotificationStrip(
     onTap: (() -> Unit)? = null
 ) {
     if (items.isEmpty() && caption == null) return
-    val stripColor = AuraDockColors.StripText
     val captionColor = AuraDockColors.HeldCaption
     val newest = items.maxByOrNull { it.postedAt }
     Row(
@@ -79,13 +66,7 @@ fun NotificationStrip(
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (newest != null) {
-            StripChips(stripChips(items))
-            Text(
-                text = stripHeadline(newest, showText), color = stripColor, style = AuraDockTypography.DockStrip, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = AuraDockNotify.ChipTextGap).weight(1f, fill = false)
-            )
-        }
+        if (newest != null) StripChips(stripChips(items), stripOverflow(items))
         if (caption != null) {
             Text(
                 text = caption, color = captionColor, style = AuraDockTypography.DockStrip, maxLines = 1,
@@ -95,9 +76,9 @@ fun NotificationStrip(
     }
 }
 
-/** The app chips, overlapping: the newest is first and on top. */
+/** The app chips, overlapping: the newest is first and on top. More apps than fit end in a "+N" chip. */
 @Composable
-private fun StripChips(packages: List<String>) {
+private fun StripChips(packages: List<String>, overflow: Int) {
     Box {
         packages.forEachIndexed { i, pkg ->
             AppChip(
@@ -108,6 +89,18 @@ private fun StripChips(packages: List<String>) {
                     .padding(start = (AuraDockNotify.Chip - AuraDockNotify.ChipOverlap) * i)
                     .zIndex((packages.size - i).toFloat())
             )
+        }
+        if (overflow > 0) {
+            Box(
+                Modifier
+                    .padding(start = (AuraDockNotify.Chip - AuraDockNotify.ChipOverlap) * packages.size)
+                    .height(AuraDockNotify.Chip)
+                    .widthIn(min = AuraDockNotify.Chip)
+                    .clip(CircleShape)
+                    .background(AuraDockNotify.ChipFallback)
+                    .padding(horizontal = AuraDockNotify.ChipOverflowPadding),
+                contentAlignment = Alignment.Center
+            ) { Text("+$overflow", style = AuraDockNotify.ChipInitialStyle, color = AuraDockNotify.ChipInitial, maxLines = 1) }
         }
     }
 }

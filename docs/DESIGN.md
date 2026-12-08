@@ -131,7 +131,7 @@ Every screen is split in two, so restyling never touches logic:
 | `SetupScreen` | `SetupUiState`, `SetupActions` |
 | `OnboardingScreen` | `OnboardingUiState`, `OnboardingActions` |
 | `DockContent` (the four dock templates) | `DockTemplate`, `DockUiState` (wrapper: `DockRoute`) |
-| `TaskCard`, `TaskSheet`, `PermissionCard`, `DockFromAnywhereCard`, the docking pill | plain parameters |
+| `TaskCard`, `TaskSheet`, `PermissionCard`, the docking pill | plain parameters |
 
 When a design adds data to a screen, add a field to its `UiState` and fill it in the route. When it adds a button, add a callback to
 its `Actions` and wire it in the route. Layout changes touch only the `Screen`.

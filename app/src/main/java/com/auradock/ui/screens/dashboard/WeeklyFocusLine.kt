@@ -24,7 +24,7 @@ import com.auradock.ui.theme.AuraDockTypography
 
 /**
  * One line under the greeting: "4 h 20 m focused this week" with a seven-day mini bar, today on the right in the accent. With
- * no focus time yet, an invitation instead: "Dock your phone to start a focus session."
+ * no focus time yet, nothing.
  */
 @Composable
 fun WeeklyFocusLine(weekly: WeeklyFocus, modifier: Modifier = Modifier) {
@@ -33,9 +33,7 @@ fun WeeklyFocusLine(weekly: WeeklyFocus, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd + AuraDockSpacing.xxs)
     ) {
-        if (weekly.isEmpty) {
-            Text(text = "Dock your phone to start a focus session.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextTertiary)
-        } else {
+        if (!weekly.isEmpty) {
             Text(text = "${formatFocusTime(weekly.totalMillis)} focused this week", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             WeekBars(weekly.perDayMillis)
         }

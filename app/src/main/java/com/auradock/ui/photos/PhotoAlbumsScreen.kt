@@ -74,10 +74,7 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
     Box(modifier.fillMaxSize()) {
         SettingsPage("Photos") {
             SettingsCard("Albums") {
-                Explain(
-                    "On the dock, swipe sideways to the Photos page and up or down to change album. Photos are copied into AuraDock on this " +
-                        "phone and never leave it. An album holds up to ${AuraDockPhotos.MaxPhotosPerAlbum}."
-                )
+                Explain("Photos stay on this phone. Up to ${AuraDockPhotos.MaxPhotosPerAlbum} per album.")
                 if (state.albums.isEmpty()) EmptyState(Icons.Outlined.PhotoLibrary, "No albums yet.")
                 state.albums.forEach { album ->
                     AlbumRow(
@@ -93,10 +90,7 @@ fun PhotoAlbumsScreen(state: PhotoAlbumsUiState, actions: PhotoAlbumsActions, mo
             }
             SettingsCard {
                 ListRow(label = "Show photo places", checked = state.showPlaces, onCheckedChange = actions.onShowPlaces)
-                Explain(
-                    "Off by default. Shows where a photo was taken under the date, for photos that carry a location. " +
-                        "The name comes from your phone's own location service, so nothing is sent by AuraDock."
-                )
+                Explain("Uses your phone's location service. AuraDock sends nothing.")
             }
         }
         when (val open = sheet) {

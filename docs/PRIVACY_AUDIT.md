@@ -16,8 +16,6 @@ Read from the code, not from memory. Sources are named so each line can be check
 | `ACCESS_NOTIFICATION_POLICY` | Do Not Disturb while docked | No |
 | `SCHEDULE_EXACT_ALARM` | Reminders at the exact minute | No |
 | `RECEIVE_BOOT_COMPLETED` | Sets reminders again after a restart | No |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | "Dock from anywhere" motion watcher (optional, off by default) | No |
-| `SYSTEM_ALERT_WINDOW` | The pill drawn over other apps (same feature) | No |
 | Notification access (a listener service, granted in system settings, not a manifest permission) | Shows notifications on the dock | No |
 
 ## Network destinations

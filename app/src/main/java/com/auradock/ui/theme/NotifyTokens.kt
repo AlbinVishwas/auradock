@@ -35,19 +35,23 @@ object AuraDockNotify {
     val ChipInitial = AuraDockColors.DockTextSecondaryDay
 
     /** The call buttons: Decline red and Answer green (the spec's StandBy colours), with a white phone glyph. */
-    val Decline = Color(0xFFFF453A)
+    val Decline = Color(0xFFFF5A4E)
     val Answer = Color(0xFF30D158)
     val CallGlyph = AuraDockPalette.White
 
-    /** The call screen's text on its gradient. */
+    /** The in-call buttons (Mute, Speaker): a quiet grey circle, white with a dark glyph while on; End is the red [Decline]. */
+    val InCallButton = AuraDockColors.DockTextPrimaryDay.copy(alpha = 0.28f)
+    val InCallButtonOn = AuraDockColors.DockTextPrimaryDay
+    val InCallGlyph = AuraDockColors.DockTextPrimaryDay
+    val InCallGlyphOn = AuraDockColors.Background
+
+    /** The call screen is pure black; the name is primary text and "Mobile" or the number secondary. */
+    val CallGround = AuraDockColors.Background
     val CallName = AuraDockColors.DockTextPrimaryDay
     val CallSubtitle = AuraDockColors.DockTextSecondaryDay
 
-    /** A darkening over the gradient so the near-white name always reads, whatever the photo's colours. */
-    val CallScrim = Color.Black.copy(alpha = 0.3f)
-
-    /** The warm tone mixed into the photo's colours (and the accent) to make the gradient warm. */
-    val Warm = Color(0xFFFF8A3D)
+    /** A caller with no photo: the initial on a deep blue circle. */
+    val CallInitialCircle = Color(0xFF16337A)
 
     /** The breathing ring around the caller's photo. */
     val CallRing = AuraDockColors.DockTextPrimaryDay.copy(alpha = 0.35f)
@@ -55,6 +59,13 @@ object AuraDockNotify {
     /** The minimised call: a raised pill with a green dot and the caller's name. */
     val CallPillSurface = AuraDockColors.SurfaceRaised
     val CallPillText = AuraDockColors.DockTextPrimaryDay
+
+    /** The notification capsule (0.4.8): a dark translucent fill, a 1 dp hairline, the sender and message, the time a step quieter. */
+    val CapsuleFill = Color(0xFF111111).copy(alpha = 0.88f)
+    val CapsuleHairline = AuraDockColors.DockTextPrimaryDay.copy(alpha = 0.18f)
+    val CapsuleName = AuraDockColors.DockTextPrimaryDay
+    val CapsuleText = AuraDockColors.DockTextSecondaryDay
+    val CapsuleTime = AuraDockColors.DockTextTertiaryDay
 
     // ── Size ──────────────────────────────────────────────────────────────────────────────────────────────────────────
     /** The arrival: a 96dp avatar circle with a 28dp app badge at its bottom right. */
@@ -86,18 +97,30 @@ object AuraDockNotify {
     val ChipOverlap: Dp = 6.dp
     val ChipRing: Dp = 1.5.dp
     val ChipTextGap: Dp = 8.dp
-    const val MaxChips = 4
+    const val MaxChips = 3
+    val ChipOverflowPadding: Dp = 5.dp
 
-    /** The call: the photo is this share of the screen height; the screen's side padding and the gap between photo and text. */
-    const val CallPhotoShare = 0.4f
+    /** The capsule: its app icon, hairline, padding, the gap between its parts, its widest and how far it rises as it comes in. */
+    val CapsuleIcon: Dp = 20.dp
+    val CapsuleHairlineWidth: Dp = 1.dp
+    val CapsulePaddingStart: Dp = 14.dp
+    val CapsulePaddingEnd: Dp = 18.dp
+    val CapsulePaddingVertical: Dp = 10.dp
+    val CapsuleGap: Dp = 10.dp
+    val CapsuleMaxWidth: Dp = 560.dp
+    val CapsuleRise: Dp = 16.dp
+
+    /** The call: the photo is this share of the screen height (a circle on the left); the screen's side padding and the gap between photo and text. */
+    const val CallPhotoShare = 0.38f
     /** The top share of the call screen kept clear, so the phone app's own call banner (which other apps cannot hide) never covers the name. */
-    const val CallTopClearShare = 0.42f
+    const val CallTopClearShare = 0.28f
     val CallInset: Dp = 56.dp
     val CallGap: Dp = 48.dp
     val CallRingWidth: Dp = 3.dp
     val CallRingGap: Dp = 8.dp
     val CallTextGap: Dp = 6.dp
-    val CallButtonsTop: Dp = 28.dp
+    val CallButtonsTop: Dp = 20.dp
+    val CallButtonsBottom: Dp = 24.dp
     val CallButton: Dp = 72.dp
     val CallButtonGlyph: Dp = 32.dp
     val CallButtonGap: Dp = 28.dp
@@ -130,6 +153,9 @@ object AuraDockNotify {
     /** The details view closes by itself after this long. */
     const val DetailsShownMs = 10_000L
 
+    /** The capsule slides up and fades in (and out) over 300 ms on the dock's ease-in-out, no bounce. */
+    const val CapsuleMs = 300
+
     /** The call screen comes in over 300 ms: the gradient fades in and the photo scales from [CallPhotoFrom] to 1. */
     const val CallInMs = 300
     const val CallPhotoFrom = 0.9f
@@ -140,13 +166,6 @@ object AuraDockNotify {
 
     /** A swipe up past this share of the screen height minimises the call to its pill; less springs back. */
     const val MinimiseShare = 0.2f
-
-    /** The gradient: how much of [Warm] goes into the photo's colours, and how dark its lower end is. */
-    const val WarmMix = 0.3f
-    const val GradientBottomDarken = 0.55f
-
-    /** Gradient colours follow a late-loading photo over this long. */
-    const val GradientFollowMs = 300
 
     // ── Type ──────────────────────────────────────────────────────────────────────────────────────────────────────────
     /** The sender under the avatar: Host Grotesk Bold; the app name in secondary under it. */
@@ -166,6 +185,10 @@ object AuraDockNotify {
     val CallSubtitleStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 18.sp, lineHeight = 24.sp)
     val CallNameStyle = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 64.sp, lineHeight = 68.sp)
     val CallInitialStyle = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 96.sp, lineHeight = 96.sp)
+
+    /** The capsule: the sender Inter Medium 15, the message Inter 13, the time Inter 13. */
+    val CapsuleNameStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp)
+    val CapsuleTextStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
 
     /** The minimised call pill's label. */
     val CallPillStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp)

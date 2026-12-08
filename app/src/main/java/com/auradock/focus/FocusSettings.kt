@@ -84,13 +84,13 @@ class FocusSettings @Inject constructor(
     }
 
     private val _pickedApps = MutableStateFlow(
-        prefs.getString(KEY_APPS, "").orEmpty().split(',').filter { it.isNotBlank() }.take(MAX_PICKED_APPS)
+        prefs.getString(KEY_APPS, "").orEmpty().split(',').filter { it.isNotBlank() }
     )
 
-    /** The (up to three) apps whose notifications the dock shows, in the order they were picked. */
+    /** The apps whose notifications the dock shows, in the order they were picked. */
     val pickedApps: StateFlow<List<String>> = _pickedApps.asStateFlow()
 
-    /** Picks or un-picks [packageName]. Returns false if it could not be picked because three are already chosen. */
+    /** Picks or un-picks [packageName]. Returns true when the list changed. */
     fun toggleApp(packageName: String): Boolean {
         val next = togglePick(_pickedApps.value, packageName)
         if (next == _pickedApps.value) return false
@@ -99,15 +99,6 @@ class FocusSettings @Inject constructor(
         return true
     }
 
-    private val _dockFromAnywhere = MutableStateFlow(prefs.getBoolean(KEY_ANYWHERE, false))
-
-    /** Off by default: when on, a background service watches for the phone being set on a stand (see DockWatcherService). */
-    val dockFromAnywhere: StateFlow<Boolean> = _dockFromAnywhere.asStateFlow()
-
-    fun setDockFromAnywhere(enabled: Boolean) {
-        _dockFromAnywhere.value = enabled
-        prefs.edit().putBoolean(KEY_ANYWHERE, enabled).apply()
-    }
 
     private val _vips = MutableStateFlow(decodeVips(vipPrefs.getString(KEY_VIPS, "").orEmpty()))
 
@@ -156,7 +147,6 @@ class FocusSettings @Inject constructor(
         const val KEY_VIP_CONFIRMED = "vip_confirmed"
         const val KEY_VIPS = "vips"
         const val KEY_VIP_RING = "vip_ring_through"
-        const val KEY_ANYWHERE = "dock_from_anywhere"
         const val KEY_FOCUS = "focus_while_docked"
         const val KEY_MERGED = "when_i_dock_merged"
         const val KEY_ASK_DEFAULT = "when_i_dock_ask_default"

@@ -185,7 +185,6 @@ private fun FocusPage(
                 PeopleCard(state, actions, onOpenSettings, onChooseApps)
                 if (running) PrimaryButton("Open session", onOpenSession)
                 else PrimaryButton("Start focus", { actions.onStartFocus(minutes) })
-                Quiet("Do Not Disturb turns on while you focus.")
                 PermissionRows(
                     listOf(SetupPermission.DND_ACCESS, SetupPermission.CONTACTS, SetupPermission.NOTIFICATION_ACCESS).filter { it in state.refused },
                     actions.onTurnOn
@@ -241,7 +240,7 @@ private fun PeopleCard(state: FocusSettingsUiState, actions: FocusSettingsAction
     GlassCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
             Text("Who can reach you", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-            if (vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet. Add people who can always reach you.")
+            if (vips.isEmpty()) EmptyState(Icons.Outlined.People, "No one yet.")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm), verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
                 vips.forEach { vip ->
                     val name = vip.name.ifBlank { "Contact" }
@@ -256,9 +255,9 @@ private fun PeopleCard(state: FocusSettingsUiState, actions: FocusSettingsAction
                 Text("Turn on ring-through in Focus settings so their calls ring.", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
             }
             ListRow(
-                label = "Allowed apps · ${state.pickedApps.size}",
+                label = "Allowed apps",
+                value = if (state.pickedApps.isEmpty()) null else "${state.pickedApps.size}",
                 icon = Icons.Outlined.Apps,
-                detail = "Shown on your dock, silent in focus",
                 onClick = onChooseApps,
                 divider = true
             )
@@ -294,7 +293,6 @@ private fun TimerPane(state: FocusSettingsUiState, actions: FocusSettingsActions
         }
         PrimaryButton("Start timer", { actions.onStartTimer(minutes) }, enabled = minutes > 0)
     }
-    Quiet("Starts on the dock, full screen.")
     if (!state.exactAlarmsAllowed) Quiet(TIMER_INEXACT_NOTE)
     // Notifications can be refused while exact alarms are allowed, so the rows do not depend on the note above.
     PermissionRows(listOf(SetupPermission.EXACT_ALARMS, SetupPermission.POST_NOTIFICATIONS).filter { it in state.refused }, actions.onTurnOn)

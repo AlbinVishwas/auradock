@@ -34,7 +34,6 @@ fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: 
             color = AuraDockUi.TextPrimary,
             modifier = Modifier.padding(top = AuraDockSpacing.xs)
         )
-        Text(text = "Starts on the dock, full screen.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             TimerPresetsMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
         }

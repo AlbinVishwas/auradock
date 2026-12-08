@@ -23,7 +23,7 @@ Property values are lower-case codes. `duration` is a bucket: `under_5_min`, `5_
 | Event | Properties | When |
 |---|---|---|
 | `onboarding_step` | `step`: welcome, how, template, notifications, done (0.4.4; older versions also preview, screensaver, anywhere) | each onboarding page shown, and `done` at the end |
-| `permission_granted` | `permission`: calendar, notification_access, dnd_access, location, post_notifications, exact_alarms, contacts, overlay, battery | the first time a permission is seen allowed |
+| `permission_granted` | `permission`: calendar, notification_access, dnd_access, location, post_notifications, exact_alarms, contacts, screensaver, battery | the first time a permission is seen allowed |
 | `permission_skipped` | `permission` | "Not now" on a permission sheet |
 | `screensaver_set` | none | the first time AuraDock is the selected screensaver (once ever) |
 | `first_dock` | `source`: dock_now, screensaver, watcher | the first dock ever (once ever) |
@@ -56,7 +56,6 @@ All default **on** when they cannot be read (no key, offline, opted out). Set a 
 
 | Flag | Controls |
 |---|---|
-| `dock_from_anywhere` | the watcher service that opens the dock from any app |
 | `now_playing` | the Now playing widget's media listener |
 | `world_template` | whether World is offered (a stored World choice falls back to Bold) |
 | `ai_features` | reserved for AI features (out of V1); nothing reads it yet |

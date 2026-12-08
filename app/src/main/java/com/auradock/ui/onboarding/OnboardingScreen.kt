@@ -77,7 +77,13 @@ private const val MAX_NAME_LENGTH = 30
 data class OnboardingUiState(
     /** For the live dock previews. */
     val gallery: TemplateGalleryUiState,
-    val firstName: String = ""
+    val firstName: String = "",
+    /** The dock chosen now, so a replay starts on it instead of overwriting it. Null on the first run (Bold is preselected). */
+    val currentTemplate: DockTemplate? = null,
+    /** Notifications are already allowed: the last page then just says Done. */
+    val notificationsGranted: Boolean = false,
+    /** Shown again from Settings: Back leaves from the first page too, and nothing is logged. */
+    val replay: Boolean = false
 )
 
 /** What the user can do in the walkthrough. */
@@ -89,7 +95,9 @@ data class OnboardingActions(
     /** A page came on screen: for the local event log. */
     val onStep: (String) -> Unit = {},
     /** Runs after the last page; the caller saves that the walkthrough is done and shows Home. */
-    val onFinish: () -> Unit = {}
+    val onFinish: () -> Unit = {},
+    /** Replay only: leave the walkthrough (Back from the first page). */
+    val onExit: () -> Unit = {}
 )
 
 /** The first-launch walkthrough. Stateless apart from the page and what is being typed or chosen on it. */
@@ -102,10 +110,10 @@ fun OnboardingScreen(
 ) {
     var stepIndex by rememberSaveable { mutableIntStateOf(initialStep) }
     var name by rememberSaveable { mutableStateOf(state.firstName) }
-    var dock by rememberSaveable { mutableStateOf(DockTemplate.BOLD) }
+    var dock by rememberSaveable { mutableStateOf(state.currentTemplate ?: DockTemplate.BOLD) }
     val step = Step.entries[stepIndex]
-    LaunchedEffect(step) { actions.onStep(step.name.lowercase()) }
-    BackHandler(enabled = stepIndex > 0) { stepIndex-- }
+    LaunchedEffect(step) { if (!state.replay) actions.onStep(step.name.lowercase()) }
+    BackHandler(enabled = stepIndex > 0 || state.replay) { if (stepIndex > 0) stepIndex-- else actions.onExit() }
 
     Column(
         modifier = modifier
@@ -116,7 +124,7 @@ fun OnboardingScreen(
     ) {
         // The row keeps its height on the first page, so the pages line up.
         Box(Modifier.fillMaxWidth().heightIn(min = AuraDockSizes.touchTarget)) {
-            if (stepIndex > 0) BackArrow(Modifier.offset(x = -AuraDockSpacing.sm))
+            if (stepIndex > 0 || state.replay) BackArrow(Modifier.offset(x = -AuraDockSpacing.sm), onBack = { if (stepIndex > 0) stepIndex-- else actions.onExit() })
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val height = maxHeight
@@ -147,7 +155,9 @@ fun OnboardingScreen(
                 actions.onPickTemplate(dock)
                 stepIndex++
             })
-            Step.NOTIFICATIONS -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Step.NOTIFICATIONS -> if (state.notificationsGranted) {
+                PrimaryButton("Done", actions.onFinish)
+            } else Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 PrimaryButton("Allow notifications", { actions.onAllowNotifications(); actions.onFinish() })
                 SecondaryButton("Not now", actions.onFinish)
             }
@@ -209,7 +219,7 @@ private fun NameAndDock(state: OnboardingUiState, name: String, onName: (String)
     ) {
         Text("Pick your first dock", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
         CompositionLocalProvider(LocalStillDock provides true) {
-            FirstDocks.filter { it in DockTemplate.available }.chunked(2).forEach { pair ->
+            (FirstDocks + listOfNotNull(state.currentTemplate)).distinct().filter { it in DockTemplate.available }.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
                     pair.forEach { DockChoice(it, state, selected = it == dock, onClick = { onDock(it) }, modifier = Modifier.weight(1f)) }
                     if (pair.size == 1) Box(Modifier.weight(1f))
@@ -244,7 +254,7 @@ private fun Notifications() {
     Heading("Stay in the loop.")
     GlassCard(Modifier.fillMaxWidth()) {
         Text(
-            "AuraDock shows your reminders and timer on the dock. We'll ask for other permissions only when you use those features.",
+            "For reminders and your timer.",
             style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
     }

@@ -59,7 +59,7 @@ Only these are exported, and each is guarded by the system permission it needs:
 | `DockDreamService` | `BIND_DREAM_SERVICE` (screensaver) |
 | `AuraNotificationListenerService` | `BIND_NOTIFICATION_LISTENER_SERVICE` |
 
-Everything else is `exported=false`: `TaskAlarmReceiver`, `TaskBootReceiver`, `DockWatcherService`, and the library providers.
+Everything else is `exported=false`: `TaskAlarmReceiver`, `TaskBootReceiver`, and the library providers.
 One finding: AndroidX `ProfileInstallReceiver` was merged in exported (guarded by `android.permission.DUMP`, so only adb could call it).
 Nothing in AuraDock needs it, so it is removed from the manifest (`tools:node="remove"`); baseline profiles are still installed by the
 `ProfileInstallerInitializer`. Verified: the release manifest has exactly three `exported=true` entries.
@@ -70,7 +70,6 @@ Nothing in AuraDock needs it, so it is removed from the manifest (`tools:node="r
 |---|---|---|
 | `TaskAlarmScheduler` (alarm, and the `FLAG_NO_CREATE` lookup used to cancel) | `IMMUTABLE` (+ `UPDATE_CURRENT`) | No |
 | `TaskNotifier` (open the app from a task notification) | `IMMUTABLE` + `UPDATE_CURRENT` | No |
-| `DockWatcherService` (foreground notification tap) | `IMMUTABLE` + `UPDATE_CURRENT` | No |
 
 All are `FLAG_IMMUTABLE`; none needs to be mutable (no inline reply, no bubble, no extras filled in by the receiver).
 
@@ -78,7 +77,7 @@ All are `FLAG_IMMUTABLE`; none needs to be mutable (no inline reply, no bubble, 
 
 Release builds remove `Log.v` and `Log.d` through R8 (`-assumenosideeffects ... return 0`, so calls whose result is used are removed too).
 Verified in the dex: 0 calls to `Log.d` or `Log.v` remain; 18 `Log.i` remain. The tags the A55 checklist reads
-(`DockDream`, `DockWatcher`, and `SessionTracker`) now log at info (`Log.i`), so `adb logcat -s DockDream DockWatcher SessionTracker`
+(`DockDream` and `SessionTracker`) now log at info (`Log.i`), so `adb logcat -s DockDream SessionTracker`
 still works on a release build. None of the messages contain task text, contact names, notification text or media titles (they carry
 states, counts, durations and orientation codes).
 

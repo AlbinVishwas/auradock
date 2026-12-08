@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -49,7 +48,6 @@ import com.auradock.intention.IntentionLine
 import com.auradock.tasks.TaskEntity
 import com.auradock.tasks.displayOrder
 import com.auradock.tasks.isOverdue
-import com.auradock.ui.components.EmptyState
 import com.auradock.ui.components.GlassCard
 import com.auradock.ui.components.StrikeText
 import com.auradock.ui.components.animateRowPlacement
@@ -102,27 +100,40 @@ fun DaySelector(today: LocalDate, last: LocalDate, selected: LocalDate, onSelect
     }
 }
 
+/** What the plan card shows besides its title. */
+enum class PlanProgress { NONE, COUNT, ALL_DONE }
+
+/** Progress shows only with 3 or more tasks of which at least one is done; everything done reads "All done". */
+fun planProgress(total: Int, done: Int): PlanProgress = when {
+    total > 0 && done >= total -> PlanProgress.ALL_DONE
+    total >= 3 && done >= 1 -> PlanProgress.COUNT
+    else -> PlanProgress.NONE
+}
+
 /**
- * "Today's plan": how many are done and a bar. The morning intention counts as one. With nothing planned it says so instead.
- * [tasks] is null while the first load is still running: the card then shows its title only, rather than a wrong "No tasks yet".
+ * "Today's plan": the title, and once there is something to report how many are done with a bar. The morning intention counts as one.
+ * [tasks] is null while the first load is still running.
  */
 @Composable
 fun PlanCard(title: String, tasks: List<TaskEntity>?, intention: IntentionLine?, modifier: Modifier = Modifier) {
     val total = (tasks?.size ?: 0) + if (intention != null) 1 else 0
     val done = (tasks?.count { it.done } ?: 0) + if (intention?.done == true) 1 else 0
+    val progress = planProgress(total, done)
     GlassCard(modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
-                if (total > 0) Text("$done of $total done", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                when (progress) {
+                    PlanProgress.COUNT -> Text("$done of $total done", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                    PlanProgress.ALL_DONE -> Text("All done", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                    PlanProgress.NONE -> Unit
+                }
             }
-            if (total > 0) {
-                val share by animateFloatAsState(done.toFloat() / total, AuraDockMotion.tween(AuraDockMotion.Standard), label = "plan")
+            if (progress != PlanProgress.NONE) {
+                val share by animateFloatAsState(if (progress == PlanProgress.ALL_DONE) 1f else done.toFloat() / total, AuraDockMotion.tween(AuraDockMotion.Standard), label = "plan")
                 Box(Modifier.fillMaxWidth().height(AuraDockUiDims.ProgressBar).clip(CircleShape).background(AuraDockUiDims.RowLine)) {
                     Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape).background(AuraDockUi.Accent))
                 }
-            } else if (tasks != null) {
-                EmptyState(Icons.Outlined.CheckBox, "No tasks yet. Add one with +.")
             }
         }
     }

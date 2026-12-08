@@ -99,9 +99,9 @@ data class ArrivalActions(
 )
 
 /**
- * The arrival layer (Build 6), drawn by the dock above everything but the call screen, inside the burn-in drift. A new notification's sender
- * pops up in the centre over a 70% black scrim; after 4 s it shrinks into the strip. A tap opens the details view when message text is
- * allowed, and otherwise just collapses it (iOS "Show previews: when unlocked" on a phone that never unlocks for strangers).
+ * The arrival layer, drawn by the dock above everything but the call screen, inside the burn-in drift. A new notification shows as one
+ * slim capsule at the bottom centre ([NotificationCapsule]); after 4 s it fades out and the strip's chips and counts remain. A tap opens the
+ * details view when message text is allowed, and otherwise just hides it.
  */
 @Composable
 fun ArrivalLayer(
@@ -123,22 +123,13 @@ private fun ArrivalPopUp(controller: ArrivalController, showText: Boolean, accen
     val visible = current != null
     var lastShown by remember { mutableStateOf<NotificationArrival?>(null) }
     if (current != null && lastShown != current) lastShown = current
-    // 0 → 1: the pop. The collapse runs 0 → 1 too, toward the strip.
+    // 0 → 1: slides up and fades in over 300 ms; 1 → 0 on the way out. The strip's chips and counts are what stays.
     val enter = remember { Animatable(0f) }
-    val nameIn = remember { Animatable(0f) }
-    val collapse = remember { Animatable(0f) }
     LaunchedEffect(visible) {
         if (visible) {
-            collapse.snapTo(0f)
-            enter.snapTo(0f)
-            nameIn.snapTo(0f)
-            launch { enter.animateTo(1f, AuraDockMotion.pageSpring()) }
-            delay(AuraDockNotify.NameDelayMs)
-            nameIn.animateTo(1f, AuraDockMotion.pageSpring())
+            enter.animateTo(1f, AuraDockMotion.tween(AuraDockNotify.CapsuleMs, AuraDockMotion.EasingStandBy))
         } else if (lastShown != null) {
-            if (controller.details == null) {
-                collapse.animateTo(1f, AuraDockMotion.tween(AuraDockNotify.CollapseMs, AuraDockMotion.EasingStandBy))
-            }
+            enter.animateTo(0f, AuraDockMotion.tween(AuraDockNotify.CapsuleMs, AuraDockMotion.EasingStandBy))
             lastShown = null
         }
     }
@@ -152,68 +143,32 @@ private fun ArrivalPopUp(controller: ArrivalController, showText: Boolean, accen
     val arrival = lastShown ?: return
     val tapShowText by rememberUpdatedState(showText)
     val tapped by rememberUpdatedState(arrival)
-    var height by remember { mutableFloatStateOf(0f) }
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onSizeChanged { height = it.height.toFloat() }
-            .drawBehind { drawRect(AuraDockNotify.Scrim, alpha = enter.value.coerceIn(0f, 1f) * (1f - collapse.value)) }
-            .then(
-                if (visible) Modifier.pointerInput(Unit) {
-                    detectTapGestures {
-                        if (tapShowText) {
-                            controller.openDetails(tapped)
-                            actions.onDetailsOpened()
-                        } else {
-                            controller.collapse()
-                        }
-                    }
-                } else Modifier
-            )
-    ) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         Crossfade(
             targetState = arrival,
             animationSpec = AuraDockMotion.tween(AuraDockNotify.SwapMs, AuraDockMotion.EasingStandBy),
             label = "arrival",
-            modifier = Modifier.align(Alignment.Center).graphicsLayer {
-                // The container transform: down to a dot at the strip's place, bottom centre.
-                val c = collapse.value
-                val s = lerp(1f, AuraDockNotify.CollapseScale, c)
-                scaleX = s
-                scaleY = s
-                val stripCentre = (AuraDockDockLayout.stripVertical + AuraDockNotify.Chip / 2).toPx()
-                translationY = c * (height / 2f - stripCentre)
-                alpha = (1f - c).coerceIn(0f, 1f)
-            }
+            modifier = Modifier
+                .padding(bottom = AuraDockDockLayout.safeVertical)
+                .graphicsLayer {
+                    val e = enter.value.coerceIn(0f, 1f)
+                    alpha = e
+                    translationY = (1f - e) * AuraDockNotify.CapsuleRise.toPx()
+                }
+                .then(
+                    if (visible) Modifier.pointerInput(Unit) {
+                        detectTapGestures {
+                            if (tapShowText) {
+                                controller.openDetails(tapped)
+                                actions.onDetailsOpened()
+                            } else {
+                                controller.collapse()
+                            }
+                        }
+                    } else Modifier
+                )
         ) { shown ->
-            ArrivalCard(shown, accent, enter = { enter.value }, nameIn = { nameIn.value })
-        }
-    }
-}
-
-/** The pop-up's content: the avatar with its badge, the sender, the app. The animations are read in the draw phase. */
-@Composable
-fun ArrivalCard(arrival: NotificationArrival, accent: Color, enter: () -> Float = { 1f }, nameIn: () -> Float = { 1f }) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = AuraDockNotify.DetailsInset)) {
-        SenderAvatar(
-            arrival.avatar, arrival.title, arrival.packageName, arrival.appName, accent,
-            modifier = Modifier.graphicsLayer {
-                val e = enter()
-                val s = lerp(AuraDockNotify.AvatarScaleFrom, 1f, e)
-                scaleX = s
-                scaleY = s
-                alpha = e.coerceIn(0f, 1f)
-            }
-        )
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.graphicsLayer {
-                val n = nameIn()
-                translationY = (1f - n) * AuraDockNotify.NameRise.toPx()
-                alpha = n.coerceIn(0f, 1f)
-            }
-        ) {
-            NameAndApp(arrival)
+            NotificationCapsule(shown, showText)
         }
     }
 }

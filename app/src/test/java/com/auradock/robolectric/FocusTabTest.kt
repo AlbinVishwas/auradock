@@ -33,7 +33,7 @@ class FocusTabTest {
     private val now = 1_700_000_000_000L
     private val state = FocusSettingsUiState(
         hasDndAccess = true, hasNotificationAccess = true, apps = emptyList(), pickedApps = listOf("a"),
-        showMessageText = false, dockFromAnywhere = false, overlayGranted = false, weeklyFocus = WeeklyFocus(List(7) { 0L })
+        showMessageText = false, weeklyFocus = WeeklyFocus(List(7) { 0L })
     )
 
     @After fun flagOff() { Features.FEATURE_RITUALS = false }
@@ -70,10 +70,10 @@ class FocusTabTest {
         rule.onNodeWithText("Dock your phone to start a focus session.").assertDoesNotExist()
     }
 
-    @Test fun `session history shows with rituals on`() {
+    @Test fun `with rituals on and no focus yet the weekly line says nothing`() {
         Features.FEATURE_RITUALS = true
         host(state)
-        rule.onNodeWithText("Dock your phone to start a focus session.").assertExists()
+        rule.onNodeWithText("Dock your phone to start a focus session.").assertDoesNotExist()
     }
 
     @Test fun `ring times are minutes and seconds`() {

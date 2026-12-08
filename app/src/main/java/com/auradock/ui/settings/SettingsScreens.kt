@@ -30,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.auradock.screensaver.ScreensaverTestUiState
 import com.auradock.ui.components.BackArrow
 import com.auradock.ui.components.ListRow
-import com.auradock.ui.focus.DockFromAnywhereCard
 import com.auradock.ui.focus.FocusSettingsActions
 import com.auradock.ui.focus.FocusSettingsUiState
 import com.auradock.ui.focus.NightModeCard
@@ -117,11 +116,10 @@ fun DockSettingsScreen(
         if (android.text.format.DateUtils.isToday(at)) time else "${DateFormat.getMediumDateFormat(context).format(Date(at))}, $time"
     }
     SettingsPage("Dock", modifier) {
-        DockFromAnywhereCard(state.dockFromAnywhere, state.overlayGranted, actions.onToggleDockFromAnywhere, actions.onAllowOverlay)
         NightModeCard(state.nightMode, actions.onNightMode)
         SettingsCard {
             ListRow("Open Now playing when music starts", checked = state.nowPlayingAutoOpen, onCheckedChange = actions.onToggleNowPlayingAutoOpen)
-            Explain("Off by default. While docked, the dock shows the song full screen as soon as music starts.")
+            Explain("Shows the song full screen when music starts.")
         }
         SettingsCard {
             ListRow(
@@ -160,6 +158,7 @@ data class AboutActions(
     val onShareCrashReports: (Boolean) -> Unit = {},
     val onShareAnalytics: (Boolean) -> Unit = {},
     val onOpenPrivacy: () -> Unit = {},
+    val onReplayOnboarding: () -> Unit = {},
     val onOpenDebug: () -> Unit = {}
 )
 
@@ -172,10 +171,11 @@ fun AboutScreen(state: AboutUiState, actions: AboutActions, modifier: Modifier =
             Explain("Sends crash and performance data with no personal content.")
             // Anonymous counts of how the app is used. Off calls PostHog.optOut() at once.
             ListRow("Share usage analytics", checked = state.shareAnalytics, onCheckedChange = actions.onShareAnalytics, divider = true)
-            Explain("Anonymous counts of how you use AuraDock. Never your tasks, messages or contacts.")
+            Explain("Anonymous usage counts. Never your content.")
         }
         SettingsCard {
-            ListRow("Privacy policy", detail = "Opens in your browser", onClick = actions.onOpenPrivacy)
+            ListRow("Replay onboarding", onClick = actions.onReplayOnboarding, divider = true)
+            ListRow("Privacy policy", onClick = actions.onOpenPrivacy)
         }
         if (state.version.isNotEmpty()) {
             var taps by remember { mutableIntStateOf(0) }

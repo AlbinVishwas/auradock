@@ -43,7 +43,6 @@ class SessionTracker @Inject constructor(
     // One thread for everything that touches the database, so a recovery always finishes before the next checkpoint is written.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val seenKeys = mutableSetOf<String>()
-    @Volatile private var watcherAskedAt = 0L
 
     private val _live = MutableStateFlow<LiveSession?>(null)
 
@@ -106,18 +105,12 @@ class SessionTracker @Inject constructor(
         _summary.value = null
     }
 
-    /** The "Dock from anywhere" service is about to open the dock, so the session that starts is a watcher session. */
-    fun noteWatcherLaunch() {
-        watcherAskedAt = System.currentTimeMillis()
-    }
-
     /** The docks that are showing now. Called by DockFocusController whenever one opens or closes. */
     @Synchronized
     fun onDockSources(active: Set<DockSource>) {
         val now = System.currentTimeMillis()
         val source = when {
             DockSource.DREAM in active -> SessionSource.SCREENSAVER
-            now - watcherAskedAt < WATCHER_WINDOW_MS -> SessionSource.WATCHER
             else -> SessionSource.DOCK_NOW
         }
         val starting = machine.live == null && active.isNotEmpty()
@@ -215,6 +208,5 @@ class SessionTracker @Inject constructor(
 
     private companion object {
         const val TAG = "SessionTracker"
-        const val WATCHER_WINDOW_MS = 15_000L
     }
 }

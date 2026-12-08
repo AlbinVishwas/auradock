@@ -60,6 +60,9 @@ class DockFocusController @Inject constructor(
         refresh()
     }
 
+    /** "Start focus" is offered on the dock: the choice is "Ask", Do Not Disturb is allowed and Focus is not on. */
+    fun canOfferStart(): Boolean = settings.whenIDock.value == WhenIDock.ASK && dnd.hasAccess() && !_focusOn.value
+
     /**
      * "End focus": puts Do Not Disturb (and any loaned Favourite marks) back to the user's own state now, without ending the dock. Focus
      * stays off until the dock session ends.

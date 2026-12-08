@@ -12,9 +12,7 @@ private val Full = FocusSettingsUiState(
     hasNotificationAccess = true,
     apps = PreviewData.apps,
     pickedApps = listOf("pkg.chat", "pkg.mail"),
-    showMessageText = false,
-    dockFromAnywhere = true,
-    overlayGranted = true
+    showMessageText = false
 )
 
 @PreviewPortrait
@@ -29,9 +27,7 @@ private fun FocusPermissionsMissing() = AuraDockTheme {
         Full.copy(
             hasDndAccess = false,
             hasNotificationAccess = false,
-            pickedApps = emptyList(),
-            dockFromAnywhere = true,
-            overlayGranted = false
+            pickedApps = emptyList()
         ),
         FocusSettingsActions()
     )
@@ -51,27 +47,15 @@ private fun FocusLoadingApps() = AuraDockTheme {
     FocusSettingsScreen(Full.copy(apps = null, pickedApps = emptyList()), FocusSettingsActions())
 }
 
-/** Three apps picked: the rest are greyed out. */
+/** Three apps picked. */
 @PreviewPortrait
 @Composable
 private fun FocusMaxPicked() = AuraDockTheme {
     FocusSettingsScreen(
-        Full.copy(pickedApps = listOf("pkg.calendar", "pkg.chat", "pkg.mail"), dockFromAnywhere = false),
+        Full.copy(pickedApps = listOf("pkg.calendar", "pkg.chat", "pkg.mail")),
         FocusSettingsActions()
     )
 }
-
-@PreviewComponent
-@Composable
-private fun DockFromAnywhereOff() = AuraDockTheme { DockFromAnywhereCard(enabled = false, overlayGranted = false, onToggle = {}, onAllowOverlay = {}) }
-
-@PreviewComponent
-@Composable
-private fun DockFromAnywhereWaiting() = AuraDockTheme { DockFromAnywhereCard(enabled = true, overlayGranted = false, onToggle = {}, onAllowOverlay = {}) }
-
-@PreviewComponent
-@Composable
-private fun DockFromAnywhereOn() = AuraDockTheme { DockFromAnywhereCard(enabled = true, overlayGranted = true, onToggle = {}, onAllowOverlay = {}) }
 
 private val SomeVips = listOf(Vip("a", "Asha Rao"), Vip("b", "Mum"), Vip("c", "Dr. Fernandes"))
 

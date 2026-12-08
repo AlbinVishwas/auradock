@@ -38,7 +38,7 @@ fun FocusSheet(endsAtMs: Long?, nowMs: Long, onStart: (minutes: Int) -> Unit, on
             Text(text = focusRowText(endsAtMs, nowMs), style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             QuietPill(text = "End focus", onClick = onEnd)
         } else {
-            Text(text = "Do Not Disturb for a set time. Your VIPs still ring.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
+            Text(text = "VIPs still ring.", style = AuraDockTypography.Secondary, color = AuraDockUi.TextSecondary)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.smd)) {
                 FocusSessionMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
             }

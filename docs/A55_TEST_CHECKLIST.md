@@ -320,39 +320,15 @@ vary a little between One UI versions; the idea is the same.
 - [ ] Privacy: with the toggle off, nothing of a message body is visible from across the room; Samsung "Hide content on lock screen" is not what controls this, AuraDock's own toggle is.
 - [ ] Still shows after the phone has been docked overnight with Samsung battery management on (listener not put to sleep).
 
-## Dock from anywhere (optional background watcher, 0.1.2)
-Setup: Focus settings > "Dock from anywhere" on, allow "Display over other apps". Set AuraDock to "Never sleeping".
-Watch decisions with `adb logcat -s DockWatcher` (lines like `pill: Countdown(secondsLeft=4)`, `opening the dock`).
-- [ ] **Turning it on.** The switch sends you to "Display over other apps"; after allowing it and coming back the card says
-  "On." and the notification "AuraDock is ready to dock" appears (quiet, no sound). Off again: the notification goes.
-- [ ] **Onboarding step.** After the screensaver step there is an optional "Dock from anywhere" step; Next skips it.
-- [ ] **Charging, landscape, still.** Put the phone sideways on the charger in any app (try Chrome and the home screen).
-  Pass: after about 3 s a black pill "Docking in 5…" slides up; after 5 s the dock opens, upright.
-- [ ] **Tap the pill.** Docks at once. **Cancel** does not dock.
-- [ ] **Not charging.** Same, unplugged: "Switch to dock?" appears, tap docks, it hides itself after about 6 s.
-- [ ] **Quiet after Cancel.** After Cancel (or the offer timing out), leave the phone on the stand and read something for a
-  few minutes. Pass: the pill does not come back. Pick the phone up and put it back, or turn it to portrait and back:
-  the pill comes again.
-- [ ] **Hand-held.** Hold the phone sideways in your hand (landscape, typing, scrolling) for a minute. Pass: no pill.
-  If it appears, note how still you were (the stillness limit may need loosening).
-- [ ] **A real stand that wobbles.** Tap the screen on the stand (scroll a page, type). Pass: tapping does not make it
-  think the phone was picked up and re-show the pill after a Cancel. If it does, note it (the pickup limit needs raising).
-- [ ] **Portrait and flat.** Upright on the stand, and lying flat on a desk: no pill, ever.
-- [ ] **YouTube in landscape on the charger.** Play a video full screen, sideways, on the charger. Pass: no pill while it
-  plays. Pause it: the pill may appear (that is expected). Also try a muted video and a Spotify track: record what happens
-  (a muted video may still show the pill; Cancel then keeps it quiet).
-- [ ] **Phone call.** Be on a call with the phone sideways and still. Pass: no pill.
-- [ ] **Already docked.** With the dock or the screensaver showing, no pill. Close the dock with Exit dock in the menu while on the stand:
-  no pill comes straight back.
-- [ ] **Screen off.** Turn the screen off: logcat shows `not watching (screen off)`; on again: `watching`.
-- [ ] **Reboot.** With the feature on, restart the phone and unlock. Pass: the notification returns without opening the app.
-  (If it does not, note it: Samsung may block the start.)
-- [ ] **Samsung background launch.** From another app, the dock opens when the countdown ends or the pill is tapped. If
-  Samsung blocks it (the pill goes but nothing opens), note it.
-- [ ] **Battery, one hour.** Fully charge, unplug, set the screen to stay on (or use the phone normally) for one hour with
-  the feature ON; note the battery %. Repeat for an hour with it OFF (same use). Check Settings > Battery > AuraDock for its
-  share. Pass: the difference is small (a point or two); record both numbers.
-- [ ] **Turning it off** stops the service (notification gone) and the pill never appears again.
+## Screensaver dock (0.4.8, replaces Dock from anywhere)
+Setup: Settings > Display > Screen saver (search Settings for "screen saver"): choose AuraDock, start "While charging", screen timeout 1 minute.
+- [ ] **First dock sheet.** The first "Dock now" shows "Dock on its own"; "Allow" opens the screen saver settings; once AuraDock is chosen it does not come back.
+- [ ] **Sideways on a charger, screen times out.** Pass: the dock starts by itself, upright, no pill and no tap.
+- [ ] **Power button.** Press it while charging and sideways. Expected on stock Android: the phone just sleeps (no screensaver). Write down what the A55 does.
+- [ ] **Portrait, flat, unplugged.** Pass: the phone sleeps, no dock.
+- [ ] **Rotating with the app open.** Turn the phone sideways while charging with AuraDock open: nothing happens (no dock).
+- [ ] **When I dock: Ask.** The screensaver dock starts without Focus; long press shows "Start focus"; it starts a timed session (notification). **Always focus**: Do Not Disturb turns on with no menu entry. **Just dock**: nothing.
+- [ ] **Upgrade from 0.4.7 with Dock from anywhere on.** No pill, no "Dock from anywhere" notification, no setting.
 
 ## Focus sessions (0.2.0)
 Setup: install 0.2.0 over 0.1.4 (see "Upgrade" below). Give AuraDock Do Not Disturb access and notification access, and pick one app
@@ -366,7 +342,7 @@ in Focus settings. Watch the saved sessions with `adb logcat -s SessionTracker` 
   (no fixed bright pixels): look for burn-in after a night of docking.
 - [ ] **Under two minutes is ignored.** Dock for about a minute and undock. Pass: no card, and logcat says `ignored (under two minutes)`.
 - [ ] **Summary appears on a real undock.** Dock for at least two minutes, then close the dock with Exit dock in the menu (try it after "Dock now",
-  after the screensaver and after the Dock-from-anywhere pill). Pass: for "Dock now" and the pill the card shows on the dashboard straight away,
+  after the screensaver). Pass: for "Dock now" the card shows on the dashboard straight away,
   for three seconds, tap closes it sooner, and it settles in softly. After the screensaver the card waits and shows when you next open the
   app (within ten minutes). It shows only once.
 - [ ] **Handover does not split a session.** Let the screensaver start, then open the app while it is showing (or turn the phone). Pass: one
@@ -517,8 +493,6 @@ adb -s <serial> shell dumpsys power | grep -E "Wake Locks|SCREEN_(BRIGHT|DIM)"
 In `battery-<scenario>.txt` read: `Uid u0aNNN:` (its `Computed drain`, mAh), `Foreground activities`, `Foreground services`, `Wake lock`, and CPU
 (`Total cpu time`). In the system table, AuraDock's mAh is the number to compare. The `adb shell dumpsys batterystats --reset` line makes each file cover one run only.
 
-- [ ] **Dock from anywhere on (idle).** Settings: Dock from anywhere on, phone charging off the stand and unplugged, screen off or the phone in a pocket-like rest.
-  Scenario name `watcher`. Pass: under 1% in the hour, and `Foreground services` for `DockWatcherService` shows no CPU spin or wake locks beyond short bursts.
 - [ ] **World template docked.** Template World, docked on the stand, screen on at the usual brightness. Scenario name `world`. World recalculates every 5 minutes.
   Pass: AuraDock's share is small next to the screen; no more than a few tenths of a percent over the Bold run below.
 - [ ] **Dial with a second hand.** Template Split with the Dial, daytime so the second hand is ticking once a second (it drops at night). Scenario name `dial`.

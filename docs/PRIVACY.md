@@ -30,7 +30,6 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 | Light sensor (no permission) | Turns on the red night mode when the room is dark. The light reading is used at once and not stored. |
 | Other apps' widgets | Lets you place widgets from your other apps on the dock. Each widget is drawn by the app it belongs to, under that app's own privacy policy. AuraDock does not read what a widget shows. |
 | Voice | The mic button opens your phone's own assistant (such as Google Assistant or Gemini). AuraDock does not listen, record or receive anything you say. |
-| Display over other apps | Only for "Dock from anywhere" (off by default). Draws a small pill over other apps when the phone is set on a stand. |
 
 ## What we send, and to whom
 

@@ -57,6 +57,8 @@ class DockMenuController(
     private val hints: HintFlag,
     private val voice: VoiceLauncher? = null,
     private val timer: TimerEntry? = null,
+    /** Whether "Start focus" is offered now (the choice is "Ask", Do Not Disturb is allowed, Focus is off). */
+    private val canStartFocus: () -> Boolean = { false },
     private val onAction: (DockMenuAction) -> Unit
 ) {
     private val _menu = MutableStateFlow(DockMenuState())
@@ -105,7 +107,7 @@ class DockMenuController(
         finishHint()
         _menu.value = DockMenuState(
             open = true,
-            actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null),
+            actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null, canStartFocus = canStartFocus()),
             editSide = sideAt(x, width),
             template = template,
             voice = voice?.available == true,
@@ -205,6 +207,10 @@ class DockMenuController(
                 onAction(action)
                 focusUndone = true
                 showFocusOffNotice()
+            }
+            DockMenuAction.START_FOCUS -> if (!focusOn.value) {
+                focusUndone = false
+                onAction(action)
             }
             DockMenuAction.EXIT -> onAction(action)
         }

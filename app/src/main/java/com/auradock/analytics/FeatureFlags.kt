@@ -8,12 +8,11 @@ import com.posthog.PostHog
  * PostHog dashboard turns the feature off.
  */
 object FeatureFlags {
-    const val DOCK_FROM_ANYWHERE = "dock_from_anywhere"
     const val NOW_PLAYING = "now_playing"
     const val WORLD_TEMPLATE = "world_template"
     const val AI_FEATURES = "ai_features"
 
-    val ALL = listOf(DOCK_FROM_ANYWHERE, NOW_PLAYING, WORLD_TEMPLATE, AI_FEATURES)
+    val ALL = listOf(NOW_PLAYING, WORLD_TEMPLATE, AI_FEATURES)
 
     /** Reading a flag value, replaceable in tests. */
     @Volatile internal var reader: (String) -> Any? = { key ->

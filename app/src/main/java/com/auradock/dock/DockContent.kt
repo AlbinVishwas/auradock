@@ -117,10 +117,11 @@ fun DockContent(
                 toggle(task.id, nowDone)
             }
         }
-        val lines = stripLines(state.notifications, state.showMessageText)
+        // What a notification says is in the capsule; the strips keep only the chips and the counts.
+        val lines = emptyList<String>()
         val caption = state.session?.let { heldCaption(it.held, it.through) }
         // The strip is one row (Build 6): chips, the newest sender, the counts.
-        val rows = if (lines.isNotEmpty() || caption != null) 1 else 0
+        val rows = if (state.notifications.isNotEmpty() || caption != null) 1 else 0
         // The strip's own room under the template (Bold draws its strip inside the clock, so it needs none here).
         val stripRoom = if (rows == 0 || template == DockTemplate.BOLD || template == DockTemplate.WORLD || template == DockTemplate.SPLIT) AuraDockSizes.none else AuraDockDockLayout.stripBase + AuraDockDockLayout.stripLine * rows
         // The quiet lines (intention, ...) sit just above the strip and the session line; the template leaves room for them too.

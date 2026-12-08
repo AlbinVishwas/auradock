@@ -33,8 +33,8 @@ class FeatureFlagsTest {
     }
 
     @Test fun `only the flag asked about is read`() {
-        FeatureFlags.reader = { key -> if (key == FeatureFlags.DOCK_FROM_ANYWHERE) false else null }
-        assertFalse(FeatureFlags.isOn(FeatureFlags.DOCK_FROM_ANYWHERE))
+        FeatureFlags.reader = { key -> if (key == FeatureFlags.WORLD_TEMPLATE) false else null }
+        assertFalse(FeatureFlags.isOn(FeatureFlags.WORLD_TEMPLATE))
         assertTrue(FeatureFlags.isOn(FeatureFlags.NOW_PLAYING))
     }
 }

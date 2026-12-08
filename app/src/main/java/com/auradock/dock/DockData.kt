@@ -215,6 +215,11 @@ class DockData @Inject constructor(
         events.log(com.auradock.analytics.AnalyticsEvents.CALL_DECLINED)
     }
 
+    /** The in-call buttons send the phone app's own intents; nothing is sent when it offers no such button. */
+    fun hangUpCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.hangUp) }
+    fun muteCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.mute) }
+    fun speakerCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.speaker) }
+
     fun callShown() = events.log(com.auradock.analytics.AnalyticsEvents.CALL_SHOWN)
     fun arrivalShown() = events.log(com.auradock.analytics.AnalyticsEvents.NOTIFICATION_ARRIVAL_SHOWN)
     fun notificationDetailsOpened() = events.log(com.auradock.analytics.AnalyticsEvents.NOTIFICATION_DETAILS_OPENED)

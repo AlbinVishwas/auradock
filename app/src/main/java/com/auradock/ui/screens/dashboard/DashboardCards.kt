@@ -114,9 +114,22 @@ fun DockCard(
     }
 }
 
-/** The events still to come today, soonest first, as many as Home shows. */
+/** The events that are on now or still to come today, soonest first, as many as Home shows. */
 fun upcomingEvents(events: List<CalendarEvent>, nowMillis: Long): List<CalendarEvent> =
-    events.filter { !it.declined && (it.allDay || it.startTime >= nowMillis) }.sortedBy { it.startTime }.take(2)
+    events.filter { !it.declined && (it.allDay || it.startTime >= nowMillis || it.endTime > nowMillis) }.sortedBy { it.startTime }.take(2)
+
+/** What the Today card says about tasks: the top open one, "All tasks done", or nothing. */
+enum class TaskLine { TOP, ALL_DONE, NONE }
+
+fun taskLine(tasks: List<TaskEntity>): TaskLine = when {
+    tasks.any { !it.done } -> TaskLine.TOP
+    tasks.isNotEmpty() -> TaskLine.ALL_DONE
+    else -> TaskLine.NONE
+}
+
+/** "Nothing planned today" only when the calendar is readable and empty and there are no tasks either. */
+fun nothingPlanned(calendarGranted: Boolean, events: List<CalendarEvent>?, tasks: List<TaskEntity>?, nowMillis: Long): Boolean =
+    calendarGranted && events != null && tasks != null && upcomingEvents(events, nowMillis).isEmpty() && tasks.isEmpty()
 
 /** "22:00 – 22:20"; just the start when the end is unknown or the same. */
 fun eventTimes(event: CalendarEvent, formatTime: (Long) -> String): String = when {
@@ -144,25 +157,23 @@ fun TodayCard(
                 Text(text = "Today", style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary, modifier = Modifier.weight(1f))
                 SecondaryButton(text = "See all", onClick = onSeeAll)
             }
-            if (permission != CalendarPermissionUiState.GRANTED) {
+            val granted = permission == CalendarPermissionUiState.GRANTED
+            val next = if (granted && events != null) upcomingEvents(events, nowMillis) else emptyList()
+            val line = if (tasks != null) taskLine(tasks) else TaskLine.NONE
+            if (!granted) {
                 EmptyState(Icons.Outlined.CalendarToday, "Connect your calendar to see what's next.", action = "Connect", onAction = onConnectCalendar)
-            } else if (events != null) {
-                val next = upcomingEvents(events, nowMillis)
-                if (next.isEmpty()) EmptyState(Icons.Outlined.CalendarToday, "Nothing on your calendar today.")
-                next.forEachIndexed { index, event ->
-                    if (index > 0) RowLine()
-                    EventRow(event.title, eventTimes(event, formatTime))
-                }
             }
-            if (tasks != null) {
-                RowLine()
-                val top = tasks.firstOrNull { !it.done }
-                when {
-                    top != null -> TopTaskRow(top, onToggle = { onToggleTask(top) }, onOpen = onSeeAll)
-                    tasks.isEmpty() -> EmptyState(Icons.Outlined.CheckCircle, "No tasks yet. Add one with +.")
-                    else -> EmptyState(Icons.Outlined.CheckCircle, "All tasks done.")
-                }
+            next.forEachIndexed { index, event ->
+                if (index > 0) RowLine()
+                EventRow(event.title, eventTimes(event, formatTime))
             }
+            if (next.isNotEmpty() && line != TaskLine.NONE || !granted && line != TaskLine.NONE) RowLine()
+            when (line) {
+                TaskLine.TOP -> tasks?.firstOrNull { !it.done }?.let { top -> TopTaskRow(top, onToggle = { onToggleTask(top) }, onOpen = onSeeAll) }
+                TaskLine.ALL_DONE -> EmptyState(Icons.Outlined.CheckCircle, "All tasks done")
+                TaskLine.NONE -> Unit
+            }
+            if (nothingPlanned(granted, events, tasks, nowMillis)) EmptyState(Icons.Outlined.CalendarToday, "Nothing planned today")
         }
     }
 }

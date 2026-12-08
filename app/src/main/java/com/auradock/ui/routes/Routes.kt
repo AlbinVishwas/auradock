@@ -196,10 +196,8 @@ private fun rememberGrantedPermissions(viewModel: StandbyViewModel): Set<SetupPe
     val postNotifications by viewModel.postNotificationsGranted.collectAsState()
     val exactAlarms by viewModel.exactAlarmsAllowed.collectAsState()
     val contacts by viewModel.contactsGranted.collectAsState()
-    val overlay by viewModel.overlayGranted.collectAsState()
     val battery by viewModel.batteryUnrestricted.collectAsState()
     return buildSet {
-        if (overlay) add(SetupPermission.OVERLAY)
         if (battery) add(SetupPermission.BATTERY)
         if (calendar == CalendarPermissionUiState.GRANTED) add(SetupPermission.CALENDAR)
         if (notificationAccess) add(SetupPermission.NOTIFICATION_ACCESS)
@@ -232,7 +230,7 @@ fun SettingsRoute(viewModel: StandbyViewModel, onOpen: (com.auradock.ui.settings
 }
 
 @Composable
-fun AboutRoute(viewModel: StandbyViewModel, onOpenDebug: () -> Unit, onOpenPrivacy: () -> Unit, modifier: Modifier = Modifier) {
+fun AboutRoute(viewModel: StandbyViewModel, onOpenDebug: () -> Unit, onOpenPrivacy: () -> Unit, onReplayOnboarding: () -> Unit, modifier: Modifier = Modifier) {
     com.auradock.ui.settings.AboutScreen(
         state = com.auradock.ui.settings.AboutUiState(
             version = viewModel.versionLabel,
@@ -243,6 +241,7 @@ fun AboutRoute(viewModel: StandbyViewModel, onOpenDebug: () -> Unit, onOpenPriva
             onShareCrashReports = viewModel::setShareCrashReports,
             onShareAnalytics = viewModel::setShareAnalytics,
             onOpenPrivacy = onOpenPrivacy,
+            onReplayOnboarding = onReplayOnboarding,
             onOpenDebug = onOpenDebug
         ),
         modifier = modifier
@@ -261,17 +260,25 @@ fun ScreensaverTestRoute(viewModel: StandbyViewModel, system: SystemSettings, mo
 }
 
 @Composable
-fun OnboardingRoute(viewModel: StandbyViewModel, modifier: Modifier = Modifier) {
+fun OnboardingRoute(viewModel: StandbyViewModel, replay: Boolean = false, onExit: () -> Unit = {}, modifier: Modifier = Modifier) {
     val firstName by viewModel.firstName.collectAsState()
     val notifications by viewModel.postNotificationsGranted.collectAsState()
+    val template by viewModel.currentTemplate.collectAsState()
     OnboardingScreen(
-        state = OnboardingUiState(gallery = rememberGalleryState(viewModel), firstName = firstName),
+        state = OnboardingUiState(
+            gallery = rememberGalleryState(viewModel),
+            firstName = firstName,
+            currentTemplate = if (replay) template else null,
+            notificationsGranted = notifications,
+            replay = replay
+        ),
         actions = OnboardingActions(
             onName = viewModel::setFirstName,
             onPickTemplate = { viewModel.setTemplate(it) },
             onAllowNotifications = { if (!notifications) viewModel.requestPostNotifications() },
             onStep = { viewModel.onboardingStep(it) },
-            onFinish = { viewModel.finishOnboarding() }
+            onFinish = { if (replay) onExit() else viewModel.finishOnboarding() },
+            onExit = onExit
         ),
         modifier = modifier
     )
@@ -295,8 +302,6 @@ fun FocusSettingsRoute(
     val picked by viewModel.pickedApps.collectAsState()
     val showText by viewModel.showMessageText.collectAsState()
     val nowPlayingOpen by viewModel.nowPlayingAutoOpen.collectAsState()
-    val dockFromAnywhere by viewModel.dockFromAnywhere.collectAsState()
-    val overlayGranted by viewModel.overlayGranted.collectAsState()
     val vips by viewModel.vips.collectAsState()
     val ringThrough by viewModel.vipRingThrough.collectAsState()
     val onLoan by viewModel.vipsOnLoan.collectAsState()
@@ -317,8 +322,6 @@ fun FocusSettingsRoute(
             pickedApps = picked,
             showMessageText = showText,
             nowPlayingAutoOpen = nowPlayingOpen,
-            dockFromAnywhere = dockFromAnywhere,
-            overlayGranted = overlayGranted,
             vip = VipUiState(vips = vips, ringThrough = ringThrough, onLoan = onLoan, confirming = vipConfirming),
             nightMode = viewModel.nightMode.collectAsState().value,
             nowMillis = time,
@@ -337,8 +340,6 @@ fun FocusSettingsRoute(
             onToggleApp = { viewModel.toggleApp(it) },
             onToggleMessageText = { viewModel.setShowMessageText(it) },
             onToggleNowPlayingAutoOpen = { viewModel.setNowPlayingAutoOpen(it) },
-            onToggleDockFromAnywhere = { viewModel.setDockFromAnywhere(it) },
-            onAllowOverlay = { viewModel.openOverlaySettings() },
             onNightMode = viewModel::setNightMode,
             onWhenIDock = viewModel::setWhenIDock,
             onStartFocus = { viewModel.startFocusSession(it) },

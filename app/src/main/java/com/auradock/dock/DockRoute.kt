@@ -385,6 +385,9 @@ private fun DockNotifyLayers(
         actions = com.auradock.dock.notify.CallActions(
             onAnswer = dockData::answerCall,
             onDecline = dockData::declineCall,
+            onHangUp = dockData::hangUpCall,
+            onMute = dockData::muteCall,
+            onSpeaker = dockData::speakerCall,
             onShown = { dockData.callShown() }
         )
     )

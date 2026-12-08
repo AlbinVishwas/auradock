@@ -16,7 +16,14 @@ data class IncomingCall(
     val subtitle: String,
     val photo: ImageBitmap? = null,
     val answer: PendingIntent? = null,
-    val decline: PendingIntent? = null
+    val decline: PendingIntent? = null,
+    /** True once the call is answered: the same notification, now with the in-call buttons. */
+    val ongoing: Boolean = false,
+    val hangUp: PendingIntent? = null,
+    val speaker: PendingIntent? = null,
+    val mute: PendingIntent? = null,
+    /** Mute is on, as the phone app's own button says ("Unmute"); null when it does not say. */
+    val muted: Boolean? = null
 )
 
 const val DEFAULT_CALL_SUBTITLE = "Incoming call"
@@ -46,6 +53,48 @@ fun isIncomingCall(s: CallSignals): Boolean {
     if (s.dndActive && !s.matchesFilter) return false
     if (s.callType != null) return s.callType == CALL_TYPE_INCOMING
     return s.category == CATEGORY_CALL && !s.ongoing && s.hasFullScreenIntent
+}
+
+/** `Notification.CallStyle`'s call type for a call in progress (`Notification.CALL_TYPE_ONGOING`, API 31). */
+const val CALL_TYPE_ONGOING = 2
+
+/**
+ * A call in progress: a CallStyle notification of the ongoing type, or (older dialers) an ongoing call-category notification. Not limited to
+ * picked apps. Do Not Disturb does not matter: the user is on the call.
+ */
+fun isOngoingCall(s: CallSignals): Boolean {
+    if (s.callType != null) return s.callType == CALL_TYPE_ONGOING
+    return s.category == CATEGORY_CALL && s.ongoing
+}
+
+/** The in-call buttons a call notification offers, by what they are titled. */
+data class InCallActions<T>(val hangUp: T?, val speaker: T?, val mute: T?, val muted: Boolean?)
+
+/**
+ * Which of an ongoing call's actions hang up, switch the speaker and mute: the CallStyle hang-up intent when it has one, otherwise the actions
+ * titled "Hang up" / "End" / "Disconnect", "Speaker", "Mute" / "Unmute" (any case). A button the phone app does not offer is null, and the
+ * dock does not draw it.
+ */
+fun <T> pickInCallActions(hangUp: T?, actions: List<Pair<String, T>>): InCallActions<T> {
+    fun first(match: (String) -> Boolean): Pair<String, T>? = actions.firstOrNull { (title, _) -> match(title.trim().lowercase()) }
+    val end = first { it.startsWith("hang") || it == "end" || it.startsWith("end ") || it.startsWith("disconnect") }
+    val speaker = first { it.contains("speaker") }
+    val mute = first { it.contains("mute") }
+    return InCallActions(
+        hangUp = hangUp ?: end?.second,
+        speaker = speaker?.second,
+        mute = mute?.second,
+        muted = mute?.first?.trim()?.lowercase()?.startsWith("unmute")
+    )
+}
+
+/** "4:07" for a call 247 seconds in, "1:02:03" past an hour. */
+fun formatCallTime(seconds: Long): String {
+    val s = seconds.coerceAtLeast(0)
+    val h = s / 3600
+    val m = (s % 3600) / 60
+    val sec = s % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
 }
 
 /** `Notification.CATEGORY_CALL`. */

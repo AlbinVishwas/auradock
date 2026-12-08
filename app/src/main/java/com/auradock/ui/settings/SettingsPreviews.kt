@@ -11,11 +11,11 @@ import com.auradock.ui.theme.AuraDockTheme
 
 private val Full = FocusSettingsUiState(
     hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
-    pickedApps = listOf("pkg.chat", "pkg.mail"), showMessageText = false, dockFromAnywhere = true, overlayGranted = true,
+    pickedApps = listOf("pkg.chat", "pkg.mail"), showMessageText = false,
     nowMillis = PreviewData.weather.fetchedAt
 )
 
-private val Missing = Full.copy(hasNotificationAccess = false, pickedApps = emptyList(), overlayGranted = false)
+private val Missing = Full.copy(hasNotificationAccess = false, pickedApps = emptyList())
 
 @PreviewPortrait
 @Composable

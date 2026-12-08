@@ -31,9 +31,6 @@ import com.auradock.tasks.TaskRepository
 import com.auradock.weather.Weather
 import com.auradock.weather.WeatherRepository
 import com.auradock.data.CalendarRepository
-import com.auradock.standby.StandbyState
-import com.auradock.standby.StandbyTriggerManager
-import com.auradock.permissions.canDrawOverOtherApps
 import com.auradock.intention.IntentionRepository
 import com.auradock.intention.IntentionLine
 import com.auradock.intention.intentionLine
@@ -42,7 +39,6 @@ import com.auradock.sessions.SessionSummary
 import com.auradock.sessions.WeeklyFocus
 import com.auradock.sessions.SessionTracker
 import com.auradock.time.MinuteClock
-import com.auradock.watch.DockWatcherController
 import android.content.Context
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -74,7 +70,6 @@ class StandbyViewModel @Inject constructor(
     private val vipContacts: VipContacts,
     private val screensaverTest: com.auradock.screensaver.ScreensaverTest,
     private val events: com.auradock.analytics.EventLog,
-    private val dockWatcher: DockWatcherController,
     private val onboardingState: OnboardingState,
     private val focusSession: com.auradock.focus.FocusSession,
     private val sessions: SessionTracker,
@@ -148,14 +143,9 @@ class StandbyViewModel @Inject constructor(
     val accents: StateFlow<com.auradock.dock.FaceAccents> = templateRepository.accents
     fun setAccent(template: DockTemplate, accent: BoldPalette) = templateRepository.selectAccent(template, accent)
 
-    // Owned by the ViewModel (not the Activity) so a rotation, which destroys and recreates the
-    // Activity, does not stop and restart it. It is stopped in onCleared().
-    private val standbyTriggerManager = StandbyTriggerManager(context).also { it.start() }
-    val standbyState: StateFlow<StandbyState> = standbyTriggerManager.standbyState
-
-    // Whether the in-app dock is showing (auto or "Dock now"). Lives here so rotation does not lose it.
+    // Whether the in-app dock is showing ("Dock now"). Lives here so rotation does not lose it.
     private val dockMode = MutableStateFlow(DockModeState())
-    val dockVisible: StateFlow<Boolean> = combine(dockMode, standbyState) { mode, auto -> mode.visible(auto) }
+    val dockVisible: StateFlow<Boolean> = dockMode.map { it.visible }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
@@ -163,9 +153,6 @@ class StandbyViewModel @Inject constructor(
         viewModelScope.launch { taskRepository.purgeOldDone() }
         // Alarms can be lost (a restart, a force-stop); set the pending ones again whenever the app opens.
         viewModelScope.launch { taskRepository.rescheduleAlarms() }
-        viewModelScope.launch {
-            standbyState.collect { auto -> dockMode.update { it.onAutoChanged(auto) } }
-        }
     }
 
     /** Null until the first load finishes, so the screen never claims "nothing planned" before it knows. */
@@ -329,8 +316,8 @@ class StandbyViewModel @Inject constructor(
         SetupPermission.POST_NOTIFICATIONS -> _postNotificationsGranted.value
         SetupPermission.EXACT_ALARMS -> _exactAlarmsAllowed.value
         SetupPermission.CONTACTS -> vipContacts.canRead()
-        SetupPermission.OVERLAY -> _overlayGranted.value
         SetupPermission.BATTERY -> _batteryUnrestricted.value
+        SetupPermission.SCREENSAVER -> com.auradock.permissions.isAuraDockScreensaver(context)
     }
 
     /** Records each permission the first time it is seen allowed (from the sheet, from Setup or from Android's own settings). */
@@ -386,8 +373,8 @@ class StandbyViewModel @Inject constructor(
                 pickAfterContactsGrant = pickAfterGrant
                 _permissionActions.tryEmit(PermissionAction.RequestContactsRead)
             }
-            SetupPermission.OVERLAY -> openOverlaySettings()
             SetupPermission.BATTERY -> _permissionActions.tryEmit(PermissionAction.OpenBatterySettings)
+            SetupPermission.SCREENSAVER -> _permissionActions.tryEmit(PermissionAction.OpenScreensaverSettings)
         }
     }
 
@@ -510,30 +497,6 @@ class StandbyViewModel @Inject constructor(
     /** "Put back": gives every loaned mark back now. */
     fun putVipsBack() = vipContacts.giveBack()
 
-    // ── Dock from anywhere (background watcher) ───────────────────────────────
-
-    val dockFromAnywhere: StateFlow<Boolean> = focusSettings.dockFromAnywhere
-
-    private val _overlayGranted = MutableStateFlow(canDrawOverOtherApps(context))
-    val overlayGranted: StateFlow<Boolean> = _overlayGranted.asStateFlow()
-
-    /** Turning it on without "Display over other apps" sends the user to that page; the watcher starts once it is allowed. */
-    fun setDockFromAnywhere(enabled: Boolean) {
-        focusSettings.setDockFromAnywhere(enabled)
-        if (enabled) askOnFirstUse(SetupPermission.OVERLAY)
-        dockWatcher.sync()
-    }
-
-    fun openOverlaySettings() {
-        _permissionActions.tryEmit(PermissionAction.OpenOverlaySettings)
-    }
-
-    /** The user may have just allowed (or taken away) the permission on the system page; also restarts a stopped watcher. */
-    fun refreshOverlayAccess() {
-        _overlayGranted.value = canDrawOverOtherApps(context)
-        dockWatcher.sync()
-    }
-
     // ── Apps whose notifications the dock shows ───────────────────────────────
 
     val pickedApps: StateFlow<List<String>> = focusSettings.pickedApps
@@ -608,9 +571,10 @@ class StandbyViewModel @Inject constructor(
      * The in-app dock's long-press menu: Exit dock closes the dock, End focus puts Do Not Disturb back, Edit widgets opens Split's edit
      * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
      */
-    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
+    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }) { action ->
         when (action) {
             DockMenuAction.EXIT -> dismissDock()
+            DockMenuAction.START_FOCUS -> startFocusSession(focusSettings.lastFocusMinutes.value)
             DockMenuAction.UNDO_FOCUS -> undoFocus()
             DockMenuAction.EDIT_WIDGETS -> Unit
         }
@@ -629,7 +593,7 @@ class StandbyViewModel @Inject constructor(
 
     /** Opens the dock, after the first-dock sheets: a restricted battery, and location for a face that uses it. */
     private fun dockAfterAsking() = afterAsking(
-        listOfNotNull(SetupPermission.BATTERY, SetupPermission.LOCATION.takeIf { currentTemplate.value.usesLocation })
+        listOfNotNull(SetupPermission.BATTERY, SetupPermission.SCREENSAVER, SetupPermission.LOCATION.takeIf { currentTemplate.value.usesLocation })
     ) { enterDock() }
 
     /**
@@ -731,7 +695,7 @@ class StandbyViewModel @Inject constructor(
         com.auradock.ui.screens.dashboard.showTimerAndDock(timers, ::dockNow)
     }
 
-    fun dismissDock() = dockMode.update { it.dismiss(standbyState.value) }
+    fun dismissDock() = dockMode.update { it.dismiss() }
 
     private val _hasCalendarPermission = MutableStateFlow(calendarRepository.hasCalendarPermission())
     val hasCalendarPermission: StateFlow<Boolean> = _hasCalendarPermission.asStateFlow()
@@ -811,10 +775,6 @@ class StandbyViewModel @Inject constructor(
     suspend fun debugSummary(): com.auradock.analytics.ActivationSummary {
         val installedAt = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime }.getOrDefault(0L)
         return com.auradock.analytics.activationSummary(events.events(), installedAt, System.currentTimeMillis())
-    }
-
-    override fun onCleared() {
-        standbyTriggerManager.stop()
     }
 
     fun refreshCalendarPermission() {

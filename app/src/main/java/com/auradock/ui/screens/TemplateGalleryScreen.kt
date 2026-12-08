@@ -86,12 +86,6 @@ fun TemplateGalleryScreen(
     ) {
         Column(modifier = Modifier.padding(horizontal = AuraDockUiDims.Margin)) {
             Text(text = title, color = AuraDockUi.TextPrimary, style = AuraDockUiType.Title)
-            Text(
-                text = "Swipe to preview. Change it any time.",
-                color = AuraDockUi.TextSecondary,
-                style = AuraDockUiType.Body,
-                modifier = Modifier.padding(top = AuraDockSpacing.smd)
-            )
         }
 
         Column(

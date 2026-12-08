@@ -64,6 +64,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * AuraDock as an Android screensaver ("Daydream").
@@ -94,6 +95,8 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     @Inject lateinit var screensaverTest: com.auradock.screensaver.ScreensaverTest
     @Inject lateinit var dockHints: DockHintStore
     @Inject lateinit var events: EventLog
+    @Inject lateinit var focusSession: com.auradock.focus.FocusSession
+    @Inject lateinit var focusSettings: com.auradock.focus.FocusSettings
 
     /**
      * Back inside the screensaver. A Service has no back dispatcher, and Compose's BackHandler (the menu, Split's edit mode and its Add
@@ -158,9 +161,13 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
         isInteractive = true  // touches reach the dock: a long press opens the menu, swipes work on the Split dock, controls take taps
         dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         // The mic starts the assistant in its own task and then ends the dream, so the assistant is not left behind a dream window.
-        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
+        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }) { action ->
             when (action) {
                 DockMenuAction.EXIT -> finish()
+                DockMenuAction.START_FOCUS -> {
+                    val minutes = focusSettings.lastFocusMinutes.value
+                    dreamScope.launch(Dispatchers.Default) { focusSession.start(minutes) } // the same session the app starts: a timer, a notification
+                }
                 DockMenuAction.UNDO_FOCUS -> { events.log(AnalyticsEvents.FOCUS_UNDONE); dockFocus.endFocus() }
                 DockMenuAction.EDIT_WIDGETS -> Unit // the controller opens Split's edit mode itself
             }

@@ -28,14 +28,14 @@ class FocusWordingTest {
 
     private val state = FocusSettingsUiState(
         hasDndAccess = true, hasNotificationAccess = true, apps = PreviewData.apps,
-        pickedApps = listOf("pkg.chat"), showMessageText = false, dockFromAnywhere = true, overlayGranted = true
+        pickedApps = listOf("pkg.chat"), showMessageText = false
     )
 
-    @Test fun `the picked apps card is called Show on dock and says they stay silent`() {
+    @Test fun `the picked apps card is called Show on dock and says they are silent during Focus`() {
         rule.setContent { AuraDockTheme { NotificationSettingsScreen(state, FocusSettingsActions()) } }
         rule.onNodeWithText("Show on dock").assertExists()
         rule.onNodeWithText(
-            "Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring."
+            "Shown on your dock, silent during Focus."
         ).assertExists()
         rule.onNodeWithText("Apps that can reach you").assertDoesNotExist()
         rule.onNodeWithText("count as let through", substring = true).assertDoesNotExist()

@@ -5,52 +5,27 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class NotificationStripTest {
-    private fun item(app: String = "WhatsApp", title: String = "Priya", content: String = "Dinner at 8?") =
-        NotificationItem("k", "pkg", app, title, content, 1)
-
-    @Test
-    fun `by default only the app and sender show, never the message`() =
-        assertEquals("Priya · WhatsApp", stripLine(item(), showText = false))
-
-    @Test
-    fun `with the toggle on the message text follows the sender`() =
-        assertEquals("Priya · WhatsApp: Dinner at 8?", stripLine(item(), showText = true))
-
-    @Test
-    fun `an empty message adds nothing even with the toggle on`() =
-        assertEquals("Priya · WhatsApp", stripLine(item(content = "  "), showText = true))
-
-    @Test
-    fun `no notifications means no lines, so no strip`() = assertTrue(stripLines(emptyList(), showText = true).isEmpty())
-
-    @Test
-    fun `one line per notification, in order`() =
-        assertEquals(
-            listOf("x · A", "y · B"),
-            stripLines(listOf(item("A", "x"), item("B", "y")), showText = false)
-        )
-}
-
-/** Build 6: the redesigned strip's one row. */
-class StripHeadlineTest {
+class StripChipsTest {
     private fun item(key: String = "k", pkg: String = "pkg", app: String = "WhatsApp", title: String = "Priya", content: String = "Dinner at 8?", at: Long = 1) =
         NotificationItem(key, pkg, app, title, content, at)
 
-    @Test fun `sender first, then the app, never the message by default`() =
-        assertEquals("Priya · WhatsApp", stripHeadline(item(), showText = false))
-
-    @Test fun `the message follows only when allowed, as in stripLine`() {
-        assertEquals("Priya · WhatsApp: Dinner at 8?", stripHeadline(item(), showText = true))
-        assertEquals("Priya · WhatsApp", stripHeadline(item(content = " "), showText = true))
-    }
-
-    @Test fun `chips are one per app, newest first, at most four`() {
+    @Test fun `chips are one per app, newest first, three then a plus chip`() {
         val items = listOf(
             item("1", "a", at = 1), item("2", "b", at = 5), item("3", "a", at = 9), item("4", "c", at = 3),
             item("5", "d", at = 4), item("6", "e", at = 2)
         )
-        assertEquals(listOf("a", "b", "d", "c"), stripChips(items))
+        assertEquals(listOf("a", "b", "d"), stripChips(items))
+        assertEquals(2, stripOverflow(items))
+    }
+
+    @Test fun `three apps or fewer have no plus chip`() =
+        assertEquals(0, stripOverflow(listOf(item("1", "a"), item("2", "b"), item("3", "c"))))
+
+    @Test fun `the capsule says the message only when allowed, else the app`() {
+        val arrival = com.auradock.data.NotificationArrival("k", "p", "WhatsApp", "Priya", " Dinner at 8? ", 1)
+        assertEquals("Dinner at 8?", com.auradock.dock.notify.capsuleDetail(arrival, showText = true))
+        assertEquals("WhatsApp", com.auradock.dock.notify.capsuleDetail(arrival, showText = false))
+        assertEquals("WhatsApp", com.auradock.dock.notify.capsuleDetail(arrival.copy(content = " "), showText = true))
     }
 
     @Test fun `no notifications, no chips`() = assertTrue(stripChips(emptyList()).isEmpty())

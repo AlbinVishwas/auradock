@@ -42,10 +42,7 @@ screenshots are in `docs/design/v0.3.1/api36/`.
   `OnBackPressedDispatcher`. Checked with real Back presses: the new-task sheet (the keyboard takes the first Back, the sheet the second); onboarding
   (Back goes to the step before); the dock (Back leaves it); and, new, Split edit mode: Back closes the Add widget sheet first, then edit mode (without
   saving), then the dock.
-- **Foreground service.** `DockWatcherService` keeps `foregroundServiceType="specialUse"` with the `FOREGROUND_SERVICE_SPECIAL_USE` permission and the
-  subtype property. Checked: with Dock from anywhere on and "Display over other apps" allowed it starts as a foreground service when the app opens
-  (`dumpsys activity services` lists it, target 36), and is stopped when the switch goes off. Starting it is wrapped so a refusal from the background
-  only logs.
+- **Foreground service.** None since 0.4.8 (`DockWatcherService` and its permissions were removed with Dock from anywhere).
 - **Exact alarms and boot receivers.** Unchanged and rechecked: with the exact-alarm permission an alarm is scheduled as `Exact` (`dumpsys alarm` lists it
   `RTC_WAKEUP`); without it the scheduler falls back to an inexact alarm (covered by the unit tests of `alarmPlan`). The boot receiver keeps
   BOOT_COMPLETED, MY_PACKAGE_REPLACED and the exact-alarm permission change, and stays `exported="false"` (the system still delivers those).

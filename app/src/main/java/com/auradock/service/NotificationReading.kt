@@ -17,6 +17,8 @@ import com.auradock.data.IncomingCall
 import com.auradock.data.MAX_AVATAR_PX
 import com.auradock.data.callSubtitle
 import com.auradock.data.isIncomingCall
+import com.auradock.data.isOngoingCall
+import com.auradock.data.pickInCallActions
 import com.auradock.data.pickCallActions
 
 /**
@@ -67,7 +69,8 @@ object NotificationReading {
 
     /** The ringing call this notification stands for, or null when it is not one. The photo is left out: load it with [callPhotoIcon]. */
     fun incomingCall(key: String, packageName: String, notification: Notification, signals: CallSignals): IncomingCall? {
-        if (!isIncomingCall(signals)) return null
+        val ringing = isIncomingCall(signals)
+        if (!ringing && !isOngoingCall(signals)) return null
         val extras = notification.extras ?: Bundle.EMPTY
         var answer: PendingIntent? = null
         var decline: PendingIntent? = null
@@ -76,7 +79,12 @@ object NotificationReading {
             decline = runCatching { extras.getParcelable<Parcelable>(Notification.EXTRA_DECLINE_INTENT) as? PendingIntent }.getOrNull()
         }
         val actions = notification.actions.orEmpty().mapNotNull { a -> a.actionIntent?.let { (a.title?.toString().orEmpty()) to it } }
-        val (pickedAnswer, pickedDecline) = pickCallActions(answer, decline, actions)
+        val (pickedAnswer, pickedDecline) = if (ringing) pickCallActions(answer, decline, actions) else null to null
+        var hangUp: PendingIntent? = null
+        if (!ringing && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            hangUp = runCatching { extras.getParcelable<Parcelable>(Notification.EXTRA_HANG_UP_INTENT) as? PendingIntent }.getOrNull()
+        }
+        val inCall = if (ringing) null else pickInCallActions(hangUp, actions)
         val name = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
             .ifEmpty { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) callPerson(extras)?.name?.toString().orEmpty() else "" }
         return IncomingCall(
@@ -85,7 +93,12 @@ object NotificationReading {
             callerName = name,
             subtitle = callSubtitle(extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()),
             answer = pickedAnswer,
-            decline = pickedDecline
+            decline = pickedDecline,
+            ongoing = !ringing,
+            hangUp = inCall?.hangUp,
+            speaker = inCall?.speaker,
+            mute = inCall?.mute,
+            muted = inCall?.muted
         )
     }
 

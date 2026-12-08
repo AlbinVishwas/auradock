@@ -274,6 +274,7 @@ const val TIMER_INEXACT_NOTE = "May ring a little late"
 
 internal fun DockMenuAction.label(): String = when (this) {
     DockMenuAction.EXIT -> "Exit dock"
+    DockMenuAction.START_FOCUS -> "Start focus"
     DockMenuAction.UNDO_FOCUS -> "End focus"
     DockMenuAction.EDIT_WIDGETS -> "Edit widgets"
 }

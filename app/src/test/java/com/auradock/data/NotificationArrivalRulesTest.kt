@@ -97,4 +97,42 @@ class NotificationArrivalRulesTest {
         assertEquals(DEFAULT_CALL_SUBTITLE, callSubtitle("  "))
         assertEquals(DEFAULT_CALL_SUBTITLE, callSubtitle(null))
     }
+
+    // ── calls in progress ─────────────────────────────────────────────────────
+
+    private fun callSig(type: Int?, category: String? = "call", ongoing: Boolean = true) =
+        CallSignals(type, category, ongoing, hasFullScreenIntent = false, dndActive = false, matchesFilter = true)
+
+    @Test fun `a CallStyle ongoing call is a call in progress, and not a ringing one`() {
+        assertTrue(isOngoingCall(callSig(CALL_TYPE_ONGOING)))
+        assertFalse(isIncomingCall(callSig(CALL_TYPE_ONGOING)))
+        assertFalse(isOngoingCall(callSig(CALL_TYPE_INCOMING)))
+    }
+
+    @Test fun `an older dialer's ongoing call-category notification is a call in progress`() {
+        assertTrue(isOngoingCall(callSig(null)))
+        assertFalse(isOngoingCall(callSig(null, ongoing = false)))
+        assertFalse(isOngoingCall(callSig(null, category = "msg")))
+    }
+
+    @Test fun `in-call buttons come from the hang-up intent and the action titles`() {
+        val r = pickInCallActions<String>(null, listOf("Hang Up" to "h", "Speaker" to "s", "Mute" to "m"))
+        assertEquals(InCallActions("h", "s", "m", false), r)
+    }
+
+    @Test fun `the CallStyle hang-up intent wins, and Unmute means muted`() {
+        val r = pickInCallActions("HU", listOf("End call" to "e", "Unmute" to "m"))
+        assertEquals(InCallActions("HU", null, "m", true), r)
+    }
+
+    @Test fun `a button the phone app does not offer is missing`() {
+        assertEquals(InCallActions<String>(null, null, null, null), pickInCallActions<String>(null, listOf("Add call" to "a")))
+    }
+
+    @Test fun `call time reads minutes and seconds, then hours`() {
+        assertEquals("0:00", formatCallTime(0))
+        assertEquals("4:07", formatCallTime(247))
+        assertEquals("1:02:03", formatCallTime(3723))
+        assertEquals("0:00", formatCallTime(-5))
+    }
 }

@@ -52,10 +52,6 @@ Docking turns on Do Not Disturb. Calls from starred contacts still ring through.
 
 In a dark room the whole dock turns deep red and the screen dims to its lowest, so it never lights up the room. You can set it to Auto, Always or Off.
 
-### Dock from anywhere
-
-Optional and off by default: a small pill appears over other apps when the phone is held still in landscape. Tap it to dock.
-
 ### Privacy
 
 Your tasks, messages, calls, photos, calendar and contacts stay on your phone. AuraDock asks for each permission only when a feature needs it, and still works if you say no. Weather uses an approximate location, sent to a weather service. Anonymous crash reports and usage counts can be turned off in Settings. No ads, no advertising trackers.
@@ -70,7 +66,6 @@ AuraDock runs on Android 8.0 or newer.
 - Edit mode contents (Exit dock, Undo focus, Edit widgets, colour dots): from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 3). The 0.3.4 menu list in `docs/RELEASE_NOTES.md` is the old one.
 - Morning intention: confirmed in `app/src/main/java/com/auradock/intention/` (IntentionRules.kt, IntentionRepository.kt, TaskCard.kt). It is not in the V1 spec. The "asks each morning" wording reflects the dock's daily offer, with the day starting at 4 am. The exact prompt timing was not checked.
 - Focus session summary: the dashboard card is `app/src/main/java/com/auradock/ui/screens/dashboard/UndockSummaryCard.kt`. Its exact contents were not checked, so the listing says only "a short summary".
-- Dock from anywhere timing (about a few seconds still, then a pill): from `docs/V1_SPEC.md`, not checked against the code.
 - Screensaver: confirmed by the `DockDreamService` entry in `app/src/main/AndroidManifest.xml`.
 - Privacy statements (Sentry, PostHog, Open-Meteo, no ads, permissions): taken from `docs/PRIVACY.md`. The settings labels "Share crash reports" and "Share usage analytics" come from the project CLAUDE.md, not from the code.
 - Android 8.0 minimum: from `README.md`.

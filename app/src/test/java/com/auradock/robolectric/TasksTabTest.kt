@@ -27,16 +27,17 @@ class TasksTabTest {
     private val now = 1_700_000_000_000L
     private val tasks = listOf(
         TaskEntity(id = 1, title = "One", createdAt = now),
-        TaskEntity(id = 2, title = "Two", done = true, createdAt = now, completedAt = now)
+        TaskEntity(id = 2, title = "Two", done = true, createdAt = now, completedAt = now),
+        TaskEntity(id = 3, title = "Three", createdAt = now)
     )
 
     @Test fun `another day is empty and says whose plan it is`() {
         rule.setContent { AuraDockTheme { TasksScreen(TasksUiState(now, tasks), TasksActions()) } }
-        rule.onNodeWithText("1 of 2 done").assertExists()
+        rule.onNodeWithText("1 of 3 done").assertExists()
         val tomorrow = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate().plusDays(1)
         rule.onNodeWithText(tomorrow.format(DateTimeFormatter.ofPattern("dd"))).performClick()
         rule.onNodeWithText(tomorrow.format(DateTimeFormatter.ofPattern("EEEE")) + "'s plan").assertExists()
-        rule.onNodeWithText("No tasks yet. Add one with +.").assertExists()
+        rule.onNodeWithText("No tasks yet. Add one with +.").assertDoesNotExist()
         rule.onNodeWithText("One").assertDoesNotExist()
     }
 }

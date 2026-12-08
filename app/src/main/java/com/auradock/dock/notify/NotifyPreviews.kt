@@ -3,6 +3,8 @@ package com.auradock.dock.notify
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import com.auradock.ui.theme.AuraDockDockLayout
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,9 +36,14 @@ private fun Stage(content: @Composable androidx.compose.foundation.layout.BoxSco
     Box(Modifier.fillMaxSize().background(AuraDockColors.Background)) { content() }
 }
 
-/** The arrival pop-up over a dimmed dock. */
+/** The arrival capsule at the bottom of the dock, message text off. */
 @PreviewLandscape @Composable private fun ArrivalFull() = Stage {
-    Box(Modifier.fillMaxSize().background(AuraDockNotify.Scrim), contentAlignment = Alignment.Center) { ArrivalCard(sampleArrival, AuraDockColors.Coral) }
+    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)) { NotificationCapsule(sampleArrival, showText = false) }
+}
+
+/** The arrival capsule with message text allowed. */
+@PreviewLandscape @Composable private fun ArrivalWithText() = Stage {
+    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)) { NotificationCapsule(sampleArrival, showText = true) }
 }
 
 /** The details view with message text allowed. */
@@ -48,7 +55,7 @@ private fun Stage(content: @Composable androidx.compose.foundation.layout.BoxSco
 
 @PreviewPortrait @Composable private fun ArrivalDetailsPortrait() = Stage { ArrivalDetails(sampleArrival, showText = true, accent = AuraDockColors.Coral, onOpen = {}, onClose = {}) }
 
-/** The redesigned strip: chips, the newest sender, the counts. */
+/** The strip: three chips, "+N", the counts. */
 @PreviewLandscape @Composable private fun StripFull() = Stage {
     NotificationStrip(sampleItems, showText = false, caption = "2 held · 3 through", modifier = Modifier.align(Alignment.BottomCenter))
 }

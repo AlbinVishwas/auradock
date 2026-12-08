@@ -77,7 +77,7 @@ class AnalyticsScrubberTest {
 
     @Test fun `enums, counts and duration buckets pass`() {
         listOf("how", "notifications").forEach { assertTrue(AnalyticsScrubber.isAllowedValue("step", it)) }
-        listOf("overlay", "battery").forEach { assertTrue(AnalyticsScrubber.isAllowedValue("permission", it)) }
+        listOf("screensaver", "battery").forEach { assertTrue(AnalyticsScrubber.isAllowedValue("permission", it)) }
         assertEquals(mapOf("step" to "screensaver"), AnalyticsScrubber.clean(AnalyticsEvents.ONBOARDING_STEP, mapOf("step" to "screensaver")))
         assertEquals(mapOf("source" to "watcher"), AnalyticsScrubber.clean(AnalyticsEvents.FIRST_DOCK, mapOf("source" to "watcher")))
         assertEquals(mapOf("template" to "split"), AnalyticsScrubber.clean(AnalyticsEvents.TEMPLATE_CHANGED, mapOf("template" to "split")))

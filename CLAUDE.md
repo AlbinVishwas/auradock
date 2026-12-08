@@ -44,7 +44,6 @@ Crash, ANR and performance reporting (Sentry Android SDK, plugin for R8 mapping 
 
   | Flag | Turns off |
   |---|---|
-  | `dock_from_anywhere` | the "Dock from anywhere" watcher service |
   | `now_playing` | the Now playing widget's media listener |
   | `world_template` | the World template in the gallery (a stored World choice falls back to Bold) |
   | `ai_features` | reserved for the AI features that are out of V1; nothing reads it yet |

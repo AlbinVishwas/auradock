@@ -1,8 +1,6 @@
 package com.auradock.focus
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PickedAppsTest {
@@ -13,25 +11,10 @@ class PickedAppsTest {
     fun `tapping a picked app un-picks it`() = assertEquals(listOf("b"), togglePick(listOf("a", "b"), "a"))
 
     @Test
-    fun `a fourth app cannot be picked`() {
-        val three = listOf("a", "b", "c")
-        assertEquals(three, togglePick(three, "d"))
-        assertFalse(canToggle(three, "d"))
-    }
-
-    @Test
-    fun `with three picked you can still un-pick one, then pick another`() {
-        val three = listOf("a", "b", "c")
-        assertTrue(canToggle(three, "b"))
-        val two = togglePick(three, "b")
-        assertEquals(listOf("a", "c"), two)
-        assertEquals(listOf("a", "c", "d"), togglePick(two, "d"))
-    }
-
-    @Test
-    fun `the limit is three by default but can be changed`() {
-        assertEquals(3, MAX_PICKED_APPS)
-        assertEquals(listOf("a", "b"), togglePick(listOf("a", "b"), "c", max = 2))
+    fun `any number of apps can be picked`() {
+        val many = (1..20).map { "p$it" }
+        assertEquals(many + "extra", togglePick(many, "extra"))
+        assertEquals(many - "p7", togglePick(many, "p7"))
     }
 
     @Test

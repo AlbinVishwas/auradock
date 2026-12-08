@@ -1,7 +1,6 @@
 package com.auradock.ui.focus
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,14 +32,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.auradock.dock.night.NightMode
 import com.auradock.focus.AppEntry
-import com.auradock.focus.MAX_PICKED_APPS
 import com.auradock.focus.WhenIDock
-import com.auradock.focus.canToggle
 import com.auradock.sessions.WeeklyFocus
 import com.auradock.ui.components.AuraCheckbox
 import com.auradock.ui.components.BackArrow
@@ -54,8 +50,6 @@ import com.auradock.ui.onboarding.PermissionRow
 import com.auradock.ui.onboarding.SetupPermission
 import com.auradock.ui.settings.Explain
 import com.auradock.ui.settings.SettingsPage
-import com.auradock.ui.theme.AuraDockGallery
-import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockRadii
 import com.auradock.ui.theme.AuraDockSizes
 import com.auradock.ui.theme.AuraDockSpacing
@@ -74,8 +68,6 @@ data class FocusSettingsUiState(
     val apps: List<AppEntry>?,
     val pickedApps: List<String>,
     val showMessageText: Boolean,
-    val dockFromAnywhere: Boolean,
-    val overlayGranted: Boolean,
     val vip: VipUiState = VipUiState(),
     /** "Red night mode" (Build 7): Auto, Always or Off. */
     val nightMode: NightMode = NightMode.default,
@@ -102,8 +94,6 @@ data class FocusSettingsActions(
     val onToggleApp: (String) -> Unit = {},
     val onToggleMessageText: (Boolean) -> Unit = {},
     val onToggleNowPlayingAutoOpen: (Boolean) -> Unit = {},
-    val onToggleDockFromAnywhere: (Boolean) -> Unit = {},
-    val onAllowOverlay: () -> Unit = {},
     val onNightMode: (NightMode) -> Unit = {},
     val onWhenIDock: (WhenIDock) -> Unit = {},
     val onStartFocus: (minutes: Int) -> Unit = {},
@@ -122,7 +112,7 @@ fun FocusSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActio
     Box(modifier = modifier.fillMaxSize()) {
         SettingsPage("Focus") {
             SettingsCard("When I dock") {
-                Explain("Always focus turns on Do Not Disturb when you dock. Your Favourites and the people below can still call.")
+                Explain("Do Not Disturb turns on when you dock.")
                 WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
             }
             if (!state.hasDndAccess) SettingsCard { PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings) }
@@ -143,16 +133,16 @@ fun NotificationSettingsScreen(state: FocusSettingsUiState, actions: FocusSettin
             CompositionLocalProvider(LocalNavSpace provides AuraDockSizes.none) { AppPicker(state, actions, onDone = { picking = false }, modifier = Modifier) }
         } else SettingsPage("Notifications") {
             SettingsCard("Show on dock") {
-                Explain("Their notifications appear on your dock. Android keeps them silent during Focus; calls from your Favourites still ring.")
+                Explain("Shown on your dock, silent during Focus.")
                 state.apps.orEmpty().filter { it.packageName in state.pickedApps }.forEach { app ->
                     ListRow(label = app.label, leading = { AppTile(app, actions.loadIcon) }, divider = true)
                 }
-                ListRow(label = "Choose apps", icon = Icons.Outlined.Apps, value = "${state.pickedApps.size} of $MAX_PICKED_APPS", onClick = { picking = true }, divider = true)
+                ListRow(label = "Choose apps", icon = Icons.Outlined.Apps, value = "${state.pickedApps.size} selected", onClick = { picking = true }, divider = true)
                 if (!state.hasNotificationAccess) PermissionRow(SetupPermission.NOTIFICATION_ACCESS, actions.onOpenNotificationAccess)
             }
             SettingsCard {
                 ListRow(label = "Show message text on dock", checked = state.showMessageText, onCheckedChange = actions.onToggleMessageText)
-                Explain("Off by default. The dock shows only the app and sender, for privacy.")
+                Explain("When off, only app and sender show.")
             }
         }
     }
@@ -188,14 +178,12 @@ private fun AppTile(app: AppEntry, loadIcon: suspend (String) -> ImageBitmap?) {
 }
 
 /**
- * Choose up to three apps: a search field, a row per app with a tick, and Done. At the limit the rows that are not picked dim and cannot be
- * tapped; untick one to swap.
+ * Choose apps (no limit): a search field, a row per app with a tick, and Done.
  */
 @Composable
 internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsActions, onDone: () -> Unit, modifier: Modifier) {
     var query by rememberSaveable { mutableStateOf("") }
     val shown = state.apps?.filter { query.isBlank() || it.label.contains(query.trim(), ignoreCase = true) }
-    val atLimit = state.pickedApps.size >= MAX_PICKED_APPS
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -207,7 +195,7 @@ internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsAction
         Column {
             Text(text = "Choose apps", color = AuraDockUi.TextPrimary, style = AuraDockUiType.Title)
             Text(
-                text = "${state.pickedApps.size} of $MAX_PICKED_APPS selected" + if (atLimit) " · Unselect one to swap" else " · Pick up to $MAX_PICKED_APPS",
+                text = "${state.pickedApps.size} selected",
                 style = AuraDockUiType.Body,
                 color = AuraDockUi.TextSecondary
             )
@@ -219,7 +207,7 @@ internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsAction
                 shown.isEmpty() -> EmptyState(Icons.Outlined.Search, "No app matches.")
                 else -> LazyColumn {
                     items(shown, key = { it.packageName }) { app ->
-                        AppRow(app, app.packageName in state.pickedApps, canToggle(state.pickedApps, app.packageName), actions.loadIcon) { actions.onToggleApp(app.packageName) }
+                        AppRow(app, app.packageName in state.pickedApps, actions.loadIcon) { actions.onToggleApp(app.packageName) }
                     }
                 }
             }
@@ -229,13 +217,12 @@ internal fun AppPicker(state: FocusSettingsUiState, actions: FocusSettingsAction
 }
 
 @Composable
-private fun AppRow(app: AppEntry, picked: Boolean, enabled: Boolean, loadIcon: suspend (String) -> ImageBitmap?, onClick: () -> Unit) {
-    val alpha by animateFloatAsState(if (enabled) 1f else AuraDockGallery.DimmedAlpha, AuraDockMotion.tween(AuraDockMotion.Fast), label = "rowDim")
+private fun AppRow(app: AppEntry, picked: Boolean, loadIcon: suspend (String) -> ImageBitmap?, onClick: () -> Unit) {
     ListRow(
         label = app.label,
-        modifier = Modifier.graphicsLayer { this.alpha = alpha }.semantics { selected = picked },
+        modifier = Modifier.semantics { selected = picked },
         leading = { AppTile(app, loadIcon) },
-        onClick = if (enabled) onClick else null,
+        onClick = onClick,
         trailing = { AuraCheckbox(checked = picked) }
     )
 }
@@ -255,26 +242,6 @@ internal fun SettingsCard(title: String? = null, content: @Composable ColumnScop
 @Composable
 fun NightModeCard(mode: NightMode, onMode: (NightMode) -> Unit) {
     SettingsCard("Red night mode") {
-        Explain("In a dark room the dock turns deep red and the screen drops to its lowest brightness. Auto uses the light sensor.")
         NightMode.entries.forEachIndexed { i, option -> ChoiceRow(option.label, option == mode, divider = i > 0) { onMode(option) } }
-    }
-}
-
-/** The "Dock from anywhere" switch with its honest explanation. Used in Settings, Dock and in onboarding. */
-@Composable
-fun DockFromAnywhereCard(
-    enabled: Boolean,
-    overlayGranted: Boolean,
-    onToggle: (Boolean) -> Unit,
-    onAllowOverlay: () -> Unit
-) {
-    SettingsCard {
-        ListRow(label = "Dock from anywhere", checked = enabled, onCheckedChange = onToggle)
-        Explain(
-            "Optional. When you set the phone sideways and still, a small pill appears over any app so you can start the dock. " +
-                "It stays out of the way while media plays or you are on a call. This needs \"Display over other apps\", and AuraDock " +
-                "shows a small permanent notification while it is on."
-        )
-        if (enabled && !overlayGranted) PermissionRow(SetupPermission.OVERLAY, onTurnOn = onAllowOverlay)
     }
 }

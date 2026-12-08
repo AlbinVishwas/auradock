@@ -19,6 +19,8 @@ class AuraDockApplication : Application() {
         com.auradock.monitoring.Monitoring.init(this) // crash and performance reporting, no personal content; off in debug builds
         com.auradock.analytics.Analytics.init(this) // anonymous usage counts; off without a key, in debug unless switched on, and when the owner opts out
         com.auradock.dock.live.LiveActivities.init(this) // the timer's alarm needs a context
+        // 0.4.8 removed "Dock from anywhere": drop its notification channel on upgrade.
+        getSystemService(android.app.NotificationManager::class.java)?.deleteNotificationChannel("dock_watcher")
         taskNotifier.ensureChannel()
         com.auradock.dock.live.TimerNotifier(this).ensureChannels()
         // If the app was killed while docked, Do Not Disturb may still be ours: no dock is showing in a fresh process, so

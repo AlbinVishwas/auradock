@@ -1,7 +1,6 @@
 package com.auradock.dock.notify
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +25,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MicOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,8 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,7 +53,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.min
 import androidx.compose.ui.util.lerp
+import com.auradock.data.DEFAULT_CALL_SUBTITLE
 import com.auradock.data.IncomingCall
+import com.auradock.data.formatCallTime
+import kotlinx.coroutines.delay
 import com.auradock.ui.theme.AuraDockMotion
 import com.auradock.ui.theme.AuraDockNotify
 import kotlinx.coroutines.launch
@@ -61,6 +65,9 @@ import kotlinx.coroutines.launch
 data class CallActions(
     val onAnswer: (IncomingCall) -> Unit = {},
     val onDecline: (IncomingCall) -> Unit = {},
+    val onHangUp: (IncomingCall) -> Unit = {},
+    val onMute: (IncomingCall) -> Unit = {},
+    val onSpeaker: (IncomingCall) -> Unit = {},
     /** The call screen appeared for a new call (analytics only). */
     val onShown: (IncomingCall) -> Unit = {}
 )
@@ -73,6 +80,8 @@ data class CallActions(
 @Composable
 fun IncomingCallLayer(call: IncomingCall?, accent: Color, modifier: Modifier = Modifier, actions: CallActions = CallActions()) {
     var handledKey by remember { mutableStateOf<String?>(null) }
+    // The phone app reuses one notification key for every call, so a declined key is forgotten once the call is gone.
+    LaunchedEffect(call == null) { if (call == null) handledKey = null }
     val live = call?.takeIf { it.key != handledKey }
     var last by remember { mutableStateOf<IncomingCall?>(null) }
     if (live != null && last != live) last = live
@@ -97,8 +106,12 @@ fun IncomingCallLayer(call: IncomingCall?, accent: Color, modifier: Modifier = M
             IncomingCallScreen(
                 call = shown,
                 accent = accent,
-                onAnswer = { handledKey = shown.key; actions.onAnswer(shown) },
+                // Answer keeps the screen: the same call carries on as an ongoing call with its own buttons.
+                onAnswer = { actions.onAnswer(shown) },
                 onDecline = { handledKey = shown.key; actions.onDecline(shown) },
+                onHangUp = { handledKey = shown.key; actions.onHangUp(shown) },
+                onMute = { actions.onMute(shown) },
+                onSpeaker = { actions.onSpeaker(shown) },
                 onMinimise = { minimised = true },
                 appear = { appear.value }
             )
@@ -116,9 +129,11 @@ fun IncomingCallLayer(call: IncomingCall?, accent: Color, modifier: Modifier = M
 }
 
 /**
- * The call screen: a warm full-screen gradient from the caller's photo (or the face's accent), the round photo on the left at 40% of the
- * height with a slow breathing ring, then the small subtitle, the caller's name huge, and round Decline and Answer buttons. It comes in
- * over 300 ms (the gradient fades in, the photo scales from 0.9). A swipe up follows the finger and minimises it past a fifth of the height.
+ * The call screen (0.4.8): pure black, like StandBy's. The caller's photo is a large circle on the left (their initial on a deep blue circle
+ * without one) with a slow breathing ring; on the right the name very large (up to two lines) and, under it in secondary text, what the phone
+ * app wrote ("Mobile", the number) unless that is only the default "Incoming call". Round Decline and Answer buttons sit in a row at the
+ * bottom. It comes in over 300 ms. A swipe up follows the finger and minimises it past a fifth of the height. The top is kept clear for the
+ * phone app's own call banner.
  */
 @Composable
 fun IncomingCallScreen(
@@ -127,12 +142,12 @@ fun IncomingCallScreen(
     onAnswer: () -> Unit,
     onDecline: () -> Unit,
     modifier: Modifier = Modifier,
+    onHangUp: () -> Unit = {},
+    onMute: () -> Unit = {},
+    onSpeaker: () -> Unit = {},
     onMinimise: () -> Unit = {},
     appear: () -> Float = { 1f }
 ) {
-    val gradient = remember(call.photo, accent) { call.photo?.let { runCatching { photoGradient(it) }.getOrNull() } ?: accentGradient(accent) }
-    val top by animateColorAsState(gradient.top, AuraDockMotion.tween(AuraDockNotify.GradientFollowMs), label = "callTop")
-    val bottom by animateColorAsState(gradient.bottom, AuraDockMotion.tween(AuraDockNotify.GradientFollowMs), label = "callBottom")
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     val minimise by rememberUpdatedState(onMinimise)
@@ -153,10 +168,7 @@ fun IncomingCallScreen(
                 val away = if (size.height > 0f) -drag.value / size.height else 0f
                 alpha = appear().coerceIn(0f, 1f) * (1f - away * 2f).coerceIn(0f, 1f)
             }
-            .drawBehind {
-                drawRect(Brush.linearGradient(listOf(top, bottom)))
-                drawRect(AuraDockNotify.CallScrim)
-            }
+            .background(AuraDockNotify.CallGround)
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
                     onDragEnd = {
@@ -177,27 +189,68 @@ fun IncomingCallScreen(
     ) {
         val landscape = maxWidth > maxHeight
         val photoSize = if (landscape) maxHeight * AuraDockNotify.CallPhotoShare else min(maxHeight * AuraDockNotify.CallPhotoShare, maxWidth / 2)
-        val photo: @Composable () -> Unit = {
-            CallPhoto(call, accent, photoSize, appear = appear, ring = { ring.value })
+        // On a call the subtitle is the running time; ringing it is what the phone app wrote, unless that is only "Incoming call".
+        var seconds by remember(call.key) { mutableStateOf(0L) }
+        LaunchedEffect(call.key, call.ongoing) {
+            seconds = 0L
+            while (call.ongoing) { delay(1000); seconds++ }
         }
-        if (landscape) {
-            Row(
-                Modifier.fillMaxSize().padding(top = maxHeight * AuraDockNotify.CallTopClearShare).padding(horizontal = AuraDockNotify.CallInset),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallGap)
-            ) {
-                photo()
-                Column(Modifier.weight(1f)) { CallText(call, TextAlign.Start, onAnswer, onDecline) }
+        val subtitle = if (call.ongoing) formatCallTime(seconds) else call.subtitle.takeIf { it != DEFAULT_CALL_SUBTITLE }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(top = maxHeight * AuraDockNotify.CallTopClearShare)
+                .padding(horizontal = AuraDockNotify.CallInset)
+                .padding(bottom = AuraDockNotify.CallButtonsBottom),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (landscape) {
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallGap)
+                ) {
+                    CallPhoto(call, photoSize, appear = appear, ring = { ring.value })
+                    Column(Modifier.weight(1f)) { CallText(call.callerName, subtitle, TextAlign.Start) }
+                }
+            } else {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                    CallPhoto(call, photoSize, appear = appear, ring = { ring.value })
+                    Column(Modifier.padding(top = AuraDockNotify.CallGap), horizontalAlignment = Alignment.CenterHorizontally) {
+                        CallText(call.callerName, subtitle, TextAlign.Center)
+                    }
+                }
             }
-        } else {
-            Column(
-                Modifier.fillMaxSize().padding(top = maxHeight * AuraDockNotify.CallTopClearShare).padding(horizontal = AuraDockNotify.CallInset),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                photo()
-                Column(Modifier.padding(top = AuraDockNotify.CallGap), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CallText(call, TextAlign.Center, onAnswer, onDecline)
+            if (call.ongoing) {
+                // Only the buttons the phone app's own call notification offers; a toggle answers at once, then follows the phone app.
+                var mutedLocal by remember(call.key) { mutableStateOf(false) }
+                var speakerLocal by remember(call.key) { mutableStateOf(false) }
+                val muted = call.muted ?: mutedLocal
+                Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap)) {
+                    if (call.mute != null) {
+                        CallButton(
+                            if (muted) AuraDockNotify.InCallButtonOn else AuraDockNotify.InCallButton,
+                            if (muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                            if (muted) "Unmute" else "Mute",
+                            { mutedLocal = !muted; onMute() },
+                            glyph = if (muted) AuraDockNotify.InCallGlyphOn else AuraDockNotify.InCallGlyph
+                        )
+                    }
+                    if (call.speaker != null) {
+                        CallButton(
+                            if (speakerLocal) AuraDockNotify.InCallButtonOn else AuraDockNotify.InCallButton,
+                            Icons.Rounded.VolumeUp,
+                            "Speaker",
+                            { speakerLocal = !speakerLocal; onSpeaker() },
+                            glyph = if (speakerLocal) AuraDockNotify.InCallGlyphOn else AuraDockNotify.InCallGlyph
+                        )
+                    }
+                    if (call.hangUp != null) CallButton(AuraDockNotify.Decline, Icons.Rounded.CallEnd, "End call", onHangUp)
+                }
+            } else {
+                Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap)) {
+                    CallButton(AuraDockNotify.Decline, Icons.Rounded.CallEnd, "Decline", onDecline)
+                    CallButton(AuraDockNotify.Answer, Icons.Rounded.Call, "Answer", onAnswer)
                 }
             }
         }
@@ -205,7 +258,7 @@ fun IncomingCallScreen(
 }
 
 @Composable
-private fun CallPhoto(call: IncomingCall, accent: Color, size: Dp, appear: () -> Float, ring: () -> Float) {
+private fun CallPhoto(call: IncomingCall, size: Dp, appear: () -> Float, ring: () -> Float) {
     Box(contentAlignment = Alignment.Center) {
         // The breathing ring: a scale in the draw phase, so ringing never recomposes.
         Box(
@@ -219,7 +272,7 @@ private fun CallPhoto(call: IncomingCall, accent: Color, size: Dp, appear: () ->
                 .border(AuraDockNotify.CallRingWidth, AuraDockNotify.CallRing, CircleShape)
         )
         PersonCircle(
-            call.photo, call.callerName, accent, size, AuraDockNotify.CallInitialStyle,
+            call.photo, call.callerName, AuraDockNotify.CallInitialCircle, size, AuraDockNotify.CallInitialStyle,
             modifier = Modifier.graphicsLayer {
                 val s = lerp(AuraDockNotify.CallPhotoFrom, 1f, appear().coerceIn(0f, 1f))
                 scaleX = s
@@ -230,20 +283,21 @@ private fun CallPhoto(call: IncomingCall, accent: Color, size: Dp, appear: () ->
 }
 
 @Composable
-private fun CallText(call: IncomingCall, align: TextAlign, onAnswer: () -> Unit, onDecline: () -> Unit) {
-    Text(call.subtitle, style = AuraDockNotify.CallSubtitleStyle, color = AuraDockNotify.CallSubtitle, maxLines = 1, textAlign = align)
+private fun CallText(name: String, subtitle: String?, align: TextAlign) {
     Text(
-        call.callerName, style = AuraDockNotify.CallNameStyle, color = AuraDockNotify.CallName, maxLines = 2,
-        overflow = TextOverflow.Ellipsis, textAlign = align, modifier = Modifier.padding(top = AuraDockNotify.CallTextGap)
+        name, style = AuraDockNotify.CallNameStyle, color = AuraDockNotify.CallName, maxLines = 2,
+        overflow = TextOverflow.Ellipsis, textAlign = align, modifier = Modifier.fillMaxWidth()
     )
-    Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap)) {
-        CallButton(AuraDockNotify.Decline, Icons.Rounded.CallEnd, "Decline", onDecline)
-        CallButton(AuraDockNotify.Answer, Icons.Rounded.Call, "Answer", onAnswer)
+    if (subtitle != null) {
+        Text(
+            subtitle, style = AuraDockNotify.CallSubtitleStyle, color = AuraDockNotify.CallSubtitle, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, textAlign = align, modifier = Modifier.fillMaxWidth().padding(top = AuraDockNotify.CallTextGap)
+        )
     }
 }
 
 @Composable
-private fun CallButton(colour: Color, icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun CallButton(colour: Color, icon: ImageVector, label: String, onClick: () -> Unit, glyph: Color = AuraDockNotify.CallGlyph) {
     Box(
         Modifier
             .size(AuraDockNotify.CallButton)
@@ -253,7 +307,7 @@ private fun CallButton(colour: Color, icon: ImageVector, label: String, onClick:
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = AuraDockNotify.CallGlyph, modifier = Modifier.size(AuraDockNotify.CallButtonGlyph))
+        Icon(icon, contentDescription = null, tint = glyph, modifier = Modifier.size(AuraDockNotify.CallButtonGlyph))
     }
 }
 
