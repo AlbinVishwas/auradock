@@ -346,7 +346,7 @@ private fun SessionView(state: FocusSettingsUiState, left: Long, onBack: () -> U
                 Box(
                     modifier = Modifier.fillMaxWidth().heightIn(min = AuraDockUiDims.ButtonHeight).glass(CircleShape).clickable(role = Role.Button, onClick = onEnd),
                     contentAlignment = Alignment.Center
-                ) { Text("End session", style = AuraDockUiType.CardTitle, color = AuraDockUi.Error) }
+                ) { Text("End focus", style = AuraDockUiType.CardTitle, color = AuraDockUi.Error) }
             }
         }
     }
@@ -355,29 +355,34 @@ private fun SessionView(state: FocusSettingsUiState, left: Long, onBack: () -> U
 /** How many initials the running session shows before "+N". */
 private const val MAX_SHOWN_PEOPLE = 3
 
-/** Who and what is allowed while the session runs: the VIPs' initial circles, as on the Focus tab, then the apps. Read out as one line. */
+/** Who and what is allowed while the session runs: the VIPs' initial circles, as on the Focus tab, with the apps on their own line. Read out as one line. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AllowedRow(vips: List<Vip>, apps: Int) {
     val spoken = allowedLine(vips.size, apps)
-    FlowRow(
+    Column(
         modifier = Modifier.fillMaxWidth().heightIn(min = AuraDockUiDims.ButtonHeight).glass(RoundedCornerShape(AuraDockUi.FrostedRadius))
             .padding(horizontal = AuraDockSpacing.md, vertical = AuraDockSpacing.sm)
-            // With circles on show the row is read as one line; with none the line is the text itself.
+            // With circles on show the card is read as one line; with none the line is the text itself.
             .then(if (vips.isEmpty()) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken }),
-        horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm, Alignment.CenterVertically),
-        itemVerticalAlignment = Alignment.CenterVertically
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs, Alignment.CenterVertically)
     ) {
-        Icon(Icons.Outlined.Shield, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.Icon))
-        if (vips.isEmpty()) {
-            Text(spoken, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
-        } else {
-            Text("Allowed:", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
-            vips.take(MAX_SHOWN_PEOPLE).forEach { AllowedCircle(it.name.ifBlank { "Contact" }.take(1).uppercase()) }
-            if (vips.size > MAX_SHOWN_PEOPLE) AllowedCircle("+${vips.size - MAX_SHOWN_PEOPLE}")
-            Text("· $apps ${if (apps == 1) "app" else "apps"}", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm, Alignment.CenterVertically),
+            itemVerticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Shield, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.Icon))
+            if (vips.isEmpty()) {
+                Text(spoken, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+            } else {
+                Text("Allowed:", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+                vips.take(MAX_SHOWN_PEOPLE).forEach { AllowedCircle(it.name.ifBlank { "Contact" }.take(1).uppercase()) }
+                if (vips.size > MAX_SHOWN_PEOPLE) AllowedCircle("+${vips.size - MAX_SHOWN_PEOPLE}")
+            }
         }
+        if (vips.isNotEmpty()) Text("Apps · $apps", style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, maxLines = 1)
     }
 }
 

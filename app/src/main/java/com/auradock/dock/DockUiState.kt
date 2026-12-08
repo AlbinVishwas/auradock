@@ -42,7 +42,7 @@ data class DockUiState(
     val split: SplitUiState = SplitUiState(),
     /** The one-time "Press and hold for options." hint is showing (first dock only). */
     val hint: Boolean = false,
-    /** "Focus off for this session" is showing, for a few seconds after Undo focus. */
+    /** "Focus off for this session" is showing, for a few seconds after End focus. */
     val focusOffNotice: Boolean = false
 ) {
     /** The Bold clock's colourway: Bold's accent. */

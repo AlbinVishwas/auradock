@@ -222,7 +222,7 @@ object AuraDockColors {
     /** Edit mode: the text on the pills, the face name and the actions; the ring around the picked colour dot. Near-white. */
     val EditText = DockTextPrimaryDay
     val EditRing = DockTextPrimaryDay
-    /** Edit mode: the small text buttons under the dots (Exit dock, Undo focus, Edit widgets), one step quieter. */
+    /** Edit mode: the small text buttons under the dots (Exit dock, End focus, Edit widgets), one step quieter. */
     val EditAction = DockTextSecondaryDay
     /** The voice orb (Build 8): its sweep gradient, in this order round the blob, and the soft highlight over it. */
     val VoiceOrb: List<Color> = listOf(AuraDockPalette.OrbBlue, AuraDockPalette.OrbViolet, AuraDockPalette.OrbPink, AuraDockPalette.OrbTeal, AuraDockPalette.OrbBlue)

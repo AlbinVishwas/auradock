@@ -605,7 +605,7 @@ class StandbyViewModel @Inject constructor(
     }
 
     /**
-     * The in-app dock's long-press menu: Exit dock closes the dock, Undo focus puts Do Not Disturb back, Edit widgets opens Split's edit
+     * The in-app dock's long-press menu: Exit dock closes the dock, End focus puts Do Not Disturb back, Edit widgets opens Split's edit
      * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
      */
     val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry) { action ->
@@ -621,7 +621,7 @@ class StandbyViewModel @Inject constructor(
         viewModelScope.launch { dockVisible.collect { if (!it) dockMenu.onDockHidden() } }
     }
 
-    /** "Undo focus": Do Not Disturb goes back to how it was, for this dock session; the dock stays open. */
+    /** "End focus": Do Not Disturb goes back to how it was, for this dock session; the dock stays open. */
     fun undoFocus() {
         events.log(AnalyticsEvents.FOCUS_UNDONE)
         dockFocus.endFocus()

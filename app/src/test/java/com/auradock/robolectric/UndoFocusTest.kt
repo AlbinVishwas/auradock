@@ -34,8 +34,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
- * Undo focus end to end, against the real [DockFocusController] and Android's (Robolectric) NotificationManager: it puts Do Not Disturb
- * back to what the user had, the dock's focus state goes off, and the menu built on that state stops offering Undo focus.
+ * End focus end to end, against the real [DockFocusController] and Android's (Robolectric) NotificationManager: it puts Do Not Disturb
+ * back to what the user had, the dock's focus state goes off, and the menu built on that state stops offering End focus.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35])
@@ -66,7 +66,7 @@ class UndoFocusTest {
 
     @After fun tearDown() { scope.cancel(); db.close(); localDb.close() }
 
-    @Test fun `Undo focus restores Do Not Disturb and turns the focus state off`() {
+    @Test fun `End focus restores Do Not Disturb and turns the focus state off`() {
         focus.setActive(DockSource.APP, true)
         assertEquals(NotificationManager.INTERRUPTION_FILTER_PRIORITY, manager.currentInterruptionFilter)
         assertTrue(focus.focusOn.value)
@@ -90,7 +90,7 @@ class UndoFocusTest {
         assertFalse(focus.focusOn.value)
     }
 
-    @Test fun `the menu reads the restored state and no longer offers Undo focus`() {
+    @Test fun `the menu reads the restored state and no longer offers End focus`() {
         val hints = object : HintFlag { override fun shown() = true; override fun markShown() = Unit }
         val menu = DockMenuController(scope, focus.focusOn, hints) { if (it == DockMenuAction.UNDO_FOCUS) focus.undoFocus() }
         focus.setActive(DockSource.APP, true)

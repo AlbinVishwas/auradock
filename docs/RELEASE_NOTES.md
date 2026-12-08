@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.4.7 (24)
+
+**New:**
+- A silent notification shows how long a focus session has left, with "End focus".
+
+**Changed:**
+- "When I dock" is "Ask" unless you turned focus on yourself. If you chose "Always focus" in 0.4.5 or 0.4.6, choose it again in Settings, Focus.
+- Every button that ends focus now reads "End focus".
+- With people added, the allowed apps show on their own line.
+
+**Privacy:**
+- No new permissions, no new data, no new analytics events.
+
 ## 0.4.6 (23)
 
 **Fixed:**

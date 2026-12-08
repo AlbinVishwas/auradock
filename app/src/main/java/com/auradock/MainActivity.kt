@@ -376,7 +376,7 @@ class MainActivity : ComponentActivity() {
                         LocalNavSpace provides if (underNav) AuraDockUiDims.NavHeight + AuraDockUiDims.NavBottom else AuraDockSizes.none
                     ) {
                     when (mode) {
-                        // A long press opens the dock menu (Exit dock, Undo focus, Edit widgets); a tap only works controls. The sheet is drawn
+                        // A long press opens the dock menu (Exit dock, End focus, Edit widgets); a tap only works controls. The sheet is drawn
                         // here, above the dock and outside its burn-in drift.
                         "dock" -> Box(Modifier.fillMaxSize()) {
                             DockScreen(

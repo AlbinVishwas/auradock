@@ -107,7 +107,7 @@ private fun withMeeting(minutes: Int, intention: Boolean = true) = PreviewData.d
 // The first-dock hint, and edit mode over the dock. Edit mode is drawn settled (startSettled) so a static preview is not blank.
 @PreviewLandscape @Composable private fun BoldHint() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(hint = true)) }
 
-// The confirmation after Undo focus.
+// The confirmation after End focus.
 @PreviewLandscape @Composable private fun BoldFocusOff() = AuraDockTheme { DockContent(DockTemplate.BOLD, PreviewData.dockFull.copy(focusOffNotice = true)) }
 
 private val splitFocusMenu = com.auradock.dock.menu.DockMenuState(
@@ -132,7 +132,7 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
     }
 }
 
-/** Edit mode on the Widgets page with Focus on: Cancel and Done above, "SPLIT", and the actions Exit dock, Undo focus and Edit widgets. */
+/** Edit mode on the Widgets page with Focus on: Cancel and Done above, "SPLIT", and the actions Exit dock, End focus and Edit widgets. */
 @PreviewLandscape @Composable private fun DockMenuThreeActions() = AuraDockTheme { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 
 /** Edit mode on Bold with Focus off: Cancel and Done, "BOLD", the eleven colour dots with Coral ringed, and Exit dock. */

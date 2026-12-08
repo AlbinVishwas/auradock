@@ -44,8 +44,8 @@ data class DockMenuState(
  * - A long press opens the menu (ignored while it is open). It closes on a tap outside, Back, or [AuraDockMotion.DockMenuIdle] with no touch on it.
  * - "Timer" (Build 4; [timer] set) is not a [DockMenuAction]: it needs a length. [startTimer] and [showTimer] close the menu and run once it has gone, like the mic.
  * - Choosing an action closes the menu first; the action runs once, when the sheet has gone ([onSheetGone]).
- * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and Undo focus go to [onAction].
- *   Undo focus runs only if Focus is still on by then; afterwards the dock shows [focusOffNotice] and the menu stops offering Undo focus
+ * - Edit widgets is handled here (it opens Split's edit mode for the half that was pressed, [splitEditing]); Exit and End focus go to [onAction].
+ *   End focus runs only if Focus is still on by then; afterwards the dock shows [focusOffNotice] and the menu stops offering End focus
  *   until the dock closes.
  * - The hint ("Press and hold for options.") appears once ever, [AuraDockMotion.DockHintDelay] after the dock is showing with nothing else up
  *   (no morning question, no notification strip, no menu), stays [AuraDockMotion.DockHintShown], and is then marked shown. Opening the menu
@@ -71,7 +71,7 @@ class DockMenuController(
     val splitEditing: StateFlow<SplitSide?> = _splitEditing.asStateFlow()
 
     private val _focusOffNotice = MutableStateFlow(false)
-    /** True for [AuraDockMotion.FocusOffNotice] after Undo focus ran: the dock shows "Focus off for this session". */
+    /** True for [AuraDockMotion.FocusOffNotice] after End focus ran: the dock shows "Focus off for this session". */
     val focusOffNotice: StateFlow<Boolean> = _focusOffNotice.asStateFlow()
 
     private val _listening = MutableStateFlow(false)
@@ -87,7 +87,7 @@ class DockMenuController(
     private var listeningJob: Job? = null
     private var idleJob: Job? = null
     private var noticeJob: Job? = null
-    // Undo focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
+    // End focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
     private var focusUndone = false
 
     private sealed interface TimerRequest {

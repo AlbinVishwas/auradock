@@ -205,7 +205,7 @@ class DockMenuControllerTest {
 
     private val notice = AuraDockMotion.FocusOffNotice.toLong()
 
-    @Test fun `Undo focus shows the confirmation for three seconds`() = runTest {
+    @Test fun `End focus shows the confirmation for three seconds`() = runTest {
         val c = controller()
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
         c.choose(UNDO_FOCUS)
@@ -219,7 +219,7 @@ class DockMenuControllerTest {
         assertFalse(c.focusOffNotice.value)
     }
 
-    @Test fun `after Undo focus the menu does not offer it again, even if Focus is still reported on`() = runTest {
+    @Test fun `after End focus the menu does not offer it again, even if Focus is still reported on`() = runTest {
         val c = controller()
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
         c.choose(UNDO_FOCUS)
@@ -230,7 +230,7 @@ class DockMenuControllerTest {
         assertEquals(listOf(EXIT), c.menu.value.actions)
     }
 
-    @Test fun `a new dock offers Undo focus again`() = runTest {
+    @Test fun `a new dock offers End focus again`() = runTest {
         val c = controller()
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
         c.choose(UNDO_FOCUS)

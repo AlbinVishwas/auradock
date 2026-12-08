@@ -1,0 +1,5 @@
+before: zen_mode=0 · focus notification posted=0
+focus started, docked: zen_mode=1 · focus notification posted=1
+notification open: zen_mode=1 · focus notification posted=1
+after End focus in the notification: zen_mode=0 · focus notification posted=0
+15 s later, still docked: zen_mode=0 · focus notification posted=0

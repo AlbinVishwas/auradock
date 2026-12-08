@@ -74,19 +74,19 @@ class DockEditModeTest {
     }
 
     @Test
-    fun `on the Widgets page with focus on, Cancel, Done, Exit, Undo focus and Edit widgets show and an action reports itself`() {
+    fun `on the Widgets page with focus on, Cancel, Done, Exit, End focus and Edit widgets show and an action reports itself`() {
         host()
-        listOf("Cancel", "Done", "Exit dock", "Undo focus", "Edit widgets").forEach { rule.onNodeWithText(it).assertExists() }
-        rule.onNodeWithText("Undo focus").performClick()
+        listOf("Cancel", "Done", "Exit dock", "End focus", "Edit widgets").forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("End focus").performClick()
         assertEquals(listOf(DockMenuAction.UNDO_FOCUS), chosen)
         assertEquals(0, done)
         assertEquals(1, touched)
     }
 
     @Test
-    fun `Undo focus is hidden while focus is off, Exit stays`() {
+    fun `End focus is hidden while focus is off, Exit stays`() {
         host(template = DockTemplate.CLASSIC, focusOn = false)
-        rule.onNodeWithText("Undo focus").assertDoesNotExist()
+        rule.onNodeWithText("End focus").assertDoesNotExist()
         rule.onNodeWithText("Edit widgets").assertDoesNotExist()
         rule.onNodeWithText("Exit dock").performClick()
         assertEquals(listOf(DockMenuAction.EXIT), chosen)
@@ -110,7 +110,7 @@ class DockEditModeTest {
     @Test
     fun `Timer sits with the other actions, and is absent where there is no timer`() {
         host(timer = true)
-        listOf("Exit dock", "Undo focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
+        listOf("Exit dock", "End focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("5 min").assertDoesNotExist()
     }
 
@@ -144,7 +144,7 @@ class DockEditModeTest {
         rule.onNodeWithText("Timer").performClick()
         rule.waitForIdle()
         listOf("5 min", "15 min", "25 min", "50 min").forEach { rule.onNodeWithText(it).assertExists() }
-        listOf("Exit dock", "Undo focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        listOf("Exit dock", "End focus", "Edit widgets", "Timer").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
         assertEquals(emptyList<Int>(), timers)
         rule.onNodeWithText("25 min").performClick()
         assertEquals(listOf(25), timers)

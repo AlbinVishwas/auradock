@@ -44,7 +44,7 @@ class DockFocusController @Inject constructor(
     private var undone = false // focus was ended (or "Just dock" chosen): no docked Focus for the rest of this dock session
     private val _focusOn = MutableStateFlow(false)
 
-    /** True while we have Focus (Do Not Disturb) switched on for the dock. The dock offers "Undo focus" only then. */
+    /** True while we have Focus (Do Not Disturb) switched on for the dock. The dock offers "End focus" only then. */
     val focusOn: StateFlow<Boolean> = _focusOn.asStateFlow()
 
     // 30 seconds after the last dock closed: nobody should still be marked as a loaned Favourite. If anyone is, that is reported.
@@ -61,7 +61,7 @@ class DockFocusController @Inject constructor(
     }
 
     /**
-     * "Undo focus": puts Do Not Disturb (and any loaned Favourite marks) back to the user's own state now, without ending the dock. Focus
+     * "End focus": puts Do Not Disturb (and any loaned Favourite marks) back to the user's own state now, without ending the dock. Focus
      * stays off until the dock session ends.
      */
     @Synchronized
@@ -72,7 +72,7 @@ class DockFocusController @Inject constructor(
     }
 
     /**
-     * Ends focus: the one place every End goes through (the dock's Undo focus, End in the app, the session's end alarm). The session and its
+     * Ends focus: the one place every End goes through (the dock's End focus, End in the app, the session's end alarm). The session and its
      * alarm are cleared and Do Not Disturb goes back to what it was. A dock that is showing now does not focus again; the next docking does.
      */
     @Synchronized
@@ -85,6 +85,7 @@ class DockFocusController @Inject constructor(
     private fun clearSession() {
         sessionStore.set(null)
         context.getSystemService(AlarmManager::class.java).cancel(FocusSession.endIntent(context))
+        FocusNotification.cancel(context)
     }
 
     /**

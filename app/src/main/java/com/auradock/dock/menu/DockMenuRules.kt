@@ -7,7 +7,7 @@ import com.auradock.dock.split.SplitSide
 enum class DockMenuAction { EXIT, UNDO_FOCUS, EDIT_WIDGETS }
 
 /**
- * The pills, in order, for a menu opening now: Exit dock always first; Undo focus only while Focus is on; Edit widgets only on the Split
+ * The pills, in order, for a menu opening now: Exit dock always first; End focus only while Focus is on; Edit widgets only on the Split
  * dock and only when its edit mode is not already open.
  */
 fun dockMenuActions(focusOn: Boolean, template: DockTemplate, splitEditing: Boolean): List<DockMenuAction> = buildList {

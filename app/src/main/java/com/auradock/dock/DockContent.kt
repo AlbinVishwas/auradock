@@ -212,7 +212,7 @@ fun DockContent(
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = linesBottom)
             )
         }
-        // The bottom caption (the first-dock hint, or the Undo focus confirmation) sits where the session line is, so the line steps aside.
+        // The bottom caption (the first-dock hint, or the End focus confirmation) sits where the session line is, so the line steps aside.
         val bottomCaption = when {
             state.focusOffNotice -> FOCUS_OFF_TEXT
             state.hint -> HINT_TEXT

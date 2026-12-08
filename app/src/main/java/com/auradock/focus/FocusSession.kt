@@ -69,12 +69,17 @@ class FocusSession @Inject constructor(
         store.set(end)
         focus.refresh()
         val on = focus.focusOn.value
-        if (on) schedule(end) else store.set(null)
+        if (on) {
+            schedule(end)
+            FocusNotification.show(context, end, nowMs)
+        } else {
+            store.set(null)
+        }
         Monitoring.breadcrumb("focus_session", if (on) "started" else "start_failed", "minutes" to minutes)
         return on
     }
 
-    /** Ends focus now (the End button, or its alarm): see [DockFocusController.endFocus]. */
+    /** Ends focus now ("End focus" in the app or the notification, or the end alarm): see [DockFocusController.endFocus]. */
     fun end() {
         focus.endFocus()
         Monitoring.breadcrumb("focus_session", "ended")
@@ -83,7 +88,18 @@ class FocusSession @Inject constructor(
     /** After a restart or an update: set the end alarm again, or end a session whose time has passed. */
     fun restore(nowMs: Long = System.currentTimeMillis()) {
         val end = store.endsAt.value ?: return
-        if (end > nowMs) schedule(end) else end()
+        if (end > nowMs) {
+            schedule(end)
+            FocusNotification.show(context, end, nowMs)
+        } else {
+            end()
+        }
+    }
+
+    /** The notification's minute changed: redraw it. */
+    fun tick(nowMs: Long = System.currentTimeMillis()) {
+        val end = store.endsAt.value ?: return FocusNotification.cancel(context)
+        if (end > nowMs) FocusNotification.show(context, end, nowMs) else end()
     }
 
     private fun schedule(endMs: Long) {
@@ -101,6 +117,8 @@ class FocusSession @Inject constructor(
 
     companion object {
         const val ACTION_END = "com.auradock.focus.SESSION_END"
+        const val ACTION_STOP = "com.auradock.focus.SESSION_STOP"
+        const val ACTION_TICK = "com.auradock.focus.SESSION_TICK"
         private const val REQUEST_END = 4201
 
         /** The session's end alarm, as it is set and cancelled. */

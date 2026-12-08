@@ -4,13 +4,13 @@ package com.auradock.focus
 enum class WhenIDock(val label: String) { ASK("Ask"), ALWAYS_FOCUS("Always focus"), JUST_DOCK("Just dock") }
 
 /**
- * The one setting since 0.4.5, from the two before it. A choice of "Always focus" or "Just dock" is kept. Otherwise the old "Focus while
- * docked" switch decides: on is "Always focus", off is "Ask". It was on unless switched off, so an install that never touched it counts as
- * on; a new install has neither and asks.
+ * The one setting since 0.4.5, from the two before it. A choice of "Always focus" or "Just dock" is kept. Otherwise it is "Always focus" only
+ * if the old "Focus while docked" switch was actively turned on (the app never saved it by itself, so a saved "on" is the user's own);
+ * everyone else asks (0.4.7).
  */
-fun mergeWhenIDock(chosen: WhenIDock?, focusWhileDocked: Boolean?, existingInstall: Boolean): WhenIDock = when {
+fun mergeWhenIDock(chosen: WhenIDock?, focusWhileDocked: Boolean?): WhenIDock = when {
     chosen == WhenIDock.ALWAYS_FOCUS || chosen == WhenIDock.JUST_DOCK -> chosen
-    focusWhileDocked ?: existingInstall -> WhenIDock.ALWAYS_FOCUS
+    focusWhileDocked == true -> WhenIDock.ALWAYS_FOCUS
     else -> WhenIDock.ASK
 }
 

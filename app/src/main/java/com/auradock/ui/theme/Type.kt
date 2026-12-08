@@ -226,7 +226,7 @@ object AuraDockTypography {
     /** Edit mode: the text on the Cancel and Done pills. */
     val EditPill = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
 
-    /** Edit mode: the small text actions under the colour dots (Exit dock, Undo focus, Edit widgets). */
+    /** Edit mode: the small text actions under the colour dots (Exit dock, End focus, Edit widgets). */
     val EditAction = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 16.sp)
 
     /** The quiet lines under the clock (intention, next meeting, pick up): Inter Medium 18. */

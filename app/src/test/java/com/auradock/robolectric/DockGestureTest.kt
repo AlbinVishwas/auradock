@@ -174,7 +174,7 @@ class DockGestureTest {
     }
 
     @Test
-    fun `the Undo focus confirmation shows in place of the session line and fades`() {
+    fun `the End focus confirmation shows in place of the session line and fades`() {
         val notice = MutableStateFlow(true)
         rule.setContent {
             AuraDockTheme {

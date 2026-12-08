@@ -28,14 +28,16 @@ class FocusSettings @Inject constructor(
     }
 
     init {
-        // 0.4.5: "Focus while docked" became part of "When I dock". Done once, on the first start with this version.
+        val stored = WhenIDock.entries.firstOrNull { it.name == prefs.getString(KEY_WHEN_I_DOCK, null) }
         if (!prefs.getBoolean(KEY_MERGED, false)) {
-            val merged = mergeWhenIDock(
-                chosen = WhenIDock.entries.firstOrNull { it.name == prefs.getString(KEY_WHEN_I_DOCK, null) },
-                focusWhileDocked = if (prefs.contains(KEY_FOCUS)) prefs.getBoolean(KEY_FOCUS, true) else null,
-                existingInstall = context.getSharedPreferences("auradock_prefs", Context.MODE_PRIVATE).getBoolean("onboarding_done", false)
-            )
-            prefs.edit().putString(KEY_WHEN_I_DOCK, merged.name).remove(KEY_FOCUS).putBoolean(KEY_MERGED, true).apply()
+            // 0.4.5: "Focus while docked" became part of "When I dock". Done once.
+            val merged = mergeWhenIDock(stored, if (prefs.contains(KEY_FOCUS)) prefs.getBoolean(KEY_FOCUS, true) else null)
+            prefs.edit().putString(KEY_WHEN_I_DOCK, merged.name).remove(KEY_FOCUS).putBoolean(KEY_MERGED, true).putBoolean(KEY_ASK_DEFAULT, true).apply()
+        } else if (!prefs.getBoolean(KEY_ASK_DEFAULT, false)) {
+            // 0.4.5 and 0.4.6 turned an untouched switch into "Always focus" and kept no trace of which it was, so that value goes back to Ask once.
+            val edit = prefs.edit().putBoolean(KEY_ASK_DEFAULT, true)
+            if (stored == WhenIDock.ALWAYS_FOCUS) edit.putString(KEY_WHEN_I_DOCK, WhenIDock.ASK.name)
+            edit.apply()
         }
     }
 
@@ -157,6 +159,7 @@ class FocusSettings @Inject constructor(
         const val KEY_ANYWHERE = "dock_from_anywhere"
         const val KEY_FOCUS = "focus_while_docked"
         const val KEY_MERGED = "when_i_dock_merged"
+        const val KEY_ASK_DEFAULT = "when_i_dock_ask_default"
         const val KEY_APPS = "picked_apps"
         const val KEY_TEXT = "show_message_text"
     }

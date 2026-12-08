@@ -51,13 +51,13 @@ class FocusTabTest {
         assertEquals(listOf(25), started)
     }
 
-    @Test fun `a running session offers End session and no second start`() {
+    @Test fun `a running session offers End focus and no second start`() {
         host(state.copy(focusSessionEndsAt = now + 1_930_000L))
         rule.onNodeWithText("32:10").assertExists()
         rule.onNodeWithText("of 50 min").assertExists()
         rule.onNodeWithText("Allowed: 0 people · 1 app").assertExists()
         rule.onNodeWithText("Start focus").assertDoesNotExist()
-        rule.onNodeWithText("End session").performScrollTo().performClick()
+        rule.onNodeWithText("End focus").performScrollTo().performClick()
         assertEquals(1, ended)
         rule.onNodeWithContentDescription("Back").performScrollTo().performClick()
         rule.onNodeWithText("Open session").assertExists()

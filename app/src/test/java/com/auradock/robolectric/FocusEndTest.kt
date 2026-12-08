@@ -2,6 +2,7 @@ package com.auradock.robolectric
 
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Looper
@@ -14,6 +15,7 @@ import com.auradock.dock.dockSessionShown
 import com.auradock.focus.DndController
 import com.auradock.focus.DockFocusController
 import com.auradock.focus.DockSource
+import com.auradock.focus.FocusNotification
 import com.auradock.focus.FocusSession
 import com.auradock.focus.FocusSessionStore
 import com.auradock.focus.FocusSettings
@@ -70,12 +72,14 @@ class FocusEndTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(15))
     }
     private fun shown() = dockSessionShown(tracker.live.value, focus.focusOn.value)
+    private fun notification() = shadowOf(manager).getNotification(FocusNotification.ID)
     private fun assertNoFocus() {
         assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, manager.currentInterruptionFilter)
         assertFalse(focus.focusOn.value)
         assertNull(store.endsAt.value)
         assertNull(shown())
         assertTrue(alarms.isEmpty())
+        assertNull(notification())
     }
 
     @Test fun `docking with Ask or Just dock starts nothing`() {
@@ -107,9 +111,10 @@ class FocusEndTest {
         settings.setWhenIDock(WhenIDock.ASK)
         session.start(25)
         dock()
-        assertEquals(1, alarms.size)
+        assertEquals(2, alarms.size) // the end, and the notification's next minute
+        assertNotNull(notification())
 
-        focus.endFocus() // the dock's own Undo focus goes the same way
+        focus.endFocus() // the dock's own End focus goes the same way
 
         assertNoFocus()
         assertFalse(context.getSharedPreferences("auradock_focus_state", Context.MODE_PRIVATE).getBoolean("changed", false))
@@ -136,5 +141,31 @@ class FocusEndTest {
         dock()
 
         assertTrue(focus.focusOn.value)
+    }
+
+    @Test fun `a running session has a silent ongoing notification with End focus, and the end alarm clears it`() {
+        session.start(25)
+
+        val shownNow = notification()
+        assertEquals("Focus on · 25 min left", shownNow.extras.getString(Notification.EXTRA_TITLE))
+        assertTrue(shownNow.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        assertEquals(listOf("End focus"), shownNow.actions.map { it.title.toString() })
+        assertEquals(FocusSession.ACTION_STOP, shadowOf(shownNow.actions[0].actionIntent).savedIntent.action)
+        val channel = manager.getNotificationChannel(FocusNotification.CHANNEL)
+        assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)
+        assertNull(channel.sound)
+        assertFalse(channel.shouldVibrate())
+
+        session.tick(store.endsAt.value!! - 10 * 60_000L)
+        assertEquals("Focus on · 10 min left", notification().extras.getString(Notification.EXTRA_TITLE))
+
+        session.tick(store.endsAt.value!! + 1)
+        assertNoFocus()
+    }
+
+    @Test fun `Just dock on the sheet takes the notification away too`() {
+        session.start(25)
+        focus.undoFocus()
+        assertNoFocus()
     }
 }
