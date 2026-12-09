@@ -245,7 +245,7 @@ private fun ComingSoonGridCard(card: ComingSoonTemplate, thanked: Boolean, onCli
 private fun CardText(name: String, line: String) {
     Column(Modifier.padding(horizontal = AuraDockSpacing.smd, vertical = AuraDockSpacing.smd)) {
         Text(name, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-        Text(line, style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+        Text(line, style = AuraDockUiType.CardLine, color = AuraDockUi.TextSecondary)
     }
 }
 

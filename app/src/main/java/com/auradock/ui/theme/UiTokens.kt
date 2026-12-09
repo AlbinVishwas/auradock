@@ -10,6 +10,8 @@ object AuraDockUiType {
     /** Greeting and screen titles. */
     val Title = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.SemiBold, fontSize = 26.sp, lineHeight = 32.sp)
     val CardTitle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 17.sp, lineHeight = 22.sp)
+    /** The one line under a template card's name: small enough that "Next event and task" fits a half-width card on one line. */
+    val CardLine = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
     val Body = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Normal, fontSize = 15.sp, lineHeight = 21.sp)
     val Button = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp)
     /** Captions; write them in capitals where the design shows capitals. */
