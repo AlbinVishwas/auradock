@@ -60,7 +60,8 @@ object AuraDockNotify {
     val CallPillSurface = AuraDockColors.SurfaceRaised
     val CallPillText = AuraDockColors.DockTextPrimaryDay
 
-    /** The notification capsule (0.4.9): no pill. A small glow in the face's colour burns up from the bottom edge, with the sender and message on it. */
+    /** The notification capsule (0.4.9): no pill. A small glow in the app's blue burns up from the bottom edge, with the sender and message on it. */
+    val CapsuleBurn = AuraDockUi.Accent
     const val CapsuleBurnAlpha = 0.34f
     val CapsuleName = AuraDockColors.DockTextPrimaryDay
     val CapsuleText = AuraDockColors.DockTextSecondaryDay
@@ -104,6 +105,9 @@ object AuraDockNotify {
 
     /** How tall the glow is: a small one, under a single line. */
     val CapsuleBurnHeight: Dp = 88.dp
+
+    /** The capsule's line sits this far above the bottom safe edge, so it clears the counts caption and the session line. */
+    val CapsuleLift: Dp = 40.dp
     val CapsuleGap: Dp = 10.dp
     val CapsuleMaxWidth: Dp = 560.dp
     val CapsuleRise: Dp = 16.dp

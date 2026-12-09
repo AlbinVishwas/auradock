@@ -167,7 +167,7 @@ private fun ArrivalPopUp(controller: ArrivalController, showText: Boolean, accen
                     } else Modifier
                 )
         ) { shown ->
-            NotificationCapsule(shown, showText, accent)
+            NotificationCapsule(shown, showText)
         }
     }
 }

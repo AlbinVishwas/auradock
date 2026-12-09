@@ -29,23 +29,23 @@ fun capsuleDetail(arrival: NotificationArrival, showText: Boolean): String {
 }
 
 /**
- * A notification that just arrived, at the bottom of the dock: no pill, just a small glow in the face's [accent] that burns up from the bottom
+ * A notification that just arrived, at the bottom of the dock: no pill, just a small glow in the app's blue that burns up from the bottom
  * edge, with one line on it in the Bold clock's face: the app's icon, the sender, the message (or the app's name when message text is off), and
  * the time. It fills the width so the glow runs edge to edge; the line stays within [AuraDockNotify.CapsuleMaxWidth]. No blur (burn-in, battery).
  */
 @Composable
-fun NotificationCapsule(arrival: NotificationArrival, showText: Boolean, accent: Color, modifier: Modifier = Modifier) {
+fun NotificationCapsule(arrival: NotificationArrival, showText: Boolean, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val time = remember(arrival.postedAt) { DateFormat.getTimeFormat(context).format(Date(arrival.postedAt)) }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(AuraDockNotify.CapsuleBurnHeight + AuraDockDockLayout.safeVertical)
-            .background(Brush.verticalGradient(listOf(Color.Transparent, accent.copy(alpha = AuraDockNotify.CapsuleBurnAlpha)))),
+            .background(Brush.verticalGradient(listOf(Color.Transparent, AuraDockNotify.CapsuleBurn.copy(alpha = AuraDockNotify.CapsuleBurnAlpha)))),
         contentAlignment = Alignment.BottomCenter
     ) {
         Row(
-            modifier = Modifier.widthIn(max = AuraDockNotify.CapsuleMaxWidth).padding(bottom = AuraDockDockLayout.safeVertical),
+            modifier = Modifier.widthIn(max = AuraDockNotify.CapsuleMaxWidth).padding(bottom = AuraDockDockLayout.safeVertical + AuraDockNotify.CapsuleLift),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppChip(arrival.packageName, AuraDockNotify.CapsuleIcon, AuraDockNotify.ChipRing, label = arrival.appName)
