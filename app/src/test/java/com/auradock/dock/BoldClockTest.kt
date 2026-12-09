@@ -68,12 +68,12 @@ class BoldClockTest {
         assertTrue(three > four)
     }
 
-    @Test fun `width fills 90 percent of the safe width, height is capped at 80 percent`() {
+    @Test fun `width fills 93 percent of the safe width, height is capped at 93 percent`() {
         val p = plan("12:57")
         val wide = boldFontSizePx(p, 700f, 2000f)
-        assertEquals(0.9f * 700f, wide * p.width, 0.01f)
+        assertEquals(0.93f * 700f, wide * p.width, 0.01f)
         val short = boldFontSizePx(p, 2000f, 200f)
-        assertEquals(0.8f * 200f, short * p.height, 0.01f)
+        assertEquals(0.93f * 200f, short * p.height, 0.01f)
     }
 
     @Test fun `tilts follow the style guide and stay within 3 to 5 degrees`() {

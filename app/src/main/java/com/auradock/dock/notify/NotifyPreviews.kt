@@ -55,14 +55,9 @@ private fun Stage(content: @Composable androidx.compose.foundation.layout.BoxSco
 
 @PreviewPortrait @Composable private fun ArrivalDetailsPortrait() = Stage { ArrivalDetails(sampleArrival, showText = true, accent = AuraDockColors.Coral, onOpen = {}, onClose = {}) }
 
-/** The strip: three chips, "+N", the counts. */
+/** The strip: three chips and "+N". */
 @PreviewLandscape @Composable private fun StripFull() = Stage {
-    NotificationStrip(sampleItems, showText = false, caption = "2 silenced · 3 allowed", modifier = Modifier.align(Alignment.BottomCenter))
-}
-
-/** The strip with only the counts (no notifications). */
-@PreviewLandscape @Composable private fun StripEmpty() = Stage {
-    NotificationStrip(emptyList(), showText = false, caption = "4 silenced · 0 allowed", modifier = Modifier.align(Alignment.BottomCenter))
+    NotificationStrip(sampleItems, showText = false, modifier = Modifier.align(Alignment.BottomCenter))
 }
 
 /** The call screen with no photo: the accent gradient and the initial. */

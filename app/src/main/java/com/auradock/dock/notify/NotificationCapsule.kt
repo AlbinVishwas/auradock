@@ -45,7 +45,7 @@ fun NotificationCapsule(arrival: NotificationArrival, showText: Boolean, modifie
         contentAlignment = Alignment.BottomCenter
     ) {
         Row(
-            modifier = Modifier.widthIn(max = AuraDockNotify.CapsuleMaxWidth).padding(bottom = AuraDockDockLayout.safeVertical + AuraDockNotify.CapsuleLift),
+            modifier = Modifier.widthIn(max = AuraDockNotify.CapsuleMaxWidth).padding(bottom = AuraDockDockLayout.safeVertical),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppChip(arrival.packageName, AuraDockNotify.CapsuleIcon, AuraDockNotify.ChipRing, label = arrival.appName)

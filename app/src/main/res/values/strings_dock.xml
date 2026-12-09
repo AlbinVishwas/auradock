@@ -7,7 +7,6 @@
     <string name="dock_hint_options">Touch and hold for options.</string>
     <string name="dock_focus_ended">Focus ended</string>
     <string name="dock_session_minutes">%1$d min focused</string>
-    <string name="dock_strip_counts">%1$d silenced · %2$d allowed</string>
 
     <!-- Live activities -->
     <string name="dock_end_focus">End Focus</string>

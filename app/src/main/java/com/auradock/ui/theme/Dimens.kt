@@ -286,8 +286,8 @@ object AuraDockBold {
     const val OverlapEm = 0.06f
 
     /** The time's ink box is this share of the safe width, but never taller than [HeightShare] of the safe height. */
-    const val WidthShare = 0.9f
-    const val HeightShare = 0.8f
+    const val WidthShare = 0.93f
+    const val HeightShare = 0.93f
 
     /** Colon: two dots this wide (about a quarter of the digit height, as in the reference photos), centred at these shares of the digit height. */
     const val ColonDiameterEm = 0.165f
@@ -312,9 +312,9 @@ object AuraDockBold {
         else -> 0f
     }
 
-    /** The safe area: the same 40 dp at the sides and 24 dp above and below that the other templates keep. */
-    val SafeSide = AuraDockDockLayout.screenPadding
-    val SafeVertical = AuraDockDockLayout.safeVertical
+    /** The safe area (0.4.9): Bold keeps less than the other templates, 12 dp at the sides and 10 dp above and below, so the time covers most of the screen (the burn-in drift is on top of that). */
+    val SafeSide = 12.dp
+    val SafeVertical = 10.dp
 
     /**
      * The colour dots under the Bold card in the gallery: eleven 20 dp dots 8 dp apart, each in a 28 x 44 dp touch target (the row starts half

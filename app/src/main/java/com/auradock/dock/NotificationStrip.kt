@@ -24,14 +24,6 @@ import com.auradock.dock.notify.AppChip
 import com.auradock.ui.theme.AuraDockNotify
 import com.auradock.ui.theme.AuraDockSizes
 
-/**
- * The counts behind "6 silenced · 2 allowed": how many notifications Do Not Disturb silenced during this session and how many reached the
- * user (a picked app, or someone Do Not Disturb allows). Counts only, never what a notification said. Null when both are zero, so a quiet
- * session shows nothing. The words are added by the caller (R.string.dock_strip_counts).
- */
-fun heldCounts(held: Int, through: Int): Pair<Int, Int>? =
-    if (held <= 0 && through <= 0) null else held.coerceAtLeast(0) to through.coerceAtLeast(0)
-
 /** The apps whose chips the strip shows: newest first, one per app, the first [AuraDockNotify.MaxChips] (then a "+N" chip, see [stripOverflow]). */
 fun stripChips(items: List<NotificationItem>): List<String> =
     items.sortedByDescending { it.postedAt }.map { it.packageName }.distinct().take(AuraDockNotify.MaxChips)

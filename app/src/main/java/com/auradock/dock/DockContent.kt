@@ -121,7 +121,8 @@ fun DockContent(
         }
         // What a notification says is in the capsule; the strips keep only the chips and the counts.
         val lines = emptyList<String>()
-        val caption = state.session?.let { heldCounts(it.held, it.through) }?.let { (held, through) -> stringResource(R.string.dock_strip_counts, held, through) }
+        // No counts caption on the dock (0.4.9): the undock summary and the Focus screen carry the silenced and allowed counts.
+        val caption: String? = null
         // The strip is one row (Build 6): chips, the newest sender, the counts.
         val rows = if (state.notifications.isNotEmpty() || caption != null) 1 else 0
         // The strip's own room under the template (Bold draws its strip inside the clock, so it needs none here).

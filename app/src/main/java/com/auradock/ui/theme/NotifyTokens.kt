@@ -105,9 +105,6 @@ object AuraDockNotify {
 
     /** How tall the glow is: a small one, under a single line. */
     val CapsuleBurnHeight: Dp = 88.dp
-
-    /** The capsule's line sits this far above the bottom safe edge, so it clears the counts caption and the session line. */
-    val CapsuleLift: Dp = 40.dp
     val CapsuleGap: Dp = 10.dp
     val CapsuleMaxWidth: Dp = 560.dp
     val CapsuleRise: Dp = 16.dp

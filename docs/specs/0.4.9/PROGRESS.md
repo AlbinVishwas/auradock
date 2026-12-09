@@ -6,7 +6,7 @@
 | Terms and cross-area text | done | `COPY_MAP.md`, "Changes outside the CSV" |
 | Privacy lines against code | done | `DECISIONS.md` |
 | Screens at default and 1.3x | done | `ui/*_default.png`, `ui/*_13x.png` |
-| Dock (landscape) | done | `ui/dock_capsule.png`, `ui/dock_timer_running.png`, `ui/dock_timer_done.png`, `ui/dock_menu_*.png` |
+| Dock (landscape) | done | `ui/dock_timer_running.png`, `ui/dock_timer_done.png`, `ui/dock_menu_*.png` |
 | Unit tests, lint, signed bundle | done | `testDebugUnitTest`, `lintDebug`, `bundleRelease` passed; `app-release.aab` verified with jarsigner |
 
 ## Limits of what was checked

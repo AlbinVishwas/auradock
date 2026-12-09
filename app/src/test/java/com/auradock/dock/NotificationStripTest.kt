@@ -30,13 +30,3 @@ class StripChipsTest {
 
     @Test fun `no notifications, no chips`() = assertTrue(stripChips(emptyList()).isEmpty())
 }
-
-class HeldCaptionTest {
-    @org.junit.Test fun `counts are shown together`() = org.junit.Assert.assertEquals(6 to 2, heldCounts(6, 2))
-    @org.junit.Test fun `a quiet session shows nothing`() = org.junit.Assert.assertNull(heldCounts(0, 0))
-    @org.junit.Test fun `one side can be zero`() {
-        org.junit.Assert.assertEquals(0 to 3, heldCounts(0, 3))
-        org.junit.Assert.assertEquals(4 to 0, heldCounts(4, 0))
-    }
-    @org.junit.Test fun `negative counts are never shown`() = org.junit.Assert.assertEquals(0 to 1, heldCounts(-2, 1))
-}
