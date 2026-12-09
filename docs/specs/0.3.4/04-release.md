@@ -7,8 +7,8 @@ Read [00-overview.md](00-overview.md). Starts only when items 01, 02 and 03 are 
 - [ ] A signed release APK built from that commit, installed with `adb -s emulator-5554 install -r` over the signed 0.3.3 release, with tasks, sessions,
       template choice, Split stacks, Bold preset and cities intact.
 - [ ] The smoke test in section 5 passes on emulator-5554 (ticking in each template; the menu in dock and screensaver; exit; undo focus; edit widgets).
-- [ ] `docs/A55_TEST_CHECKLIST.md` has a "0.3.4" section (section 6) and its stale touch/double-tap items are rewritten (listed in 02, section 3, Docs).
-- [ ] `docs/UPGRADE_CHECK.md` gets a "0.3.3 to 0.3.4 (signed release builds)" table.
+- [ ] `docs/engineering/A55_TEST_CHECKLIST.md` has a "0.3.4" section (section 6) and its stale touch/double-tap items are rewritten (listed in 02, section 3, Docs).
+- [ ] `docs/engineering/UPGRADE_CHECK.md` gets a "0.3.3 to 0.3.4 (signed release builds)" table.
 - [ ] Release notes written (section 7).
 - [ ] One commit for the release, message ending `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
@@ -21,14 +21,14 @@ Read [00-overview.md](00-overview.md). Starts only when items 01, 02 and 03 are 
   (`app/build.gradle.kts:47-48`) and still builds.
 - Release build: `isMinifyEnabled = true`, `isShrinkResources = true` (R8; the Sentry plugin uploads the mapping when `auth.token`, `org` and `project` are set).
 - `*.apk` is gitignored; earlier releases were kept at the repo root as `AuraDock-<version>.apk` (0.3.1 and 0.3.2 are there; 0.3.3's is not).
-- `docs/RELEASE_NOTES.md` **does not exist**. Release descriptions so far live in the release commit messages.
-- Upgrade method: `docs/UPGRADE_CHECK.md` (install the old build, make data, `install -r` the new one, compare).
+- `docs/release/RELEASE_NOTES.md` **does not exist**. Release descriptions so far live in the release commit messages.
+- Upgrade method: `docs/engineering/UPGRADE_CHECK.md` (install the old build, make data, `install -r` the new one, compare).
 
 ## 3. Files to touch
 - `app/build.gradle.kts`: the two version lines only.
-- `docs/A55_TEST_CHECKLIST.md`: new section (section 6 below).
-- `docs/UPGRADE_CHECK.md`: new table.
-- `docs/RELEASE_NOTES.md`: new file (Q1).
+- `docs/engineering/A55_TEST_CHECKLIST.md`: new section (section 6 below).
+- `docs/engineering/UPGRADE_CHECK.md`: new table.
+- `docs/release/RELEASE_NOTES.md`: new file (Q1).
 
 ## 4. Who writes what
 All **Sonnet** (build, install, run the script, write docs). The Opus engineer from item 02 must be available to read the dream and menu screenshots/logs
@@ -114,7 +114,7 @@ Back `$E shell input keyevent KEYCODE_BACK`; screenshot `$E exec-out screencap -
 
 Reset afterwards: `$E shell dumpsys battery reset`; `$E emu sensor set acceleration 0:9.81:0`.
 
-## 6. New `docs/A55_TEST_CHECKLIST.md` entries
+## 6. New `docs/engineering/A55_TEST_CHECKLIST.md` entries
 Add after "Battery checks (0.3.1)":
 
 ```markdown
@@ -143,7 +143,7 @@ Also rewrite the old items as listed in `02-long-press-menu.md` section 3, Docs 
 to close the dock" becomes "Exit dock in the menu (long press)", and "Long press to edit" becomes "Edit widgets in the menu".
 
 ## 7. Release notes
-`docs/RELEASE_NOTES.md` does not exist (Q1). Recommended new file, newest first:
+`docs/release/RELEASE_NOTES.md` does not exist (Q1). Recommended new file, newest first:
 
 ```markdown
 # Release notes
@@ -168,7 +168,7 @@ to close the dock" becomes "Exit dock in the menu (long press)", and "Long press
 No new unit tests in this item. Run `./gradlew testDebugUnitTest lintDebug assembleDebug` (what CI runs) and `assembleRelease`; all green.
 
 ## 10. What must not change
-Signing config, ProGuard rules, Sentry/PostHog wiring, the database version (no schema change in 0.3.4; if one appeared, stop: it needs a migration test per `docs/TESTING.md`).
+Signing config, ProGuard rules, Sentry/PostHog wiring, the database version (no schema change in 0.3.4; if one appeared, stop: it needs a migration test per `docs/engineering/TESTING.md`).
 
 ## 11. Evidence to bring back
 - `versionName`/`versionCode` lines before (0.3.3/13) and after (0.3.4/14) from `dumpsys package`.
@@ -178,7 +178,7 @@ Signing config, ProGuard rules, Sentry/PostHog wiring, the database version (no 
 - The test and lint summary lines.
 
 ## 12. Open questions (with recommendations)
-- **Q1. Release notes file.** `docs/RELEASE_NOTES.md` does not exist. *Recommendation:* create it with 0.3.4 only (do not back-fill older versions in this
+- **Q1. Release notes file.** `docs/release/RELEASE_NOTES.md` does not exist. *Recommendation:* create it with 0.3.4 only (do not back-fill older versions in this
   commit); link it from `README.md` if the owner wants.
 - **Q2. 0.3.3 baseline.** No `AuraDock-0.3.3.apk` is kept in the repo root. *Recommendation:* if the emulator already has the signed 0.3.3 (the 0.3.3 commit says it
   was installed there), use it; otherwise build `b7d1ef2` as above.

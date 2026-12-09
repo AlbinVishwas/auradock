@@ -85,7 +85,7 @@ A Home, nav and Dock now sheet; B Templates; C Focus and rituals flag; D Tasks; 
 - **Empty states:** all through `EmptyState` (events, tasks, VIPs, calendar not allowed, albums, app search, app widgets).
 - **Floating nav:** opaque, with the page fading out behind it. Sheets are opaque too.
 - **Fixed during checks:** the first version of the widget sheet loaded every app widget preview at once and crashed on the emulator (binder buffer full); the list is lazy again.
-- `docs/V1_SPEC.md`: one line, tasks can have a date and time since 0.4.4.
+- `docs/product/V1_SPEC.md`: one line, tasks can have a date and time since 0.4.4.
 - Proof: `./gradlew testDebugUnitTest assembleDebug` passed (new `WeatherUpdatedLineTest`, updated `FocusWordingTest`).
 - Screenshots in `ui/after/` (each also `-font13`): `settings`, `settings-dock`, `settings-focus`, `settings-notifications`, `settings-photos`, `settings-about` (some also `-scrolled`), `setup`, `app-picker`, `app-picker-picked`, `vip-picker` (test names, removed after), `vip-confirm`, `album-sheet`, `widget-add-sheet`, `home-no-calendar`, `focus`.
 - Not done: rename and delete album sheets not captured (same component as New album, and Delete was not tapped); the screensaver test and debug pages are unchanged; "Turn on", "Put back" and adding a person were not tapped. Content scrolled up under the status bar still overlaps it (all screens): for the audit.

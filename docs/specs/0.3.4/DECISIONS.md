@@ -38,7 +38,7 @@ Order of work: 03, then 01, then 02, then 04. Items 01 and 02 never run at the s
   `template_interest` and never for `template_changed`. The existing test that pins the template codes keeps passing unchanged.
 
 ## 04 Release
-- **Q1:** create `docs/RELEASE_NOTES.md` with 0.3.4 only. No README link.
+- **Q1:** create `docs/release/RELEASE_NOTES.md` with 0.3.4 only. No README link.
 - **Q2:** the emulator already has the signed 0.3.3 (13); use it as the baseline.
 - **Q3:** try the Somnambulator route first, then Settings "Start now".
 - The smoke test also checks the `flush sent, events=N` line in logcat after leaving the dock.

@@ -45,7 +45,7 @@ val MonaSansFamily = FontFamily(Weights.map { weightOf(R.font.mona_sans_variable
 val InterFamily = FontFamily(Weights.map { weightOf(R.font.inter_variable, it) })
 
 /**
- * The type scale. Screens pick a style from here and never set a font, size or weight themselves (see docs/DESIGN.md).
+ * The type scale. Screens pick a style from here and never set a font, size or weight themselves (see docs/design/DESIGN.md).
  * Display styles use Host Grotesk (Nunito only on the Bold clock); UI styles use Inter.
  */
 object AuraDockTypography {

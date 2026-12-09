@@ -137,7 +137,7 @@
 - The anonymous `template_changed` event has a new property, `source`: `dock_swipe` or `gallery`. Sent only when "Share usage analytics" is on.
 
 **For release:**
-- Play prep: see `docs/PLAY_DECLARATIONS.md`, `docs/store/DATA_SAFETY.md` and `docs/store/LISTING.md` for the declarations, data safety answers and listing text.
+- Play prep: see `docs/privacy/PLAY_DECLARATIONS.md`, `docs/store/DATA_SAFETY.md` and `docs/store/LISTING.md` for the declarations, data safety answers and listing text.
 - The VIP card is titled "People whose calls ring through" (renamed for Play prep, 0.3.5).
 - In the screensaver, Android may take vertical swipes for its own use, so swiping faces may not work there. Page swipes and long press do.
 

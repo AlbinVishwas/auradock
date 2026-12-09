@@ -13,7 +13,7 @@ docs/design/handoff/
 A handoff is a **reference to look at**. It is not code to copy into the app. The app is Jetpack Compose: there is no WebView and
 there will not be one.
 
-To implement a handoff, follow [`../../DESIGN.md`](../../DESIGN.md), section "Implementing a design: the steps". In short:
+To implement a handoff, follow [`../DESIGN.md`](../DESIGN.md), section "Implementing a design: the steps". In short:
 
 1. Open the HTML in a browser and read `NOTES.md`.
 2. Map every colour, font, size, spacing and animation to a token in `ui/theme/`. If one has no token, ask the owner.

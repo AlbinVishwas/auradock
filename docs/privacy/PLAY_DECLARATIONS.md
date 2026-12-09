@@ -232,7 +232,7 @@ channel (`dock_watcher`).
 
 ## Data safety form (not a permission, but linked)
 
-Permissions in this app touch these Data safety areas. Check each against what `docs/PRIVACY.md` says.
+Permissions in this app touch these Data safety areas. Check each against what `docs/privacy/PRIVACY.md` says.
 
 - Approximate location: sent to Open-Meteo (rounded to 2 decimals) and to Android's geocoder. Whether this counts as
   "collected" or "shared" for Play: to check in Console.

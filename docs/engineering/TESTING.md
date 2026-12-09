@@ -29,7 +29,7 @@ The first Robolectric run downloads the Android jar it simulates (a few hundred 
   @Config(application = Application::class, sdk = [35])
   class SomethingTest { /* ApplicationProvider.getApplicationContext<Application>() */ }
   ```
-- Nothing runs on a device in CI. Behaviour on the real phone is in `docs/A55_TEST_CHECKLIST.md`.
+- Nothing runs on a device in CI. Behaviour on the real phone is in `docs/engineering/A55_TEST_CHECKLIST.md`.
 
 ## Database schemas and migrations
 Room writes every database version as JSON into **`app/schemas/<database class>/<version>.json`** (`exportSchema = true`, `room.schemaLocation` in `app/build.gradle.kts`).

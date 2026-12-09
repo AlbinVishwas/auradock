@@ -1,4 +1,4 @@
-> The look is defined by [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md); the tokens below implement it.
+> The look is defined by [design/STYLE_GUIDE.md](STYLE_GUIDE.md); the tokens below implement it.
 
 # AuraDock design system and how to implement a design
 
@@ -27,7 +27,7 @@ Handoffs live in `docs/design/handoff/` (see its README).
 | Motion | `ui/theme/Motion.kt`: `AuraDockMotion` (durations, easing, springs) |
 | Theme entry point | `ui/theme/AuraDockTheme.kt` (wires the tokens into Material) |
 | Fonts | `res/font/*_variable.ttf` (Fredoka, Host Grotesk, Mona Sans, Inter, Oswald; SIL Open Font License, texts in `docs/licenses/`) |
-| App icon | `docs/design/icon/blue/` (1024 sources; the old coral set is in `icon/coral/`); Android versions in `res/mipmap-*/ic_launcher*.webp`, `mipmap-anydpi-v26/`, `drawable-nodpi/ic_splash_icon.webp`, `drawable/ic_stat_auradock.xml`. See "App icon" in [design/STYLE_GUIDE.md](design/STYLE_GUIDE.md) |
+| App icon | `docs/design/icon/blue/` (1024 sources; the old coral set is in `icon/coral/`); Android versions in `res/mipmap-*/ic_launcher*.webp`, `mipmap-anydpi-v26/`, `drawable-nodpi/ic_splash_icon.webp`, `drawable/ic_stat_auradock.xml`. See "App icon" in [design/STYLE_GUIDE.md](STYLE_GUIDE.md) |
 | Older logo | `docs/brand/` (the previous mark, SVG and PNGs; kept for history, not used by the app) |
 
 ## Tokens
@@ -100,7 +100,7 @@ The dock moves between pages and faces, and edits in place. The model:
   colours are `AuraDockColors.Analog*` and `Solar*`, their type `Digital*`, `AnalogNumeral`, `SolarTime` and `FloatAlarm`, and their motion
   `AnalogStep` (200 ms) and `SolarFadeIn` (600 ms).
 
-All motion tokens live in `ui/theme/Motion.kt`, in the "StandBy motion" block. [design/MOTION_STUDY.md](design/MOTION_STUDY.md) is the source for
+All motion tokens live in `ui/theme/Motion.kt`, in the "StandBy motion" block. [design/MOTION_STUDY.md](MOTION_STUDY.md) is the source for
 the values. Swipes share one commit rule in `motion/SwipeCommit.kt`: a release past 30% of a page, or a flick of at least 600 dp/s, switches,
 and a flick wins over distance. Settles use `pageSpring()` (no bounce), started with the release velocity.
 

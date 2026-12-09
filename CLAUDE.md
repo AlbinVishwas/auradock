@@ -2,12 +2,12 @@
 - Install and test on the emulator only; never install on a physical device (target adb with `-s emulator-5554`).
 
 ## V1 scope
-The locked V1 spec is in [docs/V1_SPEC.md](docs/V1_SPEC.md). Read it before starting feature work.
+The locked V1 spec is in [docs/product/V1_SPEC.md](docs/product/V1_SPEC.md). Read it before starting feature work.
 Anything under its "Out of V1" heading (AI layouts, recurring tasks, Quick Settings tile) is not to be built or extended in V1.
 `docs/specs/STANDBY_BUILDS.md` is the current build plan; it moved voice (assistant hand-off only), other apps' widgets and the Play Store release into scope.
 
 ## Implementing designs
-Any work that changes how a screen looks (including a Claude Design handoff) follows [docs/DESIGN.md](docs/DESIGN.md). In short:
+Any work that changes how a screen looks (including a Claude Design handoff) follows [docs/design/DESIGN.md](docs/design/DESIGN.md). In short:
 - A handoff in `docs/design/handoff/` is an HTML **reference**, not code to copy. Implement it in Jetpack Compose with the tokens in
   `ui/theme/` (`Color.kt`, `Type.kt`, `Dimens.kt`, `Motion.kt`). Never add a WebView or HTML to the app.
 - No colour, font, size, spacing or duration literals outside `ui/theme/`. If a design needs one that has no token, or conflicts with
@@ -39,7 +39,7 @@ Crash, ANR and performance reporting (Sentry Android SDK, plugin for R8 mapping 
   without the file the build works with analytics off. Debug builds send nothing unless `adb ... --es cmd analytics_on` was sent to the debug receiver
   (then to the dev project, with `$environment=dev`). The "Share usage analytics" switch in Settings calls `PostHog.optOut()` when turned off.
 - Every event goes through `AnalyticsScrubber`, an allow-list. **Properties are only enums, counts and duration buckets, never anything the user typed or received.**
-  A new event or property must be added to the scrubber's lists and its test. Full event list: `docs/ANALYTICS.md`.
+  A new event or property must be added to the scrubber's lists and its test. Full event list: `docs/privacy/ANALYTICS.md`.
 - Feature flags (`analytics/FeatureFlags.kt`) all default ON when they cannot be read, so the app works offline. A flag set to `false` in PostHog turns the feature off:
 
   | Flag | Turns off |

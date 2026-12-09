@@ -73,23 +73,23 @@ Search: `git grep -n -I -i -E` over all tracked files (build/ and .gradle/ exclu
 | app/src/test/java/com/auradock/dock/UndoFocusRulesTest.kt | 6 | class UndoFocusRulesTest { | test |
 | app/src/test/java/com/auradock/dock/UndoFocusRulesTest.kt | 7 | @Test fun `the first touch with Focus on shows Undo focus`() { | test |
 
-## Docs (including docs/A55_TEST_CHECKLIST.md)
+## Docs (including docs/engineering/A55_TEST_CHECKLIST.md)
 
 11 matches.
 
 | File | Line | Matching line | Label |
 |---|---|---|---|
-| docs/A55_TEST_CHECKLIST.md | 81 | - [ ] **Bumping or picking up while docked does not close the dock.** | unrelated match |
-| docs/A55_TEST_CHECKLIST.md | 119 | - [ ] **Touch and Back close the dock.** | doc |
-| docs/A55_TEST_CHECKLIST.md | 343 | - [ ] **Already docked.** With the dock or the screensaver showing, no pill. Close the dock by touch while on the stand: | doc |
-| docs/A55_TEST_CHECKLIST.md | 366 | - [ ] **Summary appears on a real undock.** Dock for at least two minutes, then touch the screen to close the dock (try it after "Dock now", | doc |
-| docs/A55_TEST_CHECKLIST.md | 379 | "0 tasks done". A task ticked while the app is open during a session counts: close the dock, tick a task within three seconds and | unrelated match |
-| docs/A55_TEST_CHECKLIST.md | 455 | - [ ] **Undo focus.** Dock (Focus on, Do Not Disturb access allowed). Touch the screen once. Pass: a small "Undo focus" pill fades in at the top for 4 seconds | doc |
-| docs/A55_TEST_CHECKLIST.md | 457 | stays open. (Changed in 0.3.0: a single tap never closes the dock, with Focus on or off; double tap closes it. See the World and Split section.) | doc |
-| docs/A55_TEST_CHECKLIST.md | 473 | - [ ] **Touch rules, app and screensaver.** Dock (Focus on). One tap: only "Undo focus" shows (nothing else, never closes). Double tap: the dock closes. Do t... | doc |
-| docs/A55_TEST_CHECKLIST.md | 474 | with the screensaver running on the stand (touch is now on in the dream). With Focus off a single tap does nothing, a double tap still leaves. | doc |
-| docs/A55_TEST_CHECKLIST.md | 477 | swipe starting on the left must never move the right. No accidental double-tap exit while swiping. | doc |
-| docs/ANALYTICS.md | 38 | \| `focus_undone` \| none \| "Undo focus" used on the dock \| | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 81 | - [ ] **Bumping or picking up while docked does not close the dock.** | unrelated match |
+| docs/engineering/A55_TEST_CHECKLIST.md | 119 | - [ ] **Touch and Back close the dock.** | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 343 | - [ ] **Already docked.** With the dock or the screensaver showing, no pill. Close the dock by touch while on the stand: | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 366 | - [ ] **Summary appears on a real undock.** Dock for at least two minutes, then touch the screen to close the dock (try it after "Dock now", | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 379 | "0 tasks done". A task ticked while the app is open during a session counts: close the dock, tick a task within three seconds and | unrelated match |
+| docs/engineering/A55_TEST_CHECKLIST.md | 455 | - [ ] **Undo focus.** Dock (Focus on, Do Not Disturb access allowed). Touch the screen once. Pass: a small "Undo focus" pill fades in at the top for 4 seconds | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 457 | stays open. (Changed in 0.3.0: a single tap never closes the dock, with Focus on or off; double tap closes it. See the World and Split section.) | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 473 | - [ ] **Touch rules, app and screensaver.** Dock (Focus on). One tap: only "Undo focus" shows (nothing else, never closes). Double tap: the dock closes. Do t... | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 474 | with the screensaver running on the stand (touch is now on in the dream). With Focus off a single tap does nothing, a double tap still leaves. | doc |
+| docs/engineering/A55_TEST_CHECKLIST.md | 477 | swipe starting on the left must never move the right. No accidental double-tap exit while swiping. | doc |
+| docs/privacy/ANALYTICS.md | 38 | \| `focus_undone` \| none \| "Undo focus" used on the dock \| | doc |
 
 ## Other
 
@@ -102,6 +102,6 @@ No matches.
 - App code: 47
 - User-facing strings and onboarding text: 1
 - Tests: 2
-- Docs (including docs/A55_TEST_CHECKLIST.md): 11
+- Docs (including docs/engineering/A55_TEST_CHECKLIST.md): 11
 - Other: 0
 - Total: 61

@@ -149,7 +149,7 @@ sentry {
     telemetry.set(false)
 }
 
-// Room writes the database schemas here (one JSON per version). They are committed, and migration tests read them (see docs/TESTING.md).
+// Room writes the database schemas here (one JSON per version). They are committed, and migration tests read them (see docs/engineering/TESTING.md).
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }

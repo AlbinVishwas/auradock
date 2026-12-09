@@ -11,7 +11,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** How things move. Screens use these and never write a duration or spring themselves (see docs/DESIGN.md). */
+/** How things move. Screens use these and never write a duration or spring themselves (see docs/design/DESIGN.md). */
 object AuraDockMotion {
     // Durations, milliseconds.
     const val Press = 110

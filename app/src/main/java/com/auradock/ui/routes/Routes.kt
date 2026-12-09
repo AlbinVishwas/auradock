@@ -40,7 +40,7 @@ import com.auradock.weather.usableAt
  *
  * A route collects the ViewModel's flows, folds them into the screen's UiState, and maps each screen action onto a ViewModel
  * call. It holds no layout and no logic of its own. The screens themselves (DashboardScreen, FocusSettingsScreen, ...) are
- * stateless, so a redesign only ever touches those, never this file. See docs/DESIGN.md.
+ * stateless, so a redesign only ever touches those, never this file. See docs/design/DESIGN.md.
  */
 
 /** Things only the Activity can do (open a system settings page), and what it knows about the system. */

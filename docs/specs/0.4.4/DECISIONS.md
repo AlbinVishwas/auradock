@@ -99,7 +99,7 @@
 - Built: chips "Today / Tomorrow / Pick a date" (Material's calendar in the app's colours, today or later). The strip scrolls, from two days back to two weeks ahead or the last dated task. + starts on the day being viewed (a past day means today); saving shows that day.
 - A past day lists the tasks that belonged to it, so a carried-over one shows there and under today. Finished ones are still removed the next day, including one ticked ahead of its day.
 - Older tasks without a day count under their due day, or the day they were made. Editing one keeps that day unless a chip is picked.
-- `docs/V1_SPEC.md` still says today only; not edited.
+- `docs/product/V1_SPEC.md` still says today only; not edited.
 
 ## Albin, 7 December: after all screens are built
 - Setup and permissions: the permission cards must be glass like the rest of the app (`PermissionCard` is still a solid `SurfaceRaised` box). Group F.

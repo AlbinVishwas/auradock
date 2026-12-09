@@ -2,7 +2,7 @@
 
 Draft for the Play Console form. Built from the code, not from the docs. Anything marked **to check in Console** is a judgement call or depends on a setting I cannot see from the repo. I did not verify Play's rules against the live Console wording.
 
-Read: `monitoring/`, `analytics/`, `weather/`, `PrivacyPolicy.kt`, `AndroidManifest.xml`, `res/xml/network_security_config.xml`, `docs/PRIVACY.md`, `docs/ANALYTICS.md`, and the live policy at https://albinvishwas.github.io/auradock/privacy/ (fetched 2026-12-04, HTTP 200, version 1.1, effective 12 November 2026).
+Read: `monitoring/`, `analytics/`, `weather/`, `PrivacyPolicy.kt`, `AndroidManifest.xml`, `res/xml/network_security_config.xml`, `docs/privacy/PRIVACY.md`, `docs/privacy/ANALYTICS.md`, and the live policy at https://albinvishwas.github.io/auradock/privacy/ (fetched 2026-12-04, HTTP 200, version 1.1, effective 12 November 2026).
 
 ## Every network call in the app
 
@@ -14,7 +14,7 @@ Read: `monitoring/`, `analytics/`, `weather/`, `PrivacyPolicy.kt`, `AndroidManif
 | 4 | City name, and the place name of a photo | Android `Geocoder` (system service, not an AuraDock request; on most phones Google handles it) | `weather/CityLookup.kt`, `dock/photos/PhotosPage.kt` |
 | 5 | Privacy policy page | Opens in the user's browser | `PrivacyPolicy.kt` |
 
-No other `http(s)://`, `HttpURLConnection`, OkHttp or `URL(` use in `app/src/main`. No update check, no ads SDK, no Firebase, no Play services. `INTERNET` and `ACCESS_NETWORK_STATE` are the only network permissions. No `AD_ID` permission in the manifest. The merged release manifest of 0.4.0 (17) has 14 permissions, the same as 0.3.5; the full list is in `docs/PLAY_DECLARATIONS.md`.
+No other `http(s)://`, `HttpURLConnection`, OkHttp or `URL(` use in `app/src/main`. No update check, no ads SDK, no Firebase, no Play services. `INTERNET` and `ACCESS_NETWORK_STATE` are the only network permissions. No `AD_ID` permission in the manifest. The merged release manifest of 0.4.0 (17) has 14 permissions, the same as 0.3.5; the full list is in `docs/privacy/PLAY_DECLARATIONS.md`.
 
 All traffic is HTTPS only: `usesCleartextTraffic="false"` and `network_security_config.xml` sets `cleartextTrafficPermitted="false"` for the whole app. Even if a PostHog host were set to `http://`, Android would block it.
 
@@ -33,7 +33,7 @@ Checked against the code on 9 December 2026. None of these adds a network call b
 | Live activities, timer, smart widgets | Local state only. The timer's end is an alarm on the same path as task reminders (exact when the user allowed it, otherwise inexact; no foreground service). When it ends it plays the alarm sound. | No. | None. |
 | Next alarm on the Digital face | The clock app's next alarm time, read with `AlarmManager.getNextAlarmClock()`. No permission. | No. | None. |
 
-The privacy policy (`docs/PRIVACY.md` and `site/privacy/index.html`) is at version 1.2 with these rows. The live page at the URL above still shows 1.1 until the site is redeployed.
+The privacy policy (`docs/privacy/PRIVACY.md` and `site/privacy/index.html`) is at version 1.2 with these rows. The live page at the URL above still shows 1.1 until the site is redeployed.
 
 ## Summary table
 
@@ -65,7 +65,7 @@ Play types: Crash logs; Diagnostics; Other app performance data. Purpose: Analyt
 
 ## PostHog (usage analytics, flags, surveys)
 
-Code: `Analytics.kt`, `AnalyticsScrubber.kt`, `AnalyticsEvents.kt`, `FeatureFlags.kt`, `SurveyBridge.kt`, `docs/ANALYTICS.md`.
+Code: `Analytics.kt`, `AnalyticsScrubber.kt`, `AnalyticsEvents.kt`, `FeatureFlags.kt`, `SurveyBridge.kt`, `docs/privacy/ANALYTICS.md`.
 
 - Config: `personProfiles = NEVER`, session replay off, exception autocapture off, screen-view capture off, deep-link capture off, `sendFeatureFlagEvent = false`. App lifecycle events on (Application Installed, Updated, Opened, Backgrounded). Flush every 20 events or 60 s, and when the app goes to the background.
 - Distinct ID: not set by the app, so the PostHog SDK uses its own random anonymous ID. No user ID, email or name is ever passed (`identify` is not called).
@@ -106,7 +106,7 @@ Play asks whether users can request deletion. As built:
 
 ## Mismatches
 
-Between code, `docs/PRIVACY.md` and the live policy. The live policy and `PRIVACY.md` are word-for-word the same (version 1.1, 12 November 2026), so every item below applies to both unless stated.
+Between code, `docs/privacy/PRIVACY.md` and the live policy. The live policy and `PRIVACY.md` are word-for-word the same (version 1.1, 12 November 2026), so every item below applies to both unless stated.
 
 1. **Fixed in policy 1.3 (9 December 2026): survey answers are now mentioned.** Code sends free text the user types to PostHog (`SurveyBridge.send`). The policy says PostHog gets "anonymous events ... made of codes, counts and length buckets", and "AuraDock sends nothing else". The "What we never collect" list does not say a survey answer can contain anything. Needs a sentence.
 2. **Fixed in policy 1.3: PostHog feature-flag and survey fetches are now mentioned.** The policy lists events only. The app also sends a flag request (anonymous ID plus SDK device properties) and downloads surveys.
@@ -137,4 +137,4 @@ Does the app collect or share user data: Yes.
 
 Not collected: name, email, user IDs (account), address, phone number, race, political or religious beliefs, sexual orientation, financial info, health, messages (SMS, emails, other in-app messages), photos, videos, audio, files, calendar, contacts, web browsing, installed apps, precise location (**to check in Console** for the photo-places Geocoder call), advertising ID. The app reads calendar, contacts, notifications (including call and arrival details), photos the user picks, and the list of apps and widgets on the phone, but none of it leaves the phone (checked in `Scrubber.kt` and `AnalyticsScrubber.kt`). The photo position and the weather position go to the OS or Open-Meteo as described above.
 
-Security practices: data encrypted in transit: Yes (HTTPS only, cleartext blocked app-wide). Users can request deletion: see "Deletion". Independent security review: not claimed here (there is `docs/SECURITY_REVIEW.md`; **to check in Console** whether it qualifies).
+Security practices: data encrypted in transit: Yes (HTTPS only, cleartext blocked app-wide). Users can request deletion: see "Deletion". Independent security review: not claimed here (there is `docs/privacy/SECURITY_REVIEW.md`; **to check in Console** whether it qualifies).

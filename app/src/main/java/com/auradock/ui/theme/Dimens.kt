@@ -3,7 +3,7 @@ package com.auradock.ui.theme
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Space between and around things. Nothing outside the theme writes a `.dp` literal for spacing (see docs/DESIGN.md). */
+/** Space between and around things. Nothing outside the theme writes a `.dp` literal for spacing (see docs/design/DESIGN.md). */
 object AuraDockSpacing {
     val hairline: Dp = 1.dp
     val xxs: Dp = 2.dp

@@ -13,7 +13,7 @@ import com.auradock.sessions.SessionCheckpointEntity
 /**
  * `auradock_local.db`: what happened on this phone. Never backed up and never moved to another phone: focus sessions, the open
  * session's checkpoint, the morning intention and the local event log. (The Do Not Disturb and VIP restore state and the weather
- * cache are also local-only; they stay in their own no-backup preference files, see docs/SECURITY_REVIEW.md.)
+ * cache are also local-only; they stay in their own no-backup preference files, see docs/privacy/SECURITY_REVIEW.md.)
  */
 @Database(
     entities = [FocusSessionEntity::class, SessionCheckpointEntity::class, IntentionEntity::class, AppEventEntity::class],

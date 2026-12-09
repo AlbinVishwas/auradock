@@ -19,8 +19,8 @@
 IP discard and retention periods are dashboard settings and cannot be confirmed from code.
 
 ## Documents that do not match (listed, not edited)
-- `docs/PLAY_DECLARATIONS.md` (about lines 37-38) says photo places are not rounded; they are since 0.4.1. Its header is still 0.4.0 (17).
-- `docs/PRIVACY.md` and `site/privacy/index.html`: the Geocoder row does not say a photo's location is rounded; survey answers and feature-flag and survey fetches are not mentioned.
+- `docs/privacy/PLAY_DECLARATIONS.md` (about lines 37-38) says photo places are not rounded; they are since 0.4.1. Its header is still 0.4.0 (17).
+- `docs/privacy/PRIVACY.md` and `site/privacy/index.html`: the Geocoder row does not say a photo's location is rounded; survey answers and feature-flag and survey fetches are not mentioned.
 - All three and `docs/store/DATA_SAFETY.md` say "Show photo places"; the switch is now "Show locations". The policy and declarations say "ring through"; the switch is "Let calls ring through".
 - `docs/store/DATA_SAFETY.md`: header says 0.4.0 (17) and 14 permissions (now 11); the timer row says no alarm permission (stale since 0.4.2). Its own "Mismatches" list is still open.
 
@@ -37,6 +37,6 @@ IP discard and retention periods are dashboard settings and cannot be confirmed 
 - The arrival capsule has no pill any more. A small glow in the face's colour (88 dp tall, 34% at the bottom edge) burns up from the bottom edge; on it sit the app's own icon, the sender, the message (or the app's name) and the time, in Nunito (the Bold clock's face). The counts caption ("{n} silenced · {n} allowed") was removed from the dock; the undock summary card and the Focus screen still show the counts. Screenshot: `ui/dock_notification_burn.png`.
 - "The app's hero font" was read as the Bold clock's Nunito. Say so if another face was meant.
 - The glow shows only with the arrival (4 s), not all the time, so no pixel stays lit.
-- Privacy policy is now version 1.3 (9 December 2026) in `docs/PRIVACY.md` and `site/privacy/index.html`. Fixed: photo location rounding, survey answers, feature-flag and survey downloads, session counts, wider device details, "no tracking SDKs" wording, switch names. Declarations and Data safety updated to 0.4.9 (26). Not fixable from code and still open: IP discard and retention settings in Sentry and PostHog, deletion answer, opt-in-first question.
+- Privacy policy is now version 1.3 (9 December 2026) in `docs/privacy/PRIVACY.md` and `site/privacy/index.html`. Fixed: photo location rounding, survey answers, feature-flag and survey downloads, session counts, wider device details, "no tracking SDKs" wording, switch names. Declarations and Data safety updated to 0.4.9 (26). Not fixable from code and still open: IP discard and retention settings in Sentry and PostHog, deletion answer, opt-in-first question.
 - The counts caption was removed from the dock at the owner's request (undock card and Focus screen keep the counts). The capsule sits back at the bottom edge.
 - The Bold clock is larger: it may fill 93% of the safe width and height (was 90% and 80%), and Bold's safe margins are 12 dp at the sides and 10 dp above and below (were 40 and 24). Screenshot: `ui/dock_bold_large.png`. The burn-in drift is on top of the margins.

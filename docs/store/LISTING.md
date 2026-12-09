@@ -61,13 +61,13 @@ AuraDock runs on Android 8.0 or newer.
 ## Notes
 
 - World template: listed in the DockTemplate enum (`app/src/main/java/com/auradock/dock/DockTemplate.kt`). It can be switched off remotely by the `world_template` flag (`app/src/main/java/com/auradock/analytics/FeatureFlags.kt`), so it may not show for everyone. The V1 spec lists only four templates, but the code has seven. The listing follows the code.
-- Split and its Tasks widget: confirmed by DockTemplate.kt and `docs/RELEASE_NOTES.md` (0.3.4). The move between the widgets page and the clock (swipe sideways) and the face swipe (up and down) are from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 1), not yet checked on a phone.
+- Split and its Tasks widget: confirmed by DockTemplate.kt and `docs/release/RELEASE_NOTES.md` (0.3.4). The move between the widgets page and the clock (swipe sideways) and the face swipe (up and down) are from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 1), not yet checked on a phone.
 - Minute roll on Bold: from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 4), not yet checked on a phone.
-- Edit mode contents (Exit dock, Undo focus, Edit widgets, colour dots): from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 3). The 0.3.4 menu list in `docs/RELEASE_NOTES.md` is the old one.
+- Edit mode contents (Exit dock, Undo focus, Edit widgets, colour dots): from `docs/specs/0.3.6/REDESIGN_PLAN.md` (section 3). The 0.3.4 menu list in `docs/release/RELEASE_NOTES.md` is the old one.
 - Morning intention: confirmed in `app/src/main/java/com/auradock/intention/` (IntentionRules.kt, IntentionRepository.kt, TaskCard.kt). It is not in the V1 spec. The "asks each morning" wording reflects the dock's daily offer, with the day starting at 4 am. The exact prompt timing was not checked.
 - Focus session summary: the dashboard card is `app/src/main/java/com/auradock/ui/screens/dashboard/UndockSummaryCard.kt`. Its exact contents were not checked, so the listing says only "a short summary".
 - Screensaver: confirmed by the `DockDreamService` entry in `app/src/main/AndroidManifest.xml`.
-- Privacy statements (Sentry, PostHog, Open-Meteo, no ads, permissions): taken from `docs/PRIVACY.md`. The settings labels "Share crash reports" and "Share usage analytics" come from the project CLAUDE.md, not from the code.
+- Privacy statements (Sentry, PostHog, Open-Meteo, no ads, permissions): taken from `docs/privacy/PRIVACY.md`. The settings labels "Share crash reports" and "Share usage analytics" come from the project CLAUDE.md, not from the code.
 - Android 8.0 minimum: from `README.md`.
 - Not mentioned on purpose: GitHub and Claude usage (Coming soon), AI layouts, sync, accounts, recurring tasks. Voice is mentioned only as opening the phone's assistant.
 - Smart Rotate example, photo drift, the alarm on Digital, the 11 colours and the night settings follow STANDBY_BUILDS.md; checked on the emulator except night mode and app widgets (A55 only).

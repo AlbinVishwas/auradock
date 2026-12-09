@@ -13,8 +13,17 @@ chose to hear about, with Do Not Disturb on while it is docked. Kotlin, Jetpack 
 It builds with no secrets: without `keystore.properties` the release is unsigned, and without the files in `~/.auradock-signing/` (Sentry, PostHog) crash
 reporting and analytics are simply off. Nothing from that folder is ever committed.
 
+## Layout
+```
+app/        the Android app (Kotlin, Compose, Hilt, Room)
+docs/       documentation, grouped by topic: see docs/README.md
+site/       the landing page and privacy policy published with GitHub Pages
+.github/    CI and Pages workflows
+```
+
 ## More
-- [docs/V1_SPEC.md](docs/V1_SPEC.md): what V1 is, and what it is not
-- [docs/TESTING.md](docs/TESTING.md): running tests, database schemas, the migration-test rule
-- [docs/ANALYTICS.md](docs/ANALYTICS.md): every analytics event (anonymous counts only, never anything you write or receive)
-- [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md): what was checked in the release build
+- [docs/product/V1_SPEC.md](docs/product/V1_SPEC.md): what V1 is, and what it is not
+- [docs/README.md](docs/README.md): where everything else is
+- [docs/engineering/TESTING.md](docs/engineering/TESTING.md): running tests, database schemas, the migration-test rule
+- [docs/privacy/ANALYTICS.md](docs/privacy/ANALYTICS.md): every analytics event (anonymous counts only, never anything you write or receive)
+- [docs/privacy/SECURITY_REVIEW.md](docs/privacy/SECURITY_REVIEW.md): what was checked in the release build

@@ -1,7 +1,7 @@
 # AuraDock style guide
 
 Source of truth for how the app looks. Transcribed from the style-guide frame of the Claude Design handoff (`docs/design/handoff/claude-design-v1/project/StyleGuide.dc.html`, handoff v1) and, for what that frame does not say, from the screen frames beside it. If the frames and this file ever differ, the frames win; the older `AuraDock-style-guide.pdf` is superseded by them.
-Tokens live in `app/src/main/java/com/auradock/ui/theme/` (see [../DESIGN.md](../DESIGN.md)).
+Tokens live in `app/src/main/java/com/auradock/ui/theme/` (see [DESIGN.md](DESIGN.md)).
 
 *Two quiet colours, one loud. Flat black, big type, nothing extra.*
 

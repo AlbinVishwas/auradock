@@ -90,7 +90,7 @@ There is no transient-message (toast/snackbar) pattern anywhere in the app.
 | `ui/theme/Motion.kt` | 02, 03 |
 | `ui/theme/Dimens.kt` | 01, 02 |
 | `ui/viewmodel/StandbyViewModel.kt` | 02, 03 |
-| `docs/A55_TEST_CHECKLIST.md` | 02, 04 |
+| `docs/engineering/A55_TEST_CHECKLIST.md` | 02, 04 |
 | `app/build.gradle.kts` | 04 (version), and 01/02 only if the Compose test dependency is approved (02 open question Q10) |
 
 ## Rules that bind every implementer
@@ -98,7 +98,7 @@ There is no transient-message (toast/snackbar) pattern anywhere in the app.
   (Some dock files already contain literals, for example `SplitDock.kt:191,200,215`, `SplitWidgetsMore.kt:197-216`; do not add more, do not "fix" them in these commits.)
 - Restyle only stateless `XScreen` composables; ViewModel wiring stays in `ui/routes/Routes.kt`. No logic in `XScreen`. Keep the `@Preview`s (full, empty,
   permission-missing) up to date.
-- No WebView or HTML. Nothing under "Out of V1" in `docs/V1_SPEC.md`.
+- No WebView or HTML. Nothing under "Out of V1" in `docs/product/V1_SPEC.md`.
 - No personal content (task titles etc.) in logs, Sentry or PostHog. New analytics events go through `AnalyticsScrubber`'s allow-list with a test.
 - Install and test only on `emulator-5554` (`adb -s emulator-5554`). Never `./gradlew installDebug` (it installs on every attached device). Never print or commit keys.
 - One commit per item, with unit tests. Commit messages end with: `Co-Authored-By: Claude <noreply@anthropic.com>`

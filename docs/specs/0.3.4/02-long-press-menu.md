@@ -199,8 +199,8 @@ Add `DockMenuThreeActions` (Split, Focus on), `DockMenuExitOnly` (Bold), `DockMe
 (`dockFull.copy(hint = true)`). Remove `DockUndoFocus`.
 
 ### Docs (Sonnet)
-`docs/A55_TEST_CHECKLIST.md`: rewrite the items at lines 119, 343, 366, 405 ("touch to close") to "Exit dock in the menu"; replace 455-457 (Undo focus) and
-473-474 (Touch rules), 477 (double-tap while swiping), 478 (Long press to edit) with the 0.3.4 items in `04-release.md` section 5. `docs/ANALYTICS.md` row
+`docs/engineering/A55_TEST_CHECKLIST.md`: rewrite the items at lines 119, 343, 366, 405 ("touch to close") to "Exit dock in the menu"; replace 455-457 (Undo focus) and
+473-474 (Touch rules), 477 (double-tap while swiping), 478 (Long press to edit) with the 0.3.4 items in `04-release.md` section 5. `docs/privacy/ANALYTICS.md` row
 `focus_undone`: "'Undo focus' in the dock menu (app and screensaver)". Onboarding: no text mentions double tap (see the mentions file); nothing to change.
 
 ## 4. Who writes what
@@ -283,7 +283,7 @@ Delete `app/src/test/java/com/auradock/dock/UndoFocusRulesTest.kt` (3 tests). No
 - A short screen recording (`adb -s emulator-5554 shell screenrecord --time-limit 15 /sdcard/menu.mp4`) of open, 5 s idle dismiss, and Exit.
 - `adb -s emulator-5554 logcat -s DockFocus DockDream` lines for Undo focus from the menu in the app and in the dream (`Focus off, restored ...`) and the dream ending on Exit.
 - `adb -s emulator-5554 shell settings get global zen_mode` before and after Undo focus.
-- Confirmation that the literal check in `docs/DESIGN.md` ("Adding a token") prints nothing for the new files.
+- Confirmation that the literal check in `docs/design/DESIGN.md` ("Adding a token") prints nothing for the new files.
 
 ## 9. Open questions (with recommendations)
 - **Q1. Exit in the dream: `finish()` or `wakeUp()`?** The brief says "finishes the dream"; today's double tap calls `finish()`. `finish()` lets the phone

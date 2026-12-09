@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Every colour AuraDock uses. Nothing outside this file writes a colour literal (see docs/DESIGN.md).
+ * Every colour AuraDock uses. Nothing outside this file writes a colour literal (see docs/design/DESIGN.md).
  *
  * Two layers: the raw palette ([AuraDockPalette]: black, the grey scale, white, coral and its tint), and the meaning each colour
  * is given in the app ([AuraDockColors]). Screens use the meaning, so a redesign can re-point a meaning at another palette entry.

@@ -32,7 +32,7 @@ a release past `CommitShare` (30% of a page) or a flick of at least `FlickVeloci
   recomposition per frame), and the gesture detector.
 - `dock/DockRoute.kt`: `DockScreen` draws `DockPager` instead of a single `DockContent`, and applies the edit-mode transform (B2).
 - `dock/TemplateRepository.kt`, `dock/DockData.kt`, `ui/viewmodel/StandbyViewModel.kt` (setters plus analytics source),
-  `analytics/AnalyticsScrubber.kt`, and `docs/ANALYTICS.md`.
+  `analytics/AnalyticsScrubber.kt`, and `docs/privacy/ANALYTICS.md`.
 
 ### Transitions
 

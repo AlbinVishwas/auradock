@@ -9,7 +9,7 @@ Paths are under `app/src/main/java/com/auradock/` unless they start with `app/` 
 - [ ] A tap shows "Coming soon. Thanks, we've noted your interest." and sends `template_interest` with `template` = `github` or `claude_usage`, on every tap.
 - [ ] They cannot be applied as the dock, never appear in onboarding's "Pick your dock", are not `DockTemplate` values, and nothing stored can point at them.
 - [ ] The event passes `AnalyticsScrubber` (allow-listed, with tests), honours "Share usage analytics" (it goes through `Analytics.capture`, which PostHog's
-      `optOut` silences), and is documented in `docs/ANALYTICS.md` and `AnalyticsEvents`.
+      `optOut` silences), and is documented in `docs/privacy/ANALYTICS.md` and `AnalyticsEvents`.
 - [ ] `template_changed` still accepts only real templates.
 
 ## 2. How it works today
@@ -99,7 +99,7 @@ const val InterestMessage = 3000
 - `fromLocalEvent`: `AnalyticsEvents.TEMPLATE_INTEREST -> mapOf("template" to detail?.lowercase())`.
 - The string codes must equal `ComingSoonTemplate.entries.map { it.code }` (pinned by a test, not by a reference from `analytics` to `ui`).
 
-### `docs/ANALYTICS.md`
+### `docs/privacy/ANALYTICS.md`
 Events table row: `| template_interest | template: github, claude_usage | a tap on a "Coming soon" card in Templates (every tap) |`; add a dashboard item:
 "Demand test (Trends, bar): `template_interest` broken down by `template`, unique users and total."
 
@@ -109,7 +109,7 @@ Gallery has no permission-missing state; none to add.
 
 ## 4. Who writes what
 All **Sonnet**. No dock gestures, burn-in, dream or focus/DND code.
-- **Sonnet part A:** scrubber, events, tests, `docs/ANALYTICS.md`.
+- **Sonnet part A:** scrubber, events, tests, `docs/privacy/ANALYTICS.md`.
 - **Sonnet part B:** `ComingSoon.kt`, gallery screen, route, ViewModel, Motion token, previews.
 A then B, one commit for item 03 (the same engineer may do both).
 

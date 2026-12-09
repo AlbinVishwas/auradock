@@ -1,6 +1,6 @@
 # Brief for a Phase 6 screen group
 
-Read first: `PROMPT.md` (the owner's request; your section plus "DO NOT", Phase 5 and Phase 7's text rules), `PROGRESS.md`, `DECISIONS.md`, the repo `CLAUDE.md`, `docs/DESIGN.md`, and the matching mockup in `docs/design/screens/` (file names differ from the prompt's; the prompt wins on sizes, colours and text).
+Read first: `PROMPT.md` (the owner's request; your section plus "DO NOT", Phase 5 and Phase 7's text rules), `PROGRESS.md`, `DECISIONS.md`, the repo `CLAUDE.md`, `docs/design/DESIGN.md`, and the matching mockup in `docs/design/screens/` (file names differ from the prompt's; the prompt wins on sizes, colours and text).
 
 Rules
 - Use only the Phase 5 components (`ui/components/Glass.kt`, `GlassControls.kt`, `GlassCard`, `GlassSheet`, `GlassTextField`, `PrimaryButton`, `SecondaryButton`, `AuraSwitch`, `AuraCheckbox`, `BackArrow`) and tokens (`AuraDockUi`, `AuraDockUiType`, `AuraDockUiDims`, `AuraDockMotion`). No colour, size or duration literals outside `ui/theme/`; add a token there if the prompt gives a value that has none.
