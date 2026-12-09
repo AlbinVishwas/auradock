@@ -235,11 +235,11 @@ object AuraDockTypography {
     /** The morning question on the dock: Mona Sans Bold 30. */
     val DockPrompt = TextStyle(fontFamily = MonaSansFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp)
 
-    /** The notification strip: a quiet Inter Medium 13 caption. */
-    val DockStrip = Caption
+    /** The notification strip: a quiet Nunito SemiBold 14 caption (the Bold clock's face). */
+    val DockStrip = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 18.sp)
 
-    /** The notification line under the Bold clock: Inter Medium 16. */
-    val BoldStrip = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp)
+    /** The counts under the Bold clock: Nunito SemiBold 17. */
+    val BoldStrip = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
 
     // ---- The World dock (frames Dock-World*): the home city in Mona Sans Bold, the time in the display face (Host Grotesk where the frame says Nunito) ----
     /** The home city: Mona Sans Bold 30, coral, tight tracking. */

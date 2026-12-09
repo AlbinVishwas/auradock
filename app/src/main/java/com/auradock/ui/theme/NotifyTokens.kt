@@ -60,9 +60,8 @@ object AuraDockNotify {
     val CallPillSurface = AuraDockColors.SurfaceRaised
     val CallPillText = AuraDockColors.DockTextPrimaryDay
 
-    /** The notification capsule (0.4.8): a dark translucent fill, a 1 dp hairline, the sender and message, the time a step quieter. */
-    val CapsuleFill = Color(0xFF111111).copy(alpha = 0.88f)
-    val CapsuleHairline = AuraDockColors.DockTextPrimaryDay.copy(alpha = 0.18f)
+    /** The notification capsule (0.4.9): no pill. A small glow in the face's colour burns up from the bottom edge, with the sender and message on it. */
+    const val CapsuleBurnAlpha = 0.34f
     val CapsuleName = AuraDockColors.DockTextPrimaryDay
     val CapsuleText = AuraDockColors.DockTextSecondaryDay
     val CapsuleTime = AuraDockColors.DockTextTertiaryDay
@@ -101,11 +100,10 @@ object AuraDockNotify {
     val ChipOverflowPadding: Dp = 5.dp
 
     /** The capsule: its app icon, hairline, padding, the gap between its parts, its widest and how far it rises as it comes in. */
-    val CapsuleIcon: Dp = 20.dp
-    val CapsuleHairlineWidth: Dp = 1.dp
-    val CapsulePaddingStart: Dp = 14.dp
-    val CapsulePaddingEnd: Dp = 18.dp
-    val CapsulePaddingVertical: Dp = 10.dp
+    val CapsuleIcon: Dp = 26.dp
+
+    /** How tall the glow is: a small one, under a single line. */
+    val CapsuleBurnHeight: Dp = 88.dp
     val CapsuleGap: Dp = 10.dp
     val CapsuleMaxWidth: Dp = 560.dp
     val CapsuleRise: Dp = 16.dp
@@ -186,9 +184,9 @@ object AuraDockNotify {
     val CallNameStyle = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 64.sp, lineHeight = 68.sp)
     val CallInitialStyle = TextStyle(fontFamily = DisplayGrotesk, fontWeight = FontWeight.Bold, fontSize = 96.sp, lineHeight = 96.sp)
 
-    /** The capsule: the sender Inter Medium 15, the message Inter 13, the time Inter 13. */
-    val CapsuleNameStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 20.sp)
-    val CapsuleTextStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp)
+    /** The capsule, in the Bold clock's own face (Nunito): the sender ExtraBold 17, the message and the time SemiBold 15. */
+    val CapsuleNameStyle = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp)
+    val CapsuleTextStyle = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
 
     /** The minimised call pill's label. */
     val CallPillStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp)

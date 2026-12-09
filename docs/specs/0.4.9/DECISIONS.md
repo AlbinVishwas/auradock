@@ -32,3 +32,9 @@ IP discard and retention periods are dashboard settings and cannot be confirmed 
 - #295 shows "0 min focused" when a session starts.
 - #358 (Keep) "Timer done" notification says "timer" twice.
 - #34 the summary card has no "let through" figure, so it shows focused, tasks done and silenced.
+
+## After the copy pass: notification capsule and privacy documents
+- The arrival capsule has no pill any more. A small glow in the face's colour (88 dp tall, 34% at the bottom edge) burns up from the bottom edge; on it sit the app's own icon, the sender, the message (or the app's name) and the time, in Nunito (the Bold clock's face). The counts caption ("{n} silenced · {n} allowed") uses Nunito too. Screenshot: `ui/dock_notification_burn.png`.
+- "The app's hero font" was read as the Bold clock's Nunito. Say so if another face was meant.
+- The glow shows only with the arrival (4 s), not all the time, so no pixel stays lit.
+- Privacy policy is now version 1.3 (9 December 2026) in `docs/PRIVACY.md` and `site/privacy/index.html`. Fixed: photo location rounding, survey answers, feature-flag and survey downloads, session counts, wider device details, "no tracking SDKs" wording, switch names. Declarations and Data safety updated to 0.4.9 (26). Not fixable from code and still open: IP discard and retention settings in Sentry and PostHog, deletion answer, opt-in-first question.

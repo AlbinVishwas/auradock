@@ -1,4 +1,4 @@
-# Google Play Data safety: draft answers (AuraDock 0.4.0 (17), updated for the StandBy release)
+# Google Play Data safety: draft answers (AuraDock 0.4.9 (26))
 
 Draft for the Play Console form. Built from the code, not from the docs. Anything marked **to check in Console** is a judgement call or depends on a setting I cannot see from the repo. I did not verify Play's rules against the live Console wording.
 
@@ -20,7 +20,7 @@ All traffic is HTTPS only: `usesCleartextTraffic="false"` and `network_security_
 
 ## New in the StandBy release (Builds 1–8)
 
-Checked against the code on 5 December 2026. None of these adds a network call by AuraDock, a permission, or a Play data type, except the Geocoder note below.
+Checked against the code on 9 December 2026. None of these adds a network call by AuraDock, a permission, or a Play data type, except the Geocoder note below.
 
 | Feature | What it touches on the phone | Leaves the phone? | Form impact |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Checked against the code on 5 December 2026. None of these adds a network call b
 | Red night mode (`dock/night/`) | The ambient light sensor (no permission), read only while a dock shows. Values are not stored. | No. | None. |
 | Other apps' widgets (`dock/split/AppWidget*`) | Hosts widgets the user picks (`BIND_APPWIDGET` through the system's own consent dialog). Each widget draws itself; AuraDock does not read its content. The manifest `<queries>` lets the app list widget providers, launchable apps, the assistant and the calendar app. `QUERY_ALL_PACKAGES` is not declared. | No. Analytics get only the widget code `app_widget`. | None. **To check in Console:** Play's "installed apps" question is about collection; the list is used on the phone only. |
 | Voice (`dock/menu/VoiceAssist.kt`) | Starts the phone's assistant with a system intent (`ASSIST`, `VOICE_COMMAND`, `WEB_SEARCH`). No `RECORD_AUDIO`, no audio. | No. | None. Not "Audio". |
-| Live activities, timer, smart widgets | Local state only. The timer runs inside the app (no alarm permission, no foreground service). When it ends it plays the default alarm ringtone. | No. | None. |
+| Live activities, timer, smart widgets | Local state only. The timer's end is an alarm on the same path as task reminders (exact when the user allowed it, otherwise inexact; no foreground service). When it ends it plays the alarm sound. | No. | None. |
 | Next alarm on the Digital face | The clock app's next alarm time, read with `AlarmManager.getNextAlarmClock()`. No permission. | No. | None. |
 
 The privacy policy (`docs/PRIVACY.md` and `site/privacy/index.html`) is at version 1.2 with these rows. The live page at the URL above still shows 1.1 until the site is redeployed.
@@ -89,7 +89,7 @@ Code: `OpenMeteo.kt`, `WeatherRepository.kt`, `LocationProvider.kt`, `CityLookup
 - Other things Open-Meteo sees: the phone's IP address (any HTTPS request), and the default Android `User-Agent` header.
 - Stored on the phone: temperature, code, city, time, and the rounded coordinates (`auradock_weather` prefs). Not in the backup rules.
 - Geocoder: the same rounded coordinates go to Android's `Geocoder`, only when the area changed by more than 0.1 degree. This is the OS, not an AuraDock request. **To check in Console:** it is normally not declared as the app's data collection.
-- Photo places use the same Geocoder, with the photo's saved position rounded to 2 decimals (since 0.4.1). Only with "Show photo places" on, off by default.
+- Photo places use the same Geocoder, with the photo's saved position rounded to 2 decimals (since 0.4.1). Only with "Show locations" on, off by default.
 - Sentry gets only the code `weather.fetch_failed` or `geocoder.failed` (10% sample), never coordinates.
 
 Play type: Approximate location. Purpose: App functionality. Sharing: Open-Meteo is a weather provider that receives the user's position to answer the request, and it keeps its own server logs under its own terms. Whether that counts as a "service provider processing on your behalf" or as sharing is **to check in Console**. The cautious answer is "shared, App functionality".
@@ -108,15 +108,15 @@ Play asks whether users can request deletion. As built:
 
 Between code, `docs/PRIVACY.md` and the live policy. The live policy and `PRIVACY.md` are word-for-word the same (version 1.1, 12 November 2026), so every item below applies to both unless stated.
 
-1. **Survey answers are not mentioned.** Code sends free text the user types to PostHog (`SurveyBridge.send`). The policy says PostHog gets "anonymous events ... made of codes, counts and length buckets", and "AuraDock sends nothing else". The "What we never collect" list does not say a survey answer can contain anything. Needs a sentence.
-2. **PostHog feature-flag and survey fetches are not mentioned.** The policy lists events only. The app also sends a flag request (anonymous ID plus SDK device properties) and downloads surveys.
+1. **Fixed in policy 1.3 (9 December 2026): survey answers are now mentioned.** Code sends free text the user types to PostHog (`SurveyBridge.send`). The policy says PostHog gets "anonymous events ... made of codes, counts and length buckets", and "AuraDock sends nothing else". The "What we never collect" list does not say a survey answer can contain anything. Needs a sentence.
+2. **Fixed in policy 1.3: PostHog feature-flag and survey fetches are now mentioned.** The policy lists events only. The app also sends a flag request (anonymous ID plus SDK device properties) and downloads surveys.
 3. **IP discard is not enforced by code.** The policy says "Your IP address is discarded" (PostHog) and "No IP address is stored" (Sentry). Both are server-side project settings (`ANALYTICS.md` says to turn on "Discard client IP data"; `CLAUDE.md` lists Sentry settings "set once"). Confirm both in the dashboards before submitting.
 4. **Retention periods (Sentry 30 days, PostHog 12 months) are not in the repo.** Confirm in both projects. The Open-Meteo 90-day log claim is the policy's own and I did not check Open-Meteo's terms.
 5. **"A random install number" is only said for PostHog.** Sentry release health sessions may also carry a random install ID. Not mentioned. **To check in Sentry.**
-6. **Device details are narrower in the policy than in the SDKs.** The policy says "phone model, Android version, app version". Sentry's Android SDK also adds other device context (for example memory, storage, battery, orientation, locale, timezone, screen size, whether the phone is online). The PostHog SDK adds locale, timezone, screen size and network type. The scrubber only removes the device name. Either widen the policy line ("basic device details") or trim the context.
-7. **Release health (session tracking) is on** but the policy lists only crashes, freezes and timings.
+6. **Fixed in policy 1.3 (now "basic details about the phone"). Was: device details narrower in the policy than in the SDKs.** The policy says "phone model, Android version, app version". Sentry's Android SDK also adds other device context (for example memory, storage, battery, orientation, locale, timezone, screen size, whether the phone is online). The PostHog SDK adds locale, timezone, screen size and network type. The scrubber only removes the device name. Either widen the policy line ("basic device details") or trim the context.
+7. **Fixed in policy 1.3. Was: release health (session tracking) is on** but the policy lists only crashes, freezes and timings.
 8. **Both switches are on by default.** The policy says "You can turn off" (true) but the first run sends before the user has seen the switch. Whether Play or the EU needs opt-in first is **to check in Console**.
-9. **Policy says it "contains no ... tracking SDKs".** PostHog is a product analytics SDK. The sentence is true for ad tracking, but it can read as a contradiction next to the PostHog row. Reword.
+9. **Fixed in policy 1.3 (now "no advertising SDKs"). Was: policy says it "contains no ... tracking SDKs".** PostHog is a product analytics SDK. The sentence is true for ad tracking, but it can read as a contradiction next to the PostHog row. Reword.
 10. **Deletion:** the policy says deletion is not possible. The Play form needs a yes or no (see "Deletion").
 11. **Minor:** the `AnalyticsEvents.kt` header still says events are recorded locally "if analytics is ever added" (stale comment, not user-facing).
 12. **Not a mismatch:** location. The policy already says rounded coordinates go to Open-Meteo and Geocoder, and "A precise location" is never collected. Code matches (2 decimals, coarse permission only).

@@ -1,10 +1,10 @@
 # Play declarations: permissions audit
 
-For Google Play closed testing. Version 0.4.0 (17), targetSdk 36, minSdk 26. Rechecked against the code on 5 December 2026.
+For Google Play closed testing. Version 0.4.9 (26), targetSdk 36, minSdk 26. Rechecked against the code on 9 December 2026.
 
 **Permission count: 11 (from 0.4.8; it was 14).** This is the number of `<uses-permission>` entries in the merged release manifest
-(`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`, version 0.4.0, code 17, built with `./gradlew :app:processReleaseMainManifest`).
-Every one has a row in the table below. Ten are in `app/src/main/AndroidManifest.xml`. The fourteenth,
+(`app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`, version 0.4.9, code 26, built with `./gradlew :app:processReleaseMainManifest`).
+Every one has a row in the table below. Ten are in `app/src/main/AndroidManifest.xml`. The eleventh,
 `com.auradock.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, is added by AndroidX Core.
 
 Libraries (SplashScreen, Sentry, PostHog, Room, Hilt, Compose, and the AppWidget host in the framework) add no other permissions. The merged manifest has no `WAKE_LOCK`, no
@@ -22,7 +22,7 @@ same components (no new service, receiver or provider). What changed is how the 
 | Build / feature | Permission or access | Finding |
 |---|---|---|
 | Photos (`MainActivity.kt`, `dock/photos/`) | None | The system photo picker (`PickMultipleVisualMedia`, images only) copies the picked photos into the app's own files. No `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE` or `ACCESS_MEDIA_LOCATION` in the manifest, and none in the code. |
-| Photo places (`dock/photos/PhotosPage.kt`, `lookUpPlace`) | None (the OS does the lookup) | Only with "Show photo places" on (off by default). The photo's saved position goes to Android's `Geocoder`. See "Geocoder for photo places". |
+| Photo places (`dock/photos/PhotosPage.kt`, `lookUpPlace`) | None (the OS does the lookup) | Only with "Show locations" on (off by default). The photo's saved position, rounded to 2 decimals, goes to Android's `Geocoder`. See "Geocoder for photo places". |
 | Incoming calls (`service/NotificationReading.kt`, `dock/notify/`, `dock/DockData.kt`) | Notification listener (existing) | Reads the phone app's call notification. Answer and Decline send the phone app's own notification `PendingIntent`s. No call permission. See "Incoming calls". |
 | Notification arrival pop-up (`dock/notify/ArrivalLayer.kt`) | Notification listener (existing) | Same access as before. Name, app and the sender photo are held in memory for the pop-up. |
 | Other apps' widgets (`dock/split/AppWidget*`) | None declared. `<queries>` entry | See "Other apps' widgets and package visibility". |
@@ -34,9 +34,8 @@ same components (no new service, receiver or provider). What changed is how the 
 
 Surprises, in order of how much a reviewer might care:
 
-1. **Photo places send the saved position to the OS Geocoder without rounding.** Weather rounds to 2 decimals first; photo places
-   do not (`lookUpPlace` passes the EXIF latitude and longitude as read; only the in-memory cache key is rounded). It is an OS call,
-   not an AuraDock request, and the switch is off by default. To check in Console whether this needs a Data safety answer.
+1. **Photo places send the saved position to the OS Geocoder, rounded to 2 decimals** (since 0.4.1, as weather does). It is an OS call,
+   not an AuraDock request, and the switch ("Show locations") is off by default. To check in Console whether this needs a Data safety answer.
 2. **Call answer and decline start another app's activity from the dock** with `PendingIntent.send`, with the background-activity-start
    mode allowed on Android 14 and later. It needs no permission. The dock is on screen when it happens.
 3. **The timer and timed focus sessions need no new permission.** Since 0.4.2 their ends are alarms on the same path as task reminders, so they use `SCHEDULE_EXACT_ALARM` when the user allowed it and the inexact fallback otherwise (see "Timer alarm").
@@ -54,7 +53,7 @@ The rest of this file is the 0.3.5 audit. Where a section below changed for 0.4.
 | 3 | `ACCESS_COARSE_LOCATION` | Local weather and the city name. Approximate only. See "Location". | Location card (`SetupPermission.LOCATION`): shown on first use of weather, from the dashboard weather prompt and the Setup page. Runtime prompt. | No form expected for foreground-only coarse location. To check in Console. Data safety: approximate location is sent to Open-Meteo, so answer it there. |
 | 4 | `READ_CALENDAR` | Shows today's events on the dashboard and some dock templates. Read only. Events never leave the phone. | Calendar card (`SetupPermission.CALENDAR`): onboarding, dashboard "enable calendar" prompt, Setup page. Runtime prompt. | No form expected. To check in Console. |
 | 5 | `READ_CONTACTS` | Lets the user pick VIPs and lets the app look up whether a VIP is already a favourite. Names and numbers stay on the phone. | Contacts card (`SetupPermission.CONTACTS`): the VIP card in Focus settings, when the user adds a person. Runtime prompt, then the system contact picker. | No form expected. To check in Console. |
-| 6 | `WRITE_CONTACTS` | Only when the user turns on "ring through". The app sets the favourite flag on VIPs while docked and puts it back afterwards. It changes nothing else (`focus/vip/VipContacts.kt`). | The "ring through" switch on the VIP card in Focus settings. Runtime prompt. | No form expected. To check in Console. Expect a reviewer question about why a write permission is needed; see "Contacts". |
+| 6 | `WRITE_CONTACTS` | Only when the user turns on "Let calls ring through". The app sets the favourite flag on VIPs while docked and puts it back afterwards. It changes nothing else (`focus/vip/VipContacts.kt`). | The "ring through" switch on the VIP card in Focus settings. Runtime prompt. | No form expected. To check in Console. Expect a reviewer question about why a write permission is needed; see "Contacts". |
 | 7 | `POST_NOTIFICATIONS` | Task reminders (Android 13+). | Notifications card (`SetupPermission.POST_NOTIFICATIONS`): first time the user saves a task with a time. Runtime prompt. | No. |
 | 8 | `ACCESS_NOTIFICATION_POLICY` | Turns Do Not Disturb on while docked and restores the previous state afterwards (`focus/DndController.kt`). Lets AuraDock appear in the system "Do Not Disturb access" list. | Do Not Disturb access card (`SetupPermission.DND_ACCESS`): first dock with Focus on, and the Focus settings "Do Not Disturb access" row. Opens the system settings page (`ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS`). | No form expected. To check in Console. |
 | 9 | `SCHEDULE_EXACT_ALARM` | Task reminders at the exact minute. See "Exact alarms". | Alarms and reminders card (`SetupPermission.EXACT_ALARMS`): first timed task, after the notification prompt, and the Setup page. Opens the system "Alarms & reminders" page. | Possibly. To check in Console. |
@@ -126,7 +125,7 @@ channel (`dock_watcher`).
 - Both are runtime permissions, asked one at a time, only from the VIP card in Focus settings.
 - `READ_CONTACTS`: asked when the user adds a person. The user then picks the contact in the system picker. The app stores the
   contact's lookup key and display name on the phone. It reads the contact to check if it is already a favourite.
-- `WRITE_CONTACTS`: asked only when the user turns on "ring through". Android's Do Not Disturb cannot name single people,
+- `WRITE_CONTACTS`: asked only when the user turns on "Let calls ring through". Android's Do Not Disturb cannot name single people,
   only favourites, so the app sets the favourite flag on VIPs who are not already favourites, while docked. It writes the
   person to an on-disk journal first, and sets the flag back when the dock closes, at app start, at boot, and from "Put back now".
   It changes only the favourite flag, never a name or number.
@@ -220,7 +219,7 @@ channel (`dock_watcher`).
 
 ## Geocoder for photo places (0.4.x)
 
-- `lookUpPlace` in `dock/photos/PhotosPage.kt`. Only when the user turns on "Show photo places" (off by default). The saved
+- `lookUpPlace` in `dock/photos/PhotosPage.kt`. Only when the user turns on "Show locations" (off by default). The saved
   position is read from the photo's private copy (`PhotoLibrary.kt`, `ExifInterface.getLatLong`) and `android.location.Geocoder`
   returns a place name. On most phones Google's location service answers, so the position may leave the phone through the OS,
   not through an AuraDock request.
@@ -251,8 +250,8 @@ Permissions in this app touch these Data safety areas. Check each against what `
 4. `WRITE_CONTACTS` is unusual for a dock app. Be ready to explain the favourite-flag approach.
 6. `READ_CALENDAR` is declared and used. It was not in the original checklist for this document, so check it appears in the
    Console permissions list and in the privacy policy (it does).
-7. No unused permissions found. Every permission in the table has a code path that uses it. Rechecked for 0.4.0: nothing was added.
-8. Manifest comment on `ACCESS_COARSE_LOCATION` says "about a city block"; the code rounds to about 1 km. Align the wording. (Still true in 0.4.0: line 8 of the source manifest.)
+7. No unused permissions found. Every permission in the table has a code path that uses it. Rechecked for 0.4.9: nothing was added.
+8. Manifest comment on `ACCESS_COARSE_LOCATION` says "about a city block"; the code rounds to about 1 km. Align the wording. (Still true in 0.4.9: line 8 of the source manifest.)
 9. Photos use the photo picker (no media permission). Calls use the phone app's own intents (no phone permission). Voice opens the
    phone's assistant (no microphone permission). Other apps' widgets use the system consent dialog and `<queries>` (no `BIND_APPWIDGET`,
    no `QUERY_ALL_PACKAGES`).

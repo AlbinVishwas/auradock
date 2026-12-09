@@ -44,7 +44,7 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <nav><a class="brand" href="../"><img src="../logo.png" alt="" width="28" height="28">AuraDock</a></nav>
 
 <h1>Privacy policy</h1>
-<p class="meta">Effective 5 December 2026 · Version 1.2</p>
+<p class="meta">Effective 9 December 2026 · Version 1.3</p>
 
 <div class="short">
 <strong>Your tasks, messages, calls, photos, calendar and contacts stay on your phone.</strong>
@@ -66,7 +66,7 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <tr><td>Location (approximate)</td><td>Gets weather for where you are. Only an approximate position is used.</td></tr>
 <tr><td>Notifications</td><td>Lets AuraDock show your task reminders.</td></tr>
 <tr><td>Alarms and reminders</td><td>Lets task reminders go off at the exact minute, and again after a restart.</td></tr>
-<tr><td>Contacts</td><td>Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on &ldquo;ring through&rdquo;, which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone.</td></tr>
+<tr><td>Contacts</td><td>Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on &ldquo;Let calls ring through&rdquo;, which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone.</td></tr>
 <tr><td>Photos (no permission)</td><td>You pick photos with Android&rsquo;s photo picker, which gives AuraDock only the photos you choose. AuraDock keeps its own copy inside the app, so it can show them on the dock. Photos never leave your phone.</td></tr>
 <tr><td>Light sensor (no permission)</td><td>Turns on the red night mode when the room is dark. The light reading is used at once and not stored.</td></tr>
 <tr><td>Other apps&rsquo; widgets</td><td>Lets you place widgets from your other apps on the dock. Each widget is drawn by the app it belongs to, under that app&rsquo;s own privacy policy. AuraDock does not read what a widget shows.</td></tr>
@@ -78,12 +78,12 @@ footer{margin-top:3.5rem;padding-top:1.5rem;border-top:1px solid var(--line);col
 <thead><tr><th>Service</th><th>What is sent</th><th>Why</th><th>Where</th></tr></thead>
 <tbody>
 <tr><td>Open-Meteo<br>(weather)</td><td>Your position rounded to two decimals (about 1&nbsp;km). Open-Meteo also sees your IP address, as any website does. No account, no key.</td><td>To get the weather</td><td>Operated by OpenMeteo GmbH (Switzerland). Their server logs may contain the rounded coordinates and your IP address, and are deleted after 90 days. <a href="https://open-meteo.com/en/terms">Open-Meteo terms</a></td></tr>
-<tr><td>Android&rsquo;s city lookup (Geocoder)</td><td>Your position rounded to two decimals, or a photo&rsquo;s saved location</td><td>To show a city name for the weather, and, only if you turn on &ldquo;Show photo places&rdquo; (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google.</td><td>Set by your phone</td></tr>
-<tr><td>Sentry<br>(crash reports)</td><td>Crashes and freezes, slow-screen and start-up timings, phone model, Android version, app version, and short codes about what the app was doing. No IP address is stored. No personal content.</td><td>To find and fix crashes</td><td>United States</td></tr>
-<tr><td>PostHog<br>(usage counts)</td><td>Anonymous events such as &ldquo;task added&rdquo; or &ldquo;dock session ended&rdquo;, made of codes, counts and length buckets (like &ldquo;5 to 15 minutes&rdquo;). A random install number, and the app, Android and phone model details PostHog adds. No profile of you is built. Your IP address is discarded.</td><td>To see which features are used</td><td>United States</td></tr>
+<tr><td>Android&rsquo;s city lookup (Geocoder)</td><td>Your position rounded to two decimals, or a photo&rsquo;s saved location, also rounded to two decimals (about 1&nbsp;km). No photo or file name is sent.</td><td>To show a city name for the weather, and, only if you turn on &ldquo;Show locations&rdquo; (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google.</td><td>Set by your phone</td></tr>
+<tr><td>Sentry<br>(crash reports)</td><td>Crashes and freezes, slow-screen and start-up timings, how many sessions ran without a crash, basic details about the phone (such as model, Android version, screen size, language and time zone) and the app version, and short codes about what the app was doing. No IP address is stored. No personal content.</td><td>To find and fix crashes</td><td>United States</td></tr>
+<tr><td>PostHog<br>(usage counts)</td><td>Anonymous events such as &ldquo;task added&rdquo; or &ldquo;dock session ended&rdquo;, made of codes, counts and length buckets (like &ldquo;5 to 15 minutes&rdquo;). A random install number, and basic details about the phone that PostHog adds. No profile of you is built. Your IP address is discarded. The app also asks PostHog which features are switched on, and downloads its short feedback questions. If you answer one, what you type is sent to PostHog, so leave out anything personal.</td><td>To see which features are used</td><td>United States</td></tr>
 <tr><td>Android backup<br>(Google)</td><td>Your tasks and settings, if you have Android backup turned on.</td><td>To bring them back on a new phone</td><td>Your Google account</td></tr>
 </tbody></table></div>
-<p>AuraDock sends nothing else. It contains no ads and no advertising or tracking SDKs.</p>
+<p>AuraDock sends nothing else. It contains no ads and no advertising SDKs. The only analytics it uses is PostHog, as described above.</p>
 
 <h2>What we never collect</h2>
 <ul>

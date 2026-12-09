@@ -38,12 +38,12 @@ private fun Stage(content: @Composable androidx.compose.foundation.layout.BoxSco
 
 /** The arrival capsule at the bottom of the dock, message text off. */
 @PreviewLandscape @Composable private fun ArrivalFull() = Stage {
-    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)) { NotificationCapsule(sampleArrival, showText = false) }
+    Box(Modifier.align(Alignment.BottomCenter)) { NotificationCapsule(sampleArrival, showText = false, accent = AuraDockColors.Accent) }
 }
 
 /** The arrival capsule with message text allowed. */
 @PreviewLandscape @Composable private fun ArrivalWithText() = Stage {
-    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = AuraDockDockLayout.safeVertical)) { NotificationCapsule(sampleArrival, showText = true) }
+    Box(Modifier.align(Alignment.BottomCenter)) { NotificationCapsule(sampleArrival, showText = true, accent = AuraDockColors.Accent) }
 }
 
 /** The details view with message text allowed. */

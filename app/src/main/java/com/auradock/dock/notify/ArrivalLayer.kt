@@ -149,7 +149,6 @@ private fun ArrivalPopUp(controller: ArrivalController, showText: Boolean, accen
             animationSpec = AuraDockMotion.tween(AuraDockNotify.SwapMs, AuraDockMotion.EasingStandBy),
             label = "arrival",
             modifier = Modifier
-                .padding(bottom = AuraDockDockLayout.safeVertical)
                 .graphicsLayer {
                     val e = enter.value.coerceIn(0f, 1f)
                     alpha = e
@@ -168,7 +167,7 @@ private fun ArrivalPopUp(controller: ArrivalController, showText: Boolean, accen
                     } else Modifier
                 )
         ) { shown ->
-            NotificationCapsule(shown, showText)
+            NotificationCapsule(shown, showText, accent)
         }
     }
 }

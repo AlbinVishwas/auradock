@@ -1,6 +1,6 @@
 # AuraDock privacy policy
 
-**Effective date:** 5 December 2026 · **Version:** 1.2
+**Effective date:** 9 December 2026 · **Version:** 1.3
 
 ## What AuraDock is
 
@@ -25,7 +25,7 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 | Location (approximate) | Gets weather for where you are. Only an approximate position is used. |
 | Notifications | Lets AuraDock show your task reminders. |
 | Alarms and reminders | Lets task reminders go off at the exact minute, and again after a restart. |
-| Contacts | Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on "ring through", which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone. |
+| Contacts | Only for the VIP list: people who can always reach you while you are docked. Read lets you pick them. Write is asked only if you turn on "Let calls ring through", which marks a VIP as a favourite so Do Not Disturb lets them through, and puts it back afterwards. Names and numbers never leave your phone. |
 | Photos (no permission) | You pick photos with Android's photo picker, which gives AuraDock only the photos you choose. AuraDock keeps its own copy inside the app, so it can show them on the dock. Photos never leave your phone. |
 | Light sensor (no permission) | Turns on the red night mode when the room is dark. The light reading is used at once and not stored. |
 | Other apps' widgets | Lets you place widgets from your other apps on the dock. Each widget is drawn by the app it belongs to, under that app's own privacy policy. AuraDock does not read what a widget shows. |
@@ -36,12 +36,12 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 | Service | What is sent | Why | Where |
 |---|---|---|---|
 | **Open-Meteo** (weather) | Your position rounded to two decimals (about 1 km). Open-Meteo also sees your IP address, as any website does. No account, no key. | To get the weather | Operated by OpenMeteo GmbH (Switzerland). Their server logs may contain the rounded coordinates and your IP address, and are deleted after 90 days. [Open-Meteo terms](https://open-meteo.com/en/terms) |
-| **Android's city lookup** (Geocoder) | Your position rounded to two decimals, or a photo's saved location | To show a city name for the weather, and, only if you turn on "Show photo places" (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google. | Set by your phone |
-| **Sentry** (crash reports) | Crashes and freezes, slow-screen and start-up timings, phone model, Android version, app version, and short codes about what the app was doing. No IP address is stored. No personal content. | To find and fix crashes | United States |
-| **PostHog** (usage counts) | Anonymous events such as "task added" or "dock session ended", made of codes, counts and length buckets (like "5 to 15 minutes"). A random install number, and the app, Android and phone model details PostHog adds. No profile of you is built. Your IP address is discarded. | To see which features are used | United States |
+| **Android's city lookup** (Geocoder) | Your position rounded to two decimals, or a photo's saved location, also rounded to two decimals (about 1 km). No photo or file name is sent. | To show a city name for the weather, and, only if you turn on "Show locations" (off by default), the place a photo was taken, from the location saved in the photo. This is part of Android, not AuraDock. On most phones it is handled by Google. | Set by your phone |
+| **Sentry** (crash reports) | Crashes and freezes, slow-screen and start-up timings, how many sessions ran without a crash, basic details about the phone (such as model, Android version, screen size, language and time zone) and the app version, and short codes about what the app was doing. No IP address is stored. No personal content. | To find and fix crashes | United States |
+| **PostHog** (usage counts) | Anonymous events such as "task added" or "dock session ended", made of codes, counts and length buckets (like "5 to 15 minutes"). A random install number, and basic details about the phone that PostHog adds. No profile of you is built. Your IP address is discarded. The app also asks PostHog which features are switched on, and downloads its short feedback questions. If you answer one, what you type is sent to PostHog, so leave out anything personal. | To see which features are used | United States |
 | **Android backup** (Google) | Your tasks and settings, if you have Android backup turned on. | To bring them back on a new phone | Your Google account |
 
-AuraDock sends nothing else. It contains no ads and no advertising or tracking SDKs.
+AuraDock sends nothing else. It contains no ads and no advertising SDKs. The only analytics it uses is PostHog, as described above.
 
 ## What we never collect
 
