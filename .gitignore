@@ -25,6 +25,9 @@ posthog.properties
 # Reference footage and frames from other people's videos: study only, never commit
 docs/design/reference/
 
+# Firebase client config (the repo is public)
+app/google-services.json
+
 # Signed release bundles (built locally, uploaded by hand)
 dist/
 

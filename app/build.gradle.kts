@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.sentry)
+    alias(libs.plugins.google.services)
 }
 
 // Release signing details live in keystore.properties (gitignored, never committed). Without it the release build is
@@ -159,6 +160,13 @@ dependencies {
     implementation(libs.core.splashscreen)
     implementation(libs.sentry.android)
     implementation(libs.posthog.android)
+
+    // Firebase AI Logic (Gemini Developer API) for Ben, with App Check so only this app can call it. No other Firebase product: no analytics.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.ai)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
+
     implementation(libs.lifecycle.process)
     implementation(libs.appcompat)
 
