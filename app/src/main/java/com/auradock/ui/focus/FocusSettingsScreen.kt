@@ -79,6 +79,9 @@ data class FocusSettingsUiState(
     val weeklyFocus: WeeklyFocus? = null,
     val whenIDock: WhenIDock = WhenIDock.ASK,
     val idleDock: com.auradock.dock.idle.IdleDockAfter = com.auradock.dock.idle.IdleDockAfter.default,
+    /** "Listen for 'Hey Ben'" and what its row says. */
+    val heyBen: Boolean = false,
+    val heyBenStatus: com.auradock.ben.wake.HeyBenStatus = com.auradock.ben.wake.HeyBenStatus.OFF,
     val focusSessionEndsAt: Long? = null,
     /** A timer is on (running, paused or finished): the Timer row opens it instead of offering presets. */
     val timerRunning: Boolean = false,
@@ -91,6 +94,7 @@ data class FocusSettingsUiState(
 
 /** What the user can do in Focus settings. */
 data class FocusSettingsActions(
+    val onHeyBen: (Boolean) -> Unit = {},
     val onOpenDndSettings: () -> Unit = {},
     val onOpenNotificationAccess: () -> Unit = {},
     val onToggleApp: (String) -> Unit = {},

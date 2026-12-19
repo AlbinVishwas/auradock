@@ -91,6 +91,8 @@ import kotlinx.coroutines.launch
 class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner, OnBackPressedDispatcherOwner {
 
     @Inject lateinit var dockData: DockData
+    @Inject lateinit var benFactory: com.auradock.ben.BenFactory
+    @Inject lateinit var wake: com.auradock.ben.wake.WakeWordController
     @Inject lateinit var dockFocus: DockFocusController
     @Inject lateinit var screensaverTest: com.auradock.screensaver.ScreensaverTest
     @Inject lateinit var dockHints: DockHintStore
@@ -107,6 +109,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     /** Lives from attach to detach; the menu's timers run in it. */
     private var dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private lateinit var menu: DockMenuController
+    private lateinit var ben: com.auradock.ben.BenController
 
     private val handler = Handler(Looper.getMainLooper())
     private val stabilizer = OrientationStabilizer()
@@ -161,7 +164,12 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
         isInteractive = true  // touches reach the dock: a long press opens the menu, swipes work on the Split dock, controls take taps
         dreamScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         // The mic starts the assistant in its own task and then ends the dream, so the assistant is not left behind a dream window.
-        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }) { action ->
+        // Ben's own sheet in the screensaver. It cannot show a permission prompt here, so it says to open AuraDock when the mic or Contacts is not allowed yet.
+        ben = benFactory.create(dreamScope)
+        // "Hey Ben" in the screensaver: the phone listens only while this dock shows and Ben's sheet is closed (foreground service of type microphone).
+        dreamScope.launch { ben.state.collect { wake.update("dream", true, it.open) } }
+        dreamScope.launch { wake.heard.collect { ben.open(listen = true) } }
+        menu = DockMenuController(dreamScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(this, afterLaunch = { finish() }), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }, benEntry = { ben.open() }) { action ->
             when (action) {
                 DockMenuAction.EXIT -> finish()
                 DockMenuAction.START_FOCUS -> {
@@ -201,7 +209,7 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
                             // A long press opens the dock menu; its sheet turns with the dock and sits outside the dock's burn-in drift.
                             Box(Modifier.fillMaxSize()) {
                                 DockScreen(dockData = dockData, window = window, menu = menu, onExitDock = { finish() })
-                                DockMenuLayer(menu, dockData = dockData)
+                                DockMenuLayer(menu, dockData = dockData, ben = ben)
                             }
                         }
                     }
@@ -307,6 +315,8 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
     override fun onDetachedFromWindow() {
         dockFocus.setActive(DockSource.DREAM, false)
         lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
+        if (::ben.isInitialized) ben.close() // stops the mic if Ben was listening
+        wake.update("dream", false, false) // lets go of the microphone
         dreamScope.cancel()
         super.onDetachedFromWindow()
     }

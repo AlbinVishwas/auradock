@@ -59,6 +59,8 @@ class DockMenuController(
     private val timer: TimerEntry? = null,
     /** Whether "Start Focus" is offered now (the choice is "Ask", Do Not Disturb is allowed, Focus is off). */
     private val canStartFocus: () -> Boolean = { false },
+    /** Opens Ben's sheet (0.5.0). Null where there is no Ben (previews, tests): the control group then has no Ben button. */
+    private val benEntry: (() -> Unit)? = null,
     private val onAction: (DockMenuAction) -> Unit
 ) {
     private val _menu = MutableStateFlow(DockMenuState())
@@ -209,6 +211,16 @@ class DockMenuController(
     private fun hideControls() {
         controlsJob?.cancel()
         _controls.value = false
+    }
+
+    /** Whether the control group offers Ben. */
+    val benAvailable: Boolean get() = benEntry != null
+
+    /** "Ben" in the control group: the group goes and Ben's sheet opens. */
+    fun onBenTapped() {
+        val open = benEntry ?: return
+        hideControls()
+        open()
     }
 
     /** "Exit dock" in the control group. */

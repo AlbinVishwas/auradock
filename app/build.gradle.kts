@@ -60,8 +60,8 @@ android {
         applicationId          = "com.auradock"
         minSdk                 = 26
         targetSdk              = 36
-        versionCode            = 26
-        versionName            = "0.4.9"
+        versionCode            = 27
+        versionName            = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // The DSN is a public identifier (it ships in every app that uses Sentry). It is empty when sentry.properties is missing: then Sentry stays off.
@@ -129,6 +129,10 @@ android {
         unitTests.isIncludeAndroidResources = true // Robolectric tests can read the app's resources and manifest
     }
 
+    // The perf build is the release build for timing: it uses the release source set too (App Check with Play Integrity).
+    sourceSets.getByName("perf").java.directories.add("src/release/java")
+    sourceSets.getByName("perf").kotlin.directories.add("src/release/java")
+
     // The exported Room schemas are test assets, so MigrationTestHelper can open a database as an older version.
     sourceSets.getByName("test").assets.srcDir("$projectDir/schemas")
 }
@@ -164,6 +168,10 @@ dependencies {
     // Firebase AI Logic (Gemini Developer API) for Ben, with App Check so only this app can call it. No other Firebase product: no analytics.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.ai)
+    // "Hey Ben" (off by default): open-source keyword spotting on the phone (Vosk, Apache 2.0). The speech model itself is downloaded once when it is turned on.
+    implementation(libs.vosk.android)
+    implementation("${libs.jna.get()}@aar")
+    implementation(libs.kotlinx.serialization.json) // Gemini's function-call arguments arrive as JSON elements
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)
 

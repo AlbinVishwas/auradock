@@ -24,7 +24,7 @@ import com.auradock.ui.theme.AuraDockSizes
  * colour dots (null: no dots). Used the same way by the app and the screensaver; the face's own scale is [DockEditFrame], in DockScreen.
  */
 @Composable
-fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockData: DockData? = null) {
+fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockData: DockData? = null, ben: com.auradock.ben.BenController? = null) {
     val state by menu.menu.collectAsState()
     val focusManager = LocalFocusManager.current
     LaunchedEffect(state.open) { if (state.open) focusManager.clearFocus() }
@@ -57,7 +57,8 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
             timerRunning = timers?.running == true,
             onExit = menu::exitFromControls,
             onTimer = if (timers != null) menu::onTimerTapped else null,
-            onTouched = menu::onControlsTouched
+            onTouched = menu::onControlsTouched,
+            onBen = if (menu.benAvailable) menu::onBenTapped else null
         )
         if (timerSheet && timers != null) {
             QuickTimerSheet(
@@ -70,6 +71,8 @@ fun DockMenuLayer(menu: DockMenuController, modifier: Modifier = Modifier, dockD
             )
         }
     }
+    // Ben's sheet (0.5.0), in the dock's red at night.
+    if (ben != null) com.auradock.ui.ben.BenLayer(ben, maxWidth = AuraDockSizes.pageMaxWidth, nightRed = nightRed)
     // While the phone's assistant listens (Build 8): the orb, bottom centre. The assistant draws over the dock, so it shows only where that is translucent.
     VoiceOrb(visible = listening, modifier = modifier)
 }

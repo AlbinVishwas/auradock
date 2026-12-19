@@ -33,3 +33,9 @@
     public static int v(...) return 0;
     public static int d(...) return 0;
 }
+
+# "Hey Ben" (0.5.0): Vosk calls into its native library through JNA, which finds classes and fields by name.
+-keep class org.vosk.** { *; }
+-keep class com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
+-dontwarn java.awt.**

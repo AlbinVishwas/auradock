@@ -119,6 +119,10 @@ fun DockSettingsScreen(
     }
     SettingsPage("Dock", modifier) {
         NightModeCard(state.nightMode, actions.onNightMode)
+        // Ben (0.5.0): off by default. The row says what is happening (getting the speech files, needs the microphone, listening).
+        SettingsCard {
+            ListRow(stringResource(R.string.ben_wake_title), checked = state.heyBen, onCheckedChange = actions.onHeyBen, detail = stringResource(state.heyBenStatus.line))
+        }
         SettingsCard {
             ListRow(stringResource(R.string.focus_show_now_playing), checked = state.nowPlayingAutoOpen, onCheckedChange = actions.onToggleNowPlayingAutoOpen)
         }

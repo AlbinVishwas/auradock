@@ -37,4 +37,69 @@
     <string name="idle_dock_note" formatted="false">Only while AuraDock is open, held sideways and not charging. At 20% the dock closes and the screen can sleep.</string>
     <string name="idle_battery">%1$d%%</string>
     <string name="idle_battery_description">Battery %1$d percent</string>
+    <!-- Ben, the assistant (0.5.0). Short, calm, one line. -->
+    <string name="ben_title">Ben</string>
+    <string name="ben_hint">Ask Ben</string>
+    <string name="ben_send">Send</string>
+    <string name="ben_mic">Speak to Ben</string>
+    <string name="ben_mic_stop">Stop listening</string>
+    <string name="ben_listening">Listening…</string>
+    <string name="ben_thinking">Thinking…</string>
+    <string name="ben_close">Close</string>
+    <string name="ben_cancel">Cancel</string>
+    <string name="ben_undo">Undo</string>
+    <string name="ben_intro">I can finish a task, add a task with a time, set an alarm, call someone, switch the dock look or start a timer.</string>
+    <string name="ben_undone">Undone</string>
+    <string name="ben_avatar">Ben</string>
+    <string name="dock_controls_ben">Ben</string>
+
+    <string name="ben_task_done">Done: %1$s</string>
+    <string name="ben_task_none">I could not find that task today.</string>
+    <string name="ben_task_which">Which task?</string>
+    <string name="ben_reminder_set">Task added for %2$s: %1$s</string>
+    <string name="ben_reminder_set_late">Task added for %2$s, it may ring a few minutes late: %1$s</string>
+    <string name="ben_reminder_failed">I could not add that task.</string>
+    <string name="ben_alarm_ask">Set an alarm for %1$s?</string>
+    <string name="ben_alarm_ask_label">Set an alarm for %1$s, %2$s?</string>
+    <string name="ben_alarm_confirm">Set alarm</string>
+    <string name="ben_alarm_sent">Alarm sent to your clock app for %1$s</string>
+    <string name="ben_alarm_failed">Your clock app did not take the alarm.</string>
+    <string name="ben_call_ask">Call %1$s?</string>
+    <string name="ben_call_confirm">Call</string>
+    <string name="ben_call_opened">Dialer open for %1$s</string>
+    <string name="ben_call_failed">I could not open the dialer.</string>
+    <string name="ben_contact_none">I could not find %1$s in your contacts.</string>
+    <string name="ben_contact_which">Who?</string>
+    <string name="ben_contacts_why">Ben needs to read your contacts to find who you mean. Names stay on your phone.</string>
+    <string name="ben_contacts_allow">Allow</string>
+    <string name="ben_contacts_open_app">Open AuraDock once to allow contacts.</string>
+    <string name="ben_template_done">Dock look: %1$s</string>
+    <string name="ben_template_none">I do not know that look. I have %1$s.</string>
+    <string name="ben_timer_started">Timer started: %1$d min</string>
+    <string name="ben_timer_failed">I could not start the timer.</string>
+
+    <string name="ben_cannot">I cannot do that. I can finish a task, add a task with a time, set an alarm, call someone, switch the dock look or start a timer.</string>
+    <string name="ben_missing">I did not catch all of that. Could you say it again?</string>
+    <string name="ben_bad_time">I did not understand that time.</string>
+    <string name="ben_time_passed">That time has already passed.</string>
+    <string name="ben_bad_length">A timer can be from 1 minute to 24 hours.</string>
+    <string name="ben_offline">I cannot reach the internet right now.</string>
+    <string name="ben_slow">That took too long. Try again.</string>
+    <string name="ben_busy">Give me a moment, then ask again.</string>
+    <string name="ben_blocked">I am not available on this phone right now.</string>
+    <string name="ben_error">Something went wrong. Try again.</string>
+    <string name="ben_no_speech">Speaking is not available here. You can type instead.</string>
+    <string name="ben_heard_nothing">I did not hear anything.</string>
+    <string name="ben_mic_open_app">Open AuraDock once to allow the microphone.</string>
+
+    <!-- "Hey Ben" (0.5.0) -->
+    <string name="ben_wake_title">Listen for \u201cHey Ben\u201d</string>
+    <string name="ben_wake_off">Say it while the dock is on. It is heard on your phone and nothing is recorded.</string>
+    <string name="ben_wake_ready">Listening while the dock is on. It is heard on your phone and nothing is recorded.</string>
+    <string name="ben_wake_downloading">Getting the speech files, 40 MB…</string>
+    <string name="ben_wake_failed">Could not get the speech files. Turn it off and on to try again.</string>
+    <string name="ben_wake_needs_mic">Needs the microphone</string>
+    <string name="ben_wake_channel">Hey Ben</string>
+    <string name="ben_wake_notification">Listening for \u201cHey Ben\u201d while the dock is on</string>
+    <string name="onb_ben_line">Say \u201cHey Ben\u201d while your dock is on, then ask. It needs the microphone and a one-time 40 MB download.</string>
 </resources>

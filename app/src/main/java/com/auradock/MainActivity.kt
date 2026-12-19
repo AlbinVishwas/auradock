@@ -207,6 +207,19 @@ class MainActivity : ComponentActivity() {
                 val answerCallsLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.RequestPermission()
                 ) { dockData.callPermissionAnswered() }
+                // Ben asks for the microphone on the first mic tap and for Contacts when a call needs a name looked up, never before.
+                val benMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> standbyViewModel.refreshMic(); if (granted) standbyViewModel.ben.onMicGranted() }
+                val benContactsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> if (granted) standbyViewModel.ben.onContactsGranted() }
+                LaunchedEffect(Unit) { standbyViewModel.benMicRequests.collect { benMicLauncher.launch(Manifest.permission.RECORD_AUDIO) } }
+                LaunchedEffect(Unit) { standbyViewModel.benContactsRequests.collect { benContactsLauncher.launch(Manifest.permission.READ_CONTACTS) } }
+                // The dock opened or closed: Ben's sheet from the other screen does not follow.
+                LaunchedEffect(dockVisible) { standbyViewModel.ben.close() }
+                // "Hey Ben" (off by default): the phone listens only while this dock is on screen and Ben's sheet is closed; when it hears the phrase, Ben opens listening.
+                val benState by standbyViewModel.ben.state.collectAsState()
+                val heyBenStatus by standbyViewModel.heyBenStatus.collectAsState()
+                LaunchedEffect(dockVisible, benState.open, heyBenStatus) { standbyViewModel.wake.update("app", dockVisible, benState.open) }
+                LaunchedEffect(Unit) { standbyViewModel.wake.heard.collect { if (standbyViewModel.dockVisible.value) standbyViewModel.ben.open(listen = true) } }
+
                 LaunchedEffect(Unit) {
                     dockData.callPermissionRequests.collect {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) answerCallsLauncher.launch(Manifest.permission.ANSWER_PHONE_CALLS)
@@ -404,7 +417,7 @@ class MainActivity : ComponentActivity() {
                                 dockData = dockData, window = this@MainActivity.window, interactive = true, menu = standbyViewModel.dockMenu,
                                 appWidgetAdder = appWidgetFlow, onExitDock = standbyViewModel::dismissDock, onChoosePhotos = { choosePhotos(null) }
                             )
-                            DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData)
+                            DockMenuLayer(standbyViewModel.dockMenu, dockData = dockData, ben = standbyViewModel.ben)
                         }
 
                         "onboarding" -> OnboardingRoute(standbyViewModel)
@@ -432,7 +445,10 @@ class MainActivity : ComponentActivity() {
                         "focusSettings" -> FocusSettingsRoute(standbyViewModel)
                         "photos" -> PhotoAlbumsRoute(dockData.photos, onChoosePhotos = { choosePhotos(it) })
                         "tasks" -> TasksRoute(standbyViewModel)
-                        else -> DashboardRoute(standbyViewModel, navigation)
+                        else -> Box(Modifier.fillMaxSize()) {
+                            DashboardRoute(standbyViewModel, navigation)
+                            com.auradock.ui.ben.BenLayer(standbyViewModel.ben, maxWidth = AuraDockSizes.pageMaxWidth)
+                        }
                     }
                     }
                     }
@@ -543,6 +559,7 @@ class MainActivity : ComponentActivity() {
         lastTouchMillis = android.os.SystemClock.elapsedRealtime()
         screensaverSelected = isAuraDockScreensaver(this) // the user may have just picked it
         screensaverTest.refresh()
+        standbyViewModel.refreshMic() // the user may have just allowed the microphone in settings
         standbyViewModel.refreshExactAlarmAccess() // the user may have just allowed it in settings
         standbyViewModel.refreshContactsAccess()
         standbyViewModel.refreshDndAccess()

@@ -277,3 +277,22 @@ Permissions in this app touch these Data safety areas. Check each against what `
 - Whether the `<queries>` entries (launcher apps, widget providers, assistant, calendar app) need any package-visibility justification.
 - Whether the incoming-call screen, which depends on notification access, needs more than the existing notification listener answers.
 - Whether the in-process timer raises any question. It should not.
+
+
+## 0.5.0 addendum: Ben, "Hey Ben", alarms (20 December 2026)
+
+**This supersedes the permission count and "no `FOREGROUND_SERVICE_*`", "no `RECORD_AUDIO`" lines above.** New in the manifest:
+
+| Permission | Why | Play form |
+|---|---|---|
+| `RECORD_AUDIO` | The mic button in Ben's sheet (Android's `SpeechRecognizer`) and the optional "Hey Ben". Asked only on the first mic tap or when "Listen for Hey Ben" is turned on. | Data safety (not "Audio": see `DATA_SAFETY.md`). |
+| `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MICROPHONE` | `ben/wake/WakeWordService`, type `microphone`, started only while a dock (the app's or the screensaver) is on screen, the setting is on, the microphone is allowed and Ben's sheet is closed. Stopped as soon as one of those stops being true. Visible "Listening" notification while it runs. | **Foreground service declaration (microphone) in Console: needed. Say it is user-started (a setting), listens only while the dock is on screen, and the video should show the setting and the notification.** To check in Console. |
+| `com.android.alarm.permission.SET_ALARM` | Ben's alarm, after the user taps Set alarm, through the clock app's own intent. | None expected. |
+
+Not requested: `CALL_PHONE` (calls use `ACTION_DIAL`, the user presses call), `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, any media or storage permission. `READ_CONTACTS` is the existing permission; Ben also uses it, and asks in words before the system prompt.
+
+`<queries>` added: `RecognitionService`, `ACTION_DIAL`, `ACTION_SET_ALARM`.
+
+Libraries added: Firebase AI Logic, Firebase App Check (Play Integrity and debug), Vosk Android 0.3.75 (Apache 2.0) with JNA, kotlinx-serialization-json. Their licences are in `docs/licenses/` (see `THIRD_PARTY_ADDENDUM.md`).
+
+**Permission count in the 0.5.0 (27) merged release manifest: 17** (read from `processReleaseMainManifest`). The six added since 0.4.9 are `ANSWER_PHONE_CALLS` and `MODIFY_AUDIO_SETTINGS` (call screen), `RECORD_AUDIO`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MICROPHONE` and `SET_ALARM` (Ben).

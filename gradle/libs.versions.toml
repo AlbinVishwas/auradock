@@ -61,6 +61,9 @@ sentry-android          = { group = "io.sentry",                     name = "sen
 firebase-bom            = { group = "com.google.firebase",           name = "firebase-bom",                  version.ref = "firebaseBom" }
 firebase-ai             = { group = "com.google.firebase",           name = "firebase-ai" }
 firebase-appcheck-playintegrity = { group = "com.google.firebase",   name = "firebase-appcheck-playintegrity" }
+vosk-android = { group = "com.alphacephei", name = "vosk-android", version = "0.3.75" }
+jna = { group = "net.java.dev.jna", name = "jna", version = "5.13.0" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version = "1.8.1" }
 firebase-appcheck-debug = { group = "com.google.firebase",           name = "firebase-appcheck-debug" }
 
 [plugins]

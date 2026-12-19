@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Icon
@@ -63,6 +64,7 @@ fun DockControls(
     onExit: () -> Unit,
     onTimer: (() -> Unit)?,
     onTouched: () -> Unit,
+    onBen: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // Read from the window the dock is in. The bars are hidden on the dock, so their insets are 0 until they are swiped in; the cutout and any
@@ -93,6 +95,13 @@ fun DockControls(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ControlButton(text = stringResource(R.string.dock_controls_exit), icon = { Icon(Icons.Rounded.Close, null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall)) }, onClick = onExit)
+                if (onBen != null) {
+                    ControlButton(
+                        text = stringResource(R.string.dock_controls_ben),
+                        icon = { Icon(Icons.Outlined.AutoAwesome, null, tint = AuraDockUi.TextPrimary, modifier = Modifier.size(AuraDockSizes.iconSmall)) },
+                        onClick = onBen
+                    )
+                }
                 if (onTimer != null) {
                     ControlButton(
                         text = stringResource(if (timerRunning) R.string.dock_controls_timer_running else R.string.dock_controls_timer),

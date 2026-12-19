@@ -52,6 +52,7 @@ import com.auradock.ui.components.BackArrow
 import com.auradock.ui.components.BlurIn
 import com.auradock.ui.components.GlassCard
 import com.auradock.ui.components.GlassTextField
+import com.auradock.ui.components.ListRow
 import com.auradock.ui.components.PrimaryButton
 import com.auradock.ui.components.ProgressDots
 import com.auradock.ui.components.SecondaryButton
@@ -84,7 +85,9 @@ data class OnboardingUiState(
     /** Notifications are already allowed: the last page then just says Done. */
     val notificationsGranted: Boolean = false,
     /** Shown again from Settings: Back leaves from the first page too, and nothing is logged. */
-    val replay: Boolean = false
+    val replay: Boolean = false,
+    /** "Listen for 'Hey Ben'" is on. Offered once, here, and off until the user turns it on. */
+    val heyBen: Boolean = false
 )
 
 /** What the user can do in the walkthrough. */
@@ -93,6 +96,7 @@ data class OnboardingActions(
     val onName: (String) -> Unit = {},
     val onPickTemplate: (DockTemplate) -> Unit = {},
     val onAllowNotifications: () -> Unit = {},
+    val onHeyBen: (Boolean) -> Unit = {},
     /** A page came on screen: for the local event log. */
     val onStep: (String) -> Unit = {},
     /** Runs after the last page; the caller saves that the walkthrough is done and shows Home. */
@@ -141,7 +145,7 @@ fun OnboardingScreen(
                             Step.WELCOME -> Welcome()
                             Step.HOW -> How()
                             Step.TEMPLATE -> NameAndDock(state, name, onName = { name = it.take(MAX_NAME_LENGTH) }, dock = dock, onDock = { dock = it })
-                            Step.NOTIFICATIONS -> Notifications()
+                            Step.NOTIFICATIONS -> Notifications(state.heyBen, actions.onHeyBen)
                         }
                     }
                 }
@@ -248,7 +252,7 @@ private fun DockChoice(template: DockTemplate, state: OnboardingUiState, selecte
 }
 
 @Composable
-private fun Notifications() {
+private fun Notifications(heyBen: Boolean, onHeyBen: (Boolean) -> Unit) {
     Box(Modifier.size(AuraDockUiDims.HeroCircle).glass(CircleShape), contentAlignment = Alignment.Center) {
         Icon(Icons.Outlined.Notifications, contentDescription = null, tint = AuraDockUi.AccentLight, modifier = Modifier.size(AuraDockUiDims.HeroIcon))
     }
@@ -258,5 +262,12 @@ private fun Notifications() {
             stringResource(R.string.onb_reminder_line),
             style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
         )
+    }
+    // Ben's wake word, offered once here and off unless the user turns it on. Turning it on asks for the microphone and fetches the speech files.
+    GlassCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(AuraDockSpacing.xs)) {
+            ListRow(stringResource(R.string.ben_wake_title), checked = heyBen, onCheckedChange = onHeyBen)
+            Text(stringResource(R.string.onb_ben_line), style = AuraDockUiType.Body, color = AuraDockUi.TextSecondary)
+        }
     }
 }

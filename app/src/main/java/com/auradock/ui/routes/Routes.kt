@@ -107,6 +107,7 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
             timerInexact = !dashExactAlarms
         ),
         actions = DashboardActions(
+            onOpenBen = { viewModel.ben.open() },
             onStartTimer = { viewModel.startTimerAndDock(it) },
             onShowTimer = { viewModel.showTimerAndDock() },
             onTurnOn = { viewModel.allow(it) },
@@ -280,9 +281,11 @@ fun OnboardingRoute(viewModel: StandbyViewModel, replay: Boolean = false, onExit
             firstName = firstName,
             currentTemplate = if (replay) template else null,
             notificationsGranted = notifications,
-            replay = replay
+            replay = replay,
+            heyBen = viewModel.heyBen.collectAsState().value
         ),
         actions = OnboardingActions(
+            onHeyBen = viewModel::setHeyBen,
             onName = viewModel::setFirstName,
             onPickTemplate = { viewModel.setTemplate(it) },
             onAllowNotifications = { if (!notifications) viewModel.requestPostNotifications() },
@@ -338,6 +341,8 @@ fun FocusSettingsRoute(
             weeklyFocus = weekly,
             whenIDock = whenIDock,
             idleDock = viewModel.idleDock.collectAsState().value,
+            heyBen = viewModel.heyBen.collectAsState().value,
+            heyBenStatus = viewModel.heyBenStatus.collectAsState().value,
             focusSessionEndsAt = focusSessionEndsAt,
             timerRunning = timerSnapshot.phase != com.auradock.dock.live.TimerPhase.IDLE,
             exactAlarmsAllowed = exactAlarmsAllowed,
@@ -345,6 +350,7 @@ fun FocusSettingsRoute(
             refused = rememberRefused(viewModel)
     )
     val actions = FocusSettingsActions(
+            onHeyBen = viewModel::setHeyBen,
             onTurnOn = { viewModel.allow(it) },
             onOpenDndSettings = { viewModel.askPermission(SetupPermission.DND_ACCESS) },
             onOpenNotificationAccess = { viewModel.askPermission(SetupPermission.NOTIFICATION_ACCESS) },

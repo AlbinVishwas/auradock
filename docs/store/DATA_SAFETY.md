@@ -138,3 +138,28 @@ Does the app collect or share user data: Yes.
 Not collected: name, email, user IDs (account), address, phone number, race, political or religious beliefs, sexual orientation, financial info, health, messages (SMS, emails, other in-app messages), photos, videos, audio, files, calendar, contacts, web browsing, installed apps, precise location (**to check in Console** for the photo-places Geocoder call), advertising ID. The app reads calendar, contacts, notifications (including call and arrival details), photos the user picks, and the list of apps and widgets on the phone, but none of it leaves the phone (checked in `Scrubber.kt` and `AnalyticsScrubber.kt`). The photo position and the weather position go to the OS or Open-Meteo as described above.
 
 Security practices: data encrypted in transit: Yes (HTTPS only, cleartext blocked app-wide). Users can request deletion: see "Deletion". Independent security review: not claimed here (there is `docs/privacy/SECURITY_REVIEW.md`; **to check in Console** whether it qualifies).
+
+
+## 0.5.0 addendum: Ben (Gemini), "Hey Ben", microphone and alarms
+
+**This supersedes lines above that say "no Firebase", "no Play services", "No `RECORD_AUDIO`" or list four network calls.** Checked against the code on 20 December 2026 (not yet against a Console form).
+
+New network calls, all HTTPS:
+
+| # | Call | Host | Code |
+|---|---|---|---|
+| 6 | Ben's question (text only) | Gemini Developer API through Firebase AI Logic, model `gemini-3.5-flash-lite` | `ben/BenBrain.kt` (`GeminiBrain`) |
+| 7 | App Check token (Play Integrity in release, debug provider in debug builds) | Firebase App Check | `ben/BenBackend.kt`, `src/release/.../AppCheckProviders.kt` |
+| 8 | "Hey Ben" speech files, once, when the user turns it on | `alphacephei.com` (Vosk small English model, SHA-256 checked) | `ben/wake/WakeWordModel.kt` |
+
+What goes to Gemini (call 6): the text the user typed or said (at most 400 characters), the phone's local date and time, and Ben's fixed instructions. Never tasks, contacts, calendar, notifications, photos or audio. Ben's reply is a choice of one of six functions; the phone runs it and writes all the words the user sees. Firebase and App Check also use a Firebase installation ID and a device attestation (Play Integrity verdict) to decide whether to answer.
+
+| Feature | What it touches on the phone | Leaves the phone? | Form impact |
+|---|---|---|---|
+| Typed or spoken question to Ben | The text only | **Yes, as text to Google (Gemini).** | User-generated content sent to a third party: to check in Console. Audio is not sent. |
+| Speech to text (mic button in Ben's sheet) | Android `SpeechRecognizer`, on-device recogniser on Android 13+ when available, otherwise the phone's own recognition service. AuraDock never receives or stores the sound. | Not by AuraDock. The phone's recognition service may send audio under its own policy. | Do not tick "Audio" as collected by the app: to check in Console, and say so in the policy (it does). |
+| "Hey Ben" (off by default) | `RECORD_AUDIO`, foreground service type `microphone`, only while a dock is on screen and Ben's sheet is closed. Vosk with the grammar "hey ben" or unknown; audio is held in a small buffer and dropped. | No. | Not "Audio" (processed on the phone, not collected, not sent). Needs the Play foreground-service declaration (microphone): see `PLAY_DECLARATIONS.md`. |
+| Calling | `ACTION_DIAL` only. No `CALL_PHONE`. Contacts are read (existing `READ_CONTACTS`) on the phone to find the name. | No. | None. |
+| Alarm | `AlarmClock.ACTION_SET_ALARM` with `EXTRA_SKIP_UI`; permission `com.android.alarm.permission.SET_ALARM`. | No. | None. |
+
+Rows to add in the form summary: **App activity, Other user-generated content (text sent to Ben): Collected: Yes (processed by Google, not stored by AuraDock); Shared: to check in Console (cautious: Yes, service provider). Device or other IDs: already Yes.** Ask the owner to confirm in the Console, and to check which Gemini API tier is billed: on the free tier Google may use prompts to improve its products, which the policy does not currently say.

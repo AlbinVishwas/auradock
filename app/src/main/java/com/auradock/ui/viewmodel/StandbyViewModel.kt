@@ -78,8 +78,59 @@ class StandbyViewModel @Inject constructor(
     private val night: com.auradock.dock.night.NightRepository,
     focusStats: FocusStats,
     minuteClock: MinuteClock,
-    private val profile: com.auradock.profile.UserProfile
+    private val profile: com.auradock.profile.UserProfile,
+    benFactory: com.auradock.ben.BenFactory,
+    private val benSettings: com.auradock.ben.BenSettings,
+    val wake: com.auradock.ben.wake.WakeWordController
 ) : ViewModel() {
+
+    private val _benMicRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val _benContactsRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** The system's microphone prompt is wanted (the first mic tap): the Activity shows it, then calls [com.auradock.ben.BenController.onMicGranted]. */
+    val benMicRequests: SharedFlow<Unit> = _benMicRequests
+
+    /** Same for Contacts, when Ben needs it to find a person. */
+    val benContactsRequests: SharedFlow<Unit> = _benContactsRequests
+
+    /** "Listen for 'Hey Ben'" (0.5.0): off until the user turns it on. */
+    val heyBen: StateFlow<Boolean> = benSettings.heyBen
+    private val micAllowed = MutableStateFlow(wake.micAllowed())
+
+    /** What the switch's row says: off, needs the microphone, getting the speech files, failed, or listening while the dock is on. */
+    val heyBenStatus: StateFlow<com.auradock.ben.wake.HeyBenStatus> =
+        combine(benSettings.heyBen, micAllowed, wake.model.status) { on, mic, model -> com.auradock.ben.wake.HeyBenStatus.of(on, mic, model) }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, com.auradock.ben.wake.HeyBenStatus.OFF)
+
+    /**
+     * Turning it on asks for the microphone (the first time) and fetches the speech files once; turning it off stops listening at once. Nothing is
+     * heard until a dock is on screen and all of it is ready ([com.auradock.ben.wake.WakeWordRules]).
+     */
+    fun setHeyBen(on: Boolean) {
+        benSettings.setHeyBen(on)
+        if (on) {
+            if (!wake.micAllowed()) _benMicRequests.tryEmit(Unit)
+            viewModelScope.launch {
+                wake.model.reset()
+                wake.model.download()
+                wake.reevaluate()
+            }
+        } else wake.reevaluate()
+    }
+
+    /** The microphone prompt was answered (or the user came back from Settings): read it again and look at whether to listen. */
+    fun refreshMic() {
+        micAllowed.value = wake.micAllowed()
+        wake.reevaluate()
+    }
+
+    /** Ben (0.5.0): one per app window. Home's "Ask Ben" and the dock's Ben button open his sheet. */
+    val ben: com.auradock.ben.BenController = benFactory.create(
+        viewModelScope,
+        requestMic = { _benMicRequests.tryEmit(Unit) },
+        requestContacts = { _benContactsRequests.tryEmit(Unit) }
+    )
+
 
     /** Shown in Home's greeting only. Never logged or sent anywhere. */
     val firstName: StateFlow<String> = profile.firstName
@@ -571,7 +622,7 @@ class StandbyViewModel @Inject constructor(
      * The in-app dock's long-press menu: Exit dock closes the dock, End focus puts Do Not Disturb back, Edit widgets opens Split's edit
      * mode (handled by the controller itself). It lives here, so it survives the Activity being recreated when the phone turns over.
      */
-    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }) { action ->
+    val dockMenu = DockMenuController(viewModelScope, dockFocus.focusOn, dockHints, com.auradock.dock.menu.VoiceAssist(context), com.auradock.dock.live.LiveActivities.timerEntry, canStartFocus = { dockFocus.canOfferStart() }, benEntry = { ben.open() }) { action ->
         when (action) {
             DockMenuAction.EXIT -> dismissDock()
             DockMenuAction.START_FOCUS -> startFocusSession(focusSettings.lastFocusMinutes.value)

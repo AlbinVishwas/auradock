@@ -42,6 +42,17 @@ class TestMediaReceiver : BroadcastReceiver() {
             // Pretends the phone app's Answer, Decline and End intents are missing, so the call stack fallback can be tried (0.5.0).
             "call_no_intents" -> com.auradock.dock.notify.CallDebug.skipIntents = true
             "call_intents" -> com.auradock.dock.notify.CallDebug.skipIntents = false
+            // Ben without Gemini (0.5.0), to see the sheet's cards on the emulator: `--es cmd ben_pick --es name startTimer --es args minutes=3` makes Ben's next
+            // answers that function call (several values: `hour=7,minute=30`); `ben_say --es text "..."` makes him say a line; `ben_live` goes back to Gemini.
+            "ben_pick" -> com.auradock.ben.BenDebug.brain = com.auradock.ben.BenBrain { _, _ ->
+                val args = (intent.getStringExtra("args") ?: "").split(',').filter { it.contains('=') }.associate { part ->
+                    val (k, v) = part.split('=', limit = 2)
+                    k to (v.toDoubleOrNull() ?: v)
+                }
+                com.auradock.ben.BenAnswer.Pick(intent.getStringExtra("name") ?: "", args)
+            }
+            "ben_say" -> com.auradock.ben.BenDebug.brain = com.auradock.ben.BenBrain { _, _ -> com.auradock.ben.BenAnswer.Say(intent.getStringExtra("text") ?: "") }
+            "ben_live" -> com.auradock.ben.BenDebug.brain = null
             "no_blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = true
             "blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = false
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)

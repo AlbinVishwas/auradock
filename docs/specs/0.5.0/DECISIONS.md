@@ -105,3 +105,34 @@ each, press scale 0.96 over 130 ms with the dock's easing, no bounce. All values
   (or docked). An app cannot start itself over another app or the lock screen without a charger, so "Dock when idle" works only while AuraDock is open. Charging and the screensaver are unchanged.
 - **Privacy.** A row in `PRIVACY.md` and `site/privacy/index.html`: the motion sensor and battery level are read on the phone, nothing is stored or sent. No analytics event was added
   (the scrubber's `source` list does not include "idle_dock", so the Sentry dock-start trace name is the only place it appears, as a code).
+
+
+## Phase 6: Ben
+
+- **Model and limits.** One constant, `BenConfig.MODEL = "gemini-3.5-flash-lite"`. The per-user rate limit of 20 requests a minute is set by the owner in the Firebase console; the app also keeps its own sliding
+  window of 20 a minute so a runaway loop cannot spend the quota. Replies are capped at 160 tokens, temperature 0.2, 20 s timeout.
+- **Gemini only picks.** The app validates (`BenCommands.parse`) and runs everything, and writes every sentence on screen. Results are never sent back to Gemini, so each ask is one question and one answer (no memory,
+  nothing to leak between asks). Sent: the typed or said text (400 characters at most) and the phone's local time. Not sent: tasks, contacts, calendar, notifications, any audio.
+- **Reminders are tasks with a time.** `createReminder` adds a task due at that time through the existing task, reminder and exact-alarm code, so it appears in Tasks and rings like any other. It also gets Undo.
+- **Alarms.** `ACTION_SET_ALARM` with `EXTRA_SKIP_UI` (permission `SET_ALARM`, a normal permission). Android does not say whether the clock app kept it, so the card says "Alarm sent to your clock app", not "Alarm set".
+- **Calls.** Contacts are read on the phone and matched in memory (`ACTION_DIAL` only, no `CALL_PHONE`). The existing `READ_CONTACTS` is asked in words first ("Ben needs to read your contacts..."), then by Android.
+- **Taps to reach Ben.** Home: one tap ("Ask Ben"). Dock: two taps (tap the dock to show the controls, then Ben). The brief said one tap from both; on the dock the first tap is the one that already brings up every control (Exit dock, Timer),
+  and a permanent Ben button would sit on a clock face we were told not to change. "Hey Ben" is the zero-tap way on the dock.
+- **Failures.** Offline, too slow, busy, blocked (App Check or the API not enabled) and anything else each have one calm line.
+- **Debug fake brain.** Debug builds can answer with a chosen function (`ben_pick`, `ben_say`, `ben_live`), so the cards can be tested with no network and no key. It does not exist in release (`BuildConfig.DEBUG`).
+- **Wake word: Porcupine rejected.** Picovoice's own FAQ says it is "a B2B company" with "no dedicated free or paid plans for personal or non-commercial use", and its engine and models are proprietary (only the SDK wrappers are
+  Apache 2.0). A free app that may become paid is not something its terms promise to allow, so it is not used. **openWakeWord rejected:** the ready-made models are CC BY-NC-SA (non-commercial), and "hey ben" would need our own training.
+  **Chosen: Vosk** (Apache 2.0, `com.alphacephei:vosk-android` 0.3.75, model `vosk-model-small-en-us-0.15`, also Apache 2.0). The recogniser is given the grammar `["hey ben", "[unk]"]`, so it can only answer that phrase or "unknown".
+- **Speech files are downloaded once, not bundled.** The model is about 40 MB (68 MB unpacked). Bundling would take the app from 8.7 MB to about 50 MB for everyone, including people who never turn this on, and the repo is public.
+  `WakeWordModel` fetches it when the user turns "Listen for Hey Ben" on, checks the SHA-256 (`30f26242...942498`), refuses any archive entry that would write outside its folder, and keeps it in the app's private, not-backed-up storage.
+  After that listening works offline. **Decision for you:** if you would rather bundle it (offline from the first second, 50 MB app) or ship it as a Play Asset Delivery pack, tell me; the hook is `WakeWordModel`.
+- **Listening only while a dock is on screen.** `WakeWordRules`: setting on, microphone allowed, speech files present, a dock showing (the app's or the screensaver) and Ben's sheet closed. A foreground service of type `microphone` holds the mic
+  (Android's rule for background recording; the screensaver is not an activity) with a visible "Listening" notification, and stops when any condition stops being true. Verified on the emulator (service foreground with the mic, 16 kHz capture open while
+  the dock shows; both gone after Exit dock).
+- **After "Hey Ben".** A soft tone, Ben's sheet opens and starts listening (`SpeechRecognizer`), and a sheet opened by voice closes itself 10 s after the answer unless a card is waiting. The recogniser and the wake word never share the mic: the wake word lets go
+  while the sheet is open.
+- **Setting.** Settings, Dock: "Listen for Hey Ben", off by default; turning it on asks for the microphone and fetches the files; the row says what is happening. Offered once in onboarding on the last page, off unless turned on.
+- **Not verified, needs the A55:** the microphone inside the screensaver (DreamService) on real hardware, background-start limits on Samsung, whether the real mic hears "Hey Ben".
+- **Licences:** `docs/licenses/THIRD_PARTY_ADDENDUM.md`.
+- **App size.** The signed release bundle grew from 8.7 MB to 23.9 MB. About 10 MB per ABI is Vosk's native library (`libvosk.so`: arm64-v8a 10.0 MB, armeabi-v7a 9.0 MB, x86 and x86_64 about 10.3 MB each); Play delivers one ABI per device, so a phone downloads roughly 10 MB more, not 15. Firebase AI Logic and App Check account for the rest.
+  The speech model is not in this number (downloaded when "Hey Ben" is turned on). **Decision for you:** if you want the app back near 9 MB for everyone, the library could also be an on-demand Play feature module; I did not build that (bigger change, needs Play delivery to test).

@@ -23,6 +23,13 @@
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <!-- Mute and speaker on the call screen. A normal permission: nothing is asked. -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- 0.5.0, Ben. RECORD_AUDIO is asked only at the first tap on Ben's mic (or when "Hey Ben" is turned on): the phone's speech recogniser turns speech into text and
+         only that text goes to Gemini. SET_ALARM lets Ben hand an alarm to the clock app, always after the user confirms; there is no CALL_PHONE, a call only opens the dialer. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+    <!-- "Hey Ben" (off by default) holds the microphone from a foreground service while a dock is on screen. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- Lets AuraDock list the apps that have a launcher icon (for choosing which apps' notifications to show on the dock),
          without the restricted QUERY_ALL_PACKAGES permission. -->
@@ -40,6 +47,16 @@
         </intent>
         <intent>
             <action android:name="android.speech.action.WEB_SEARCH" />
+        </intent>
+        <!-- Ben: the phone's speech recogniser (to know one is there), the dialer and the clock app. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
         </intent>
         <!-- Other apps' widgets (Add widget sheet, Apps) and the calendar app a tap on Up next opens: both are found by what they offer. -->
         <intent>
@@ -129,6 +146,12 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+
+        <!-- "Hey Ben": started only while a dock is on screen and the user turned the listening on. Type microphone, so it may hold the mic from the screensaver too. -->
+        <service
+            android:name=".ben.wake.WakeWordService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <service
             android:name=".service.AuraNotificationListenerService"
