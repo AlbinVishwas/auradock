@@ -2,6 +2,7 @@ package com.auradock.dock.notify
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -9,6 +10,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,11 +23,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Call
-import androidx.compose.material.icons.rounded.CallEnd
+import androidx.compose.material.icons.rounded.Dialpad
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -41,6 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
+import com.auradock.ui.components.glass
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -68,6 +75,10 @@ data class CallActions(
     val onHangUp: (IncomingCall) -> Unit = {},
     val onMute: (IncomingCall) -> Unit = {},
     val onSpeaker: (IncomingCall) -> Unit = {},
+    val onKeypad: (IncomingCall) -> Unit = {},
+    /** The phone may be asked for `ANSWER_PHONE_CALLS`: the screen shows its reason once, then these two. */
+    val onAllowCalls: () -> Unit = {},
+    val onNotNow: () -> Unit = {},
     /** The call screen appeared for a new call (analytics only). */
     val onShown: (IncomingCall) -> Unit = {}
 )
@@ -78,7 +89,14 @@ data class CallActions(
  * the call notification goes or stops ringing, or at once after Answer or Decline.
  */
 @Composable
-fun IncomingCallLayer(call: IncomingCall?, accent: Color, modifier: Modifier = Modifier, actions: CallActions = CallActions()) {
+fun IncomingCallLayer(
+    call: IncomingCall?,
+    accent: Color,
+    modifier: Modifier = Modifier,
+    actions: CallActions = CallActions(),
+    controls: CallControlsState = CallControlsState(),
+    permissionNeeded: Boolean = false
+) {
     var handledKey by remember { mutableStateOf<String?>(null) }
     // The phone app reuses one notification key for every call, so a declined key is forgotten once the call is gone.
     LaunchedEffect(call == null) { if (call == null) handledKey = null }
@@ -112,6 +130,11 @@ fun IncomingCallLayer(call: IncomingCall?, accent: Color, modifier: Modifier = M
                 onHangUp = { handledKey = shown.key; actions.onHangUp(shown) },
                 onMute = { actions.onMute(shown) },
                 onSpeaker = { actions.onSpeaker(shown) },
+                onKeypad = { actions.onKeypad(shown) },
+                controls = controls,
+                permissionNeeded = permissionNeeded,
+                onAllowCalls = actions.onAllowCalls,
+                onNotNow = actions.onNotNow,
                 onMinimise = { minimised = true },
                 appear = { appear.value }
             )
@@ -145,6 +168,11 @@ fun IncomingCallScreen(
     onHangUp: () -> Unit = {},
     onMute: () -> Unit = {},
     onSpeaker: () -> Unit = {},
+    onKeypad: () -> Unit = {},
+    controls: CallControlsState = CallControlsState(),
+    permissionNeeded: Boolean = false,
+    onAllowCalls: () -> Unit = {},
+    onNotNow: () -> Unit = {},
     onMinimise: () -> Unit = {},
     appear: () -> Float = { 1f }
 ) {
@@ -222,37 +250,36 @@ fun IncomingCallScreen(
                 }
             }
             if (call.ongoing) {
-                // Only the buttons the phone app's own call notification offers; a toggle answers at once, then follows the phone app.
-                var mutedLocal by remember(call.key) { mutableStateOf(false) }
-                var speakerLocal by remember(call.key) { mutableStateOf(false) }
-                val muted = call.muted ?: mutedLocal
-                Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap)) {
-                    if (call.mute != null) {
-                        CallButton(
-                            if (muted) AuraDockNotify.InCallButtonOn else AuraDockNotify.InCallButton,
-                            if (muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
-                            if (muted) "Unmute" else "Mute",
-                            { mutedLocal = !muted; onMute() },
-                            glyph = if (muted) AuraDockNotify.InCallGlyphOn else AuraDockNotify.InCallGlyph
+                // Glass controls (0.5.0): what the phone supports, with the toggles showing their state; End call is the red one.
+                Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap), verticalAlignment = Alignment.Top) {
+                    if (controls.muteSupported) {
+                        CallGlassButton(
+                            null, if (controls.muted) Icons.Rounded.MicOff else Icons.Rounded.Mic,
+                            if (controls.muted) stringResource(R.string.call_unmute) else stringResource(R.string.call_mute),
+                            onMute, size = AuraDockNotify.InCallButton, on = controls.muted
                         )
                     }
-                    if (call.speaker != null) {
-                        CallButton(
-                            if (speakerLocal) AuraDockNotify.InCallButtonOn else AuraDockNotify.InCallButton,
-                            Icons.Rounded.VolumeUp,
-                            "Speaker",
-                            { speakerLocal = !speakerLocal; onSpeaker() },
-                            glyph = if (speakerLocal) AuraDockNotify.InCallGlyphOn else AuraDockNotify.InCallGlyph
-                        )
+                    if (controls.speakerSupported) {
+                        CallGlassButton(null, Icons.Rounded.VolumeUp, stringResource(R.string.call_speaker), onSpeaker, size = AuraDockNotify.InCallButton, on = controls.speaker)
                     }
-                    if (call.hangUp != null) CallButton(AuraDockNotify.Decline, Icons.Rounded.CallEnd, "End call", onHangUp)
+                    if (controls.keypadSupported) {
+                        CallGlassButton(null, Icons.Rounded.Dialpad, stringResource(R.string.call_keypad), onKeypad, size = AuraDockNotify.InCallButton)
+                    }
+                    CallGlassButton(AuraDockNotify.Decline, Icons.Rounded.Call, stringResource(R.string.call_end), onHangUp, turn = AuraDockNotify.CallDeclineGlyphDegrees)
                 }
             } else {
                 Row(Modifier.padding(top = AuraDockNotify.CallButtonsTop), horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap)) {
-                    CallButton(AuraDockNotify.Decline, Icons.Rounded.CallEnd, "Decline", onDecline)
-                    CallButton(AuraDockNotify.Answer, Icons.Rounded.Call, "Answer", onAnswer)
+                    CallGlassButton(AuraDockNotify.Decline, Icons.Rounded.Call, stringResource(R.string.call_decline), onDecline, turn = AuraDockNotify.CallDeclineGlyphDegrees)
+                    CallGlassButton(AuraDockNotify.Answer, Icons.Rounded.Call, stringResource(R.string.call_answer), onAnswer)
                 }
             }
+        }
+        // Over the call, not in its column, so showing it never squeezes the photo.
+        if (permissionNeeded && !call.ongoing) {
+            CallPermissionNote(
+                onAllowCalls, onNotNow,
+                Modifier.align(Alignment.BottomEnd).padding(start = AuraDockNotify.CallInset, end = AuraDockNotify.CallInset, bottom = AuraDockNotify.CallNoteBottom)
+            )
         }
     }
 }
@@ -296,18 +323,73 @@ private fun CallText(name: String, subtitle: String?, align: TextAlign) {
     }
 }
 
+/**
+ * A call button: a glass circle (fill and hairline edge, the app's glass), tinted [tint] for Answer and Decline, with its label under it.
+ * Toggles ([on]) fill with the primary text colour and take a dark glyph. A press scales it to 0.96 over 130 ms, no bounce. [turn] rotates the
+ * phone glyph (Decline and End call lay it down at 135°).
+ */
 @Composable
-private fun CallButton(colour: Color, icon: ImageVector, label: String, onClick: () -> Unit, glyph: Color = AuraDockNotify.CallGlyph) {
-    Box(
-        Modifier
-            .size(AuraDockNotify.CallButton)
-            .clip(CircleShape)
-            .background(colour)
-            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center
+private fun CallGlassButton(
+    tint: Color?,
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    size: Dp = AuraDockNotify.CallButton,
+    on: Boolean = false,
+    turn: Float = 0f
+) {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        if (pressed) AuraDockNotify.CallPressScale else 1f,
+        AuraDockMotion.tween(AuraDockNotify.CallPressMs, AuraDockMotion.EasingStandBy),
+        label = "callPress"
+    )
+    Column(
+        Modifier.width(AuraDockNotify.CallButton).graphicsLayer { scaleX = scale; scaleY = scale },
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Icon(icon, contentDescription = null, tint = glyph, modifier = Modifier.size(AuraDockNotify.CallButtonGlyph))
+        // Every circle sits centred in a 72 dp slot, so the labels line up whatever the circle's size.
+        Box(Modifier.fillMaxWidth().height(AuraDockNotify.CallButton), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(size)
+                .glass(CircleShape)
+                .background(if (on) AuraDockNotify.InCallButtonOn else (tint ?: Color.Transparent).copy(alpha = if (tint == null) 0f else AuraDockNotify.CallTintAlpha))
+                .clickable(interactionSource = source, indication = null, role = Role.Button, onClickLabel = label, onClick = onClick)
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                icon, contentDescription = null,
+                tint = if (on) AuraDockNotify.InCallGlyphOn else if (tint != null) AuraDockNotify.CallGlyph else AuraDockNotify.InCallGlyph,
+                modifier = Modifier.size(AuraDockNotify.CallButtonGlyph).graphicsLayer { rotationZ = turn }
+            )
+        }
+        }
+        Text(
+            label, style = AuraDockNotify.CallLabelStyle, color = AuraDockNotify.CallLabel, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = AuraDockNotify.CallLabelGap)
+        )
+    }
+}
+
+/** Shown once, over the buttons, when Answer or Decline needed the phone's call permission: why, then Allow or Not now. */
+@Composable
+private fun CallPermissionNote(onAllow: () -> Unit, onNotNow: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(AuraDockNotify.CallButtonGap / 2), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.call_permission_why), style = AuraDockNotify.CallNoteStyle, color = AuraDockNotify.CallSubtitle,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Text(
+            stringResource(R.string.call_permission_allow), style = AuraDockNotify.CallNoteStyle, color = AuraDockNotify.CallName,
+            modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onAllow).padding(AuraDockNotify.CallNoteTap)
+        )
+        Text(
+            stringResource(R.string.call_permission_not_now), style = AuraDockNotify.CallNoteStyle, color = AuraDockNotify.CallSubtitle,
+            modifier = Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onNotNow).padding(AuraDockNotify.CallNoteTap)
+        )
     }
 }
 

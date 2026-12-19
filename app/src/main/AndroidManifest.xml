@@ -18,6 +18,11 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- The dock's call screen (0.5.0): Answer and End call through the phone's own call stack when the phone app's buttons cannot be used.
+         Asked only the first time that is needed, with a reason on the call screen. Never CALL_PHONE or READ_PHONE_STATE. -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <!-- Mute and speaker on the call screen. A normal permission: nothing is asked. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- Lets AuraDock list the apps that have a launcher icon (for choosing which apps' notifications to show on the dock),
          without the restricted QUERY_ALL_PACKAGES permission. -->

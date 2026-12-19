@@ -205,20 +205,45 @@ class DockData @Inject constructor(
         sendPendingIntent(arrival.contentIntent) ||
             appLauncher.open(com.auradock.dock.split.LaunchTarget(arrival.packageName))
 
+    /** True once a call button needed the call stack and `ANSWER_PHONE_CALLS` was missing: the call screen then asks, once, with its reason. */
+    private val _callPermissionNeeded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val callPermissionNeeded: kotlinx.coroutines.flow.StateFlow<Boolean> = _callPermissionNeeded
+
+    private val callScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+
+    /** The call screen's buttons: the phone app's own intents first, then the call stack (see [com.auradock.dock.notify.CallActionRunner]). */
+    val callRunner: com.auradock.dock.notify.CallActionRunner by lazy {
+        com.auradock.dock.notify.CallActionRunner(
+            scope = callScope,
+            send = { if (com.auradock.BuildConfig.DEBUG && com.auradock.dock.notify.CallDebug.skipIntents) false else sendPendingIntent(it) },
+            telecom = com.auradock.dock.notify.SystemTelecomCalls(context),
+            audio = com.auradock.dock.notify.SystemCallAudio(context),
+            ringingKey = { incomingCall.value?.takeIf { !it.ongoing }?.key },
+            // Only where an activity can show Android's prompt (the dock in the app), never in the screensaver.
+            onPermissionNeeded = { if (callPermissionRequests.subscriptionCount.value > 0) _callPermissionNeeded.value = true }
+        )
+    }
+
     fun answerCall(call: com.auradock.data.IncomingCall) {
-        sendPendingIntent(call.answer)
+        callRunner.answer(call)
         events.log(com.auradock.analytics.AnalyticsEvents.CALL_ANSWERED)
     }
 
     fun declineCall(call: com.auradock.data.IncomingCall) {
-        sendPendingIntent(call.decline)
+        callRunner.decline(call)
         events.log(com.auradock.analytics.AnalyticsEvents.CALL_DECLINED)
     }
 
-    /** The in-call buttons send the phone app's own intents; nothing is sent when it offers no such button. */
-    fun hangUpCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.hangUp) }
-    fun muteCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.mute) }
-    fun speakerCall(call: com.auradock.data.IncomingCall) { sendPendingIntent(call.speaker) }
+    fun hangUpCall(call: com.auradock.data.IncomingCall) = callRunner.hangUp(call)
+    fun muteCall() = callRunner.toggleMute()
+    fun speakerCall() = callRunner.toggleSpeaker()
+    fun keypadCall(call: com.auradock.data.IncomingCall) = callRunner.keypad(call)
+    fun refreshCallControls() = callRunner.refresh()
+    fun callPermissionAnswered() { _callPermissionNeeded.value = false }
+
+    /** MainActivity listens and shows Android's own prompt; the screensaver has no activity, so there the note is not shown. */
+    val callPermissionRequests = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    fun requestCallPermission() { callPermissionRequests.tryEmit(Unit) }
 
     fun callShown() = events.log(com.auradock.analytics.AnalyticsEvents.CALL_SHOWN)
     fun arrivalShown() = events.log(com.auradock.analytics.AnalyticsEvents.NOTIFICATION_ARRIVAL_SHOWN)

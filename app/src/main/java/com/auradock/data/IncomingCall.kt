@@ -23,7 +23,9 @@ data class IncomingCall(
     val speaker: PendingIntent? = null,
     val mute: PendingIntent? = null,
     /** Mute is on, as the phone app's own button says ("Unmute"); null when it does not say. */
-    val muted: Boolean? = null
+    val muted: Boolean? = null,
+    /** The call notification's own tap intent: the phone app's call screen (the keypad is there). */
+    val contentIntent: PendingIntent? = null
 )
 
 const val DEFAULT_CALL_SUBTITLE = "Incoming call"

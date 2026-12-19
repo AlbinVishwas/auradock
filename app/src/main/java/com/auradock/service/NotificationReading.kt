@@ -98,7 +98,8 @@ object NotificationReading {
             hangUp = inCall?.hangUp,
             speaker = inCall?.speaker,
             mute = inCall?.mute,
-            muted = inCall?.muted
+            muted = inCall?.muted,
+            contentIntent = notification.contentIntent
         )
     }
 

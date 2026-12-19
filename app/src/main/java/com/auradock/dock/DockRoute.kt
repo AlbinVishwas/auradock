@@ -244,7 +244,8 @@ fun DockScreen(
     // A tap on the dock that no control took shows the small control group (Exit dock, Timer) for a few seconds. Controls under the finger (task
     // circles, play, the strip) and the swipes of the pager take the touch first, so they never also show it; a long press opens edit mode instead.
     Box(Modifier.fillMaxSize().then(if (menu == null) Modifier else Modifier.pointerInput(menu) {
-        detectTapGestures(onTap = { if (promptState.value == null) menu.onDockTapped() })
+        // Not over a call: the call screen owns the touches while the phone rings or a call is on.
+        detectTapGestures(onTap = { if (promptState.value == null && dockData.incomingCall.value == null) menu.onDockTapped() })
     })) {
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier.graphicsLayer { alpha = entryAlpha() }.nightRedMode(nightRed)) { drift ->
@@ -385,16 +386,23 @@ private fun DockNotifyLayers(
         )
     )
     val call by dockData.incomingCall.collectAsState()
+    val controls by dockData.callRunner.controls.collectAsState()
+    val permissionNeeded by dockData.callPermissionNeeded.collectAsState()
     com.auradock.dock.notify.IncomingCallLayer(
         call = call,
         accent = accent,
+        controls = controls,
+        permissionNeeded = permissionNeeded,
         actions = com.auradock.dock.notify.CallActions(
             onAnswer = dockData::answerCall,
             onDecline = dockData::declineCall,
             onHangUp = dockData::hangUpCall,
-            onMute = dockData::muteCall,
-            onSpeaker = dockData::speakerCall,
-            onShown = { dockData.callShown() }
+            onMute = { dockData.muteCall() },
+            onSpeaker = { dockData.speakerCall() },
+            onKeypad = dockData::keypadCall,
+            onAllowCalls = { dockData.requestCallPermission() },
+            onNotNow = dockData::callPermissionAnswered,
+            onShown = { dockData.callShown(); dockData.refreshCallControls() }
         )
     )
 }

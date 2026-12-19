@@ -40,3 +40,12 @@ Tests: `QuickTimerTest`, `DashboardTimerTest`, `TimerMachineTest`, `DockMenuTime
 - [x] Cards are the snapshot and the name only; the description is on the template page. All eight cards are the same size at font scale 1.0 and 1.3,
   display size default and largest: `ui/templates-grid-four-settings.jpg` (left to right: 1.0 default, 1.3 default, 1.0 largest, 1.3 largest);
   singles `ui/templates-font*-display-*.jpg`. Description on the page: `ui/template-detail-description.jpg`.
+
+## Phase 4: call screen
+- [x] 4.1 Cause written in DECISIONS.md. Honest status: the in-app dock answers and declines on the emulator; the screensaver path and the Galaxy A55 could not be tried.
+- [x] 4.2 Notification actions first, `TelecomManager` fallback with `ANSWER_PHONE_CALLS` asked once with a reason. Emulator (`adb emu gsm call 5551234`): incoming call
+  answered and declined through the intent; with the intents switched off (debug command) the permission note, Android's prompt, then Answer and End call through
+  `TelecomManager`. Tests: `CallActionRunnerTest` (7). **Not done:** the A55.
+- [x] 4.3 Incoming design: `ui/call-incoming.jpg`, permission note `ui/call-permission-note.jpg`.
+- [~] 4.4 In-call controls: `ui/call-in-call.jpg`. Mute works on the emulator; Speaker hides itself there (no earpiece); Keypad opens the phone app's call screen instead of
+  `showInCallScreen` (needs `READ_PHONE_STATE`); Add call not offered (default-dialer role). **Mute and speaker not verified on the A55.**

@@ -20,7 +20,7 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 |---|---|
 | Calendar | Shows your upcoming events on the dock. Read only. Events never leave your phone. |
 | Notification access | Shows notifications on the dock. You choose which apps. Message text is hidden unless you turn it on. Notification content never leaves your phone. |
-| Notification access (calls) | While you are docked, an incoming call from your phone app shows full screen with the caller's name and photo, and Answer and Decline buttons that use your phone app's own buttons. AuraDock does not answer calls itself, record them, or keep any call details. |
+| Notification access (calls) | While you are docked, an incoming call from your phone app shows full screen with the caller's name and photo, and Answer and Decline buttons that use your phone app's own buttons. If those cannot be used (for example on the screensaver), AuraDock asks once for permission to answer calls and then answers or ends the call through Android's call service. Mute and speaker use Android's audio settings. AuraDock does not record calls or keep any call details. |
 | Do Not Disturb access | Switches Do Not Disturb on while you are docked, and puts it back when you leave. |
 | Location (approximate) | Gets weather for where you are. Only an approximate position is used. |
 | Notifications | Lets AuraDock show your task reminders. |

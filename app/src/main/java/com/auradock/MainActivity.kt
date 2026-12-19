@@ -203,6 +203,16 @@ class MainActivity : ComponentActivity() {
                     contract = ActivityResultContracts.PickContact()
                 ) { uri -> if (uri != null) standbyViewModel.onContactPicked(uri) }
 
+                // The dock's call screen asks for ANSWER_PHONE_CALLS once, when Answer or Decline needs the phone's call stack and lacks it.
+                val answerCallsLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.RequestPermission()
+                ) { dockData.callPermissionAnswered() }
+                LaunchedEffect(Unit) {
+                    dockData.callPermissionRequests.collect {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) answerCallsLauncher.launch(Manifest.permission.ANSWER_PHONE_CALLS)
+                    }
+                }
+
                 LaunchedEffect(Unit) {
                     standbyViewModel.permissionActions.collect { action ->
                         when (action) {

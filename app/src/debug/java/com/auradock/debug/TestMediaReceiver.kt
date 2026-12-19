@@ -39,6 +39,9 @@ class TestMediaReceiver : BroadcastReceiver() {
             // Holds the dock's burn-in drift at its far corner (right and up), to check that the screen's left and bottom edges stay covered (0.5.0).
             "drift_max" -> com.auradock.ui.components.BurnInDebug.pinned = true
             "drift_free" -> com.auradock.ui.components.BurnInDebug.pinned = false
+            // Pretends the phone app's Answer, Decline and End intents are missing, so the call stack fallback can be tried (0.5.0).
+            "call_no_intents" -> com.auradock.dock.notify.CallDebug.skipIntents = true
+            "call_intents" -> com.auradock.dock.notify.CallDebug.skipIntents = false
             "no_blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = true
             "blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = false
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)

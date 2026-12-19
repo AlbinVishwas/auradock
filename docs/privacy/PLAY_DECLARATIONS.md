@@ -152,15 +152,23 @@ channel (`dock_watcher`).
 
 ## Incoming calls (0.4.x)
 
-- No phone permission. The merged manifest has no `READ_PHONE_STATE`, `ANSWER_PHONE_CALLS`, `CALL_PHONE`, `READ_CALL_LOG`,
-  `READ_PHONE_NUMBERS` or `MANAGE_OWN_CALLS`, and the code does not use `TelecomManager` or `TelephonyManager`. Checked by grep.
+- **0.5.0 adds `ANSWER_PHONE_CALLS`** (runtime, dangerous) and `MODIFY_AUDIO_SETTINGS` (normal). Still no `READ_PHONE_STATE`, `CALL_PHONE`,
+  `READ_CALL_LOG`, `READ_PHONE_NUMBERS` or `MANAGE_OWN_CALLS`; no default-dialer role. `TelecomManager` is used for `acceptRingingCall()` and
+  `endCall()` only, and `AudioManager` for mic mute and the speaker (`setCommunicationDevice`). `ANSWER_PHONE_CALLS` is asked once, on the call screen
+  with a reason, and only the first time the phone app's own buttons cannot be used (`dock/notify/CallControl.kt`). To check in Console: the
+  Permissions Declaration Form for call-related permissions applies to the SMS and Call Log groups and to default handlers; `ANSWER_PHONE_CALLS` is in
+  the Phone group but is not one of the restricted ones. Confirm before release.
 - How it works: the notification listener sees the phone app's incoming-call notification (`NotificationReading.incomingCall`). It
   reads the caller name, the subtitle, the caller's photo (the CallStyle person's icon, else the large icon) and the notification's
   `EXTRA_ANSWER_INTENT` and `EXTRA_DECLINE_INTENT`. Below Android 12, or when those are missing, it falls back to the notification's
   own action buttons, matched by title (`pickCallActions`).
-- Answer and Decline: the app sends the **phone app's own `PendingIntent`** (`DockData.sendPendingIntent`). AuraDock never answers or
-  ends a call itself and never touches the telephony stack. On Android 14 and later it sets the background-activity-start mode on
-  the send, because the dock is on screen.
+- Answer and Decline: the app sends the **phone app's own `PendingIntent`** first (`DockData.sendPendingIntent`; on Android 14 and later it sets the
+  background-activity-start mode on the send, because the dock is on screen). If there is none, the send fails, or the call is still ringing 1.2 s
+  later (what happens when the screensaver has no visible activity), `TelecomManager.acceptRingingCall()` or `endCall()` runs, but only with
+  `ANSWER_PHONE_CALLS` granted; without it the call screen asks once, in the app's dock only (not the screensaver, which has no activity to ask from).
+  The call-in-progress buttons: Mute (`AudioManager` microphone mute), Speaker (`setCommunicationDevice`, `setSpeakerphoneOn` below Android 12),
+  Keypad (the call notification's own tap intent, which opens the phone app's call screen), End call (as Decline). A button the phone ignores
+  (state does not change when read back) is hidden until the app restarts. AuraDock never reads who is calling beyond the notification, never records.
 - Everything is held in memory while the call rings. Nothing is stored or sent. Sentry gets codes only.
 - Play form: none that I know of. This is not the Call Log or SMS permission group. The call screen depends on notification access,
   so what is said under "Notification listener service" applies. To check in Console.
@@ -252,7 +260,7 @@ Permissions in this app touch these Data safety areas. Check each against what `
    Console permissions list and in the privacy policy (it does).
 7. No unused permissions found. Every permission in the table has a code path that uses it. Rechecked for 0.4.9: nothing was added.
 8. Manifest comment on `ACCESS_COARSE_LOCATION` says "about a city block"; the code rounds to about 1 km. Align the wording. (Still true in 0.4.9: line 8 of the source manifest.)
-9. Photos use the photo picker (no media permission). Calls use the phone app's own intents (no phone permission). Voice opens the
+9. Photos use the photo picker (no media permission). Calls use the phone app's own intents first and `ANSWER_PHONE_CALLS` as a fallback, asked once (0.5.0). Voice opens the
    phone's assistant (no microphone permission). Other apps' widgets use the system consent dialog and `<queries>` (no `BIND_APPWIDGET`,
    no `QUERY_ALL_PACKAGES`).
 10. Photo places send a position, rounded to about 1 km, to the OS Geocoder. See "Geocoder for photo places".

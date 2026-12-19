@@ -39,8 +39,8 @@ object AuraDockNotify {
     val Answer = Color(0xFF30D158)
     val CallGlyph = AuraDockPalette.White
 
-    /** The in-call buttons (Mute, Speaker): a quiet grey circle, white with a dark glyph while on; End is the red [Decline]. */
-    val InCallButton = AuraDockColors.DockTextPrimaryDay.copy(alpha = 0.28f)
+    /** The in-call glass buttons (0.5.0): their size, a glass circle that fills white with a dark glyph while on; End call is the red [Decline]. */
+    val InCallButton: Dp = 64.dp
     val InCallButtonOn = AuraDockColors.DockTextPrimaryDay
     val InCallGlyph = AuraDockColors.DockTextPrimaryDay
     val InCallGlyphOn = AuraDockColors.Background
@@ -124,6 +124,16 @@ object AuraDockNotify {
     val CallButtonGlyph: Dp = 32.dp
     val CallButtonGap: Dp = 28.dp
 
+    /** Call buttons (0.5.0): how strongly Answer green and Decline red tint the glass, the label under each, and the touch room round the permission note's words. */
+    const val CallTintAlpha = 0.45f
+    val CallLabel = AuraDockColors.DockTextSecondaryDay
+    val CallLabelGap: Dp = 8.dp
+    val CallNoteTap: Dp = 10.dp
+    val CallNoteBottom: Dp = 132.dp
+    const val CallDeclineGlyphDegrees = 135f
+    const val CallPressScale = 0.96f
+    const val CallPressMs = 130
+
     /** The minimised call pill: under the live activity pills, so the two never overlap. */
     val CallPillTop: Dp = 44.dp
     val CallPillHeight: Dp = 32.dp
@@ -190,5 +200,7 @@ object AuraDockNotify {
     val CapsuleTextStyle = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
 
     /** The minimised call pill's label. */
+    val CallNoteStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp)
+    val CallLabelStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp)
     val CallPillStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp)
 }
