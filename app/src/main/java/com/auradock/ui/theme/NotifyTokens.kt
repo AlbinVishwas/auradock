@@ -129,6 +129,9 @@ object AuraDockNotify {
     val CallLabel = AuraDockColors.DockTextSecondaryDay
     val CallLabelGap: Dp = 8.dp
     val CallNoteTap: Dp = 10.dp
+
+    /** The battery level in the corner of an idle dock on battery (0.5.0): clear of the rounded corner and of the burn-in drift. */
+    val IdleBatteryInset: Dp = 28.dp
     val CallNoteBottom: Dp = 132.dp
     const val CallDeclineGlyphDegrees = 135f
     const val CallPressScale = 0.96f
@@ -200,6 +203,7 @@ object AuraDockNotify {
     val CapsuleTextStyle = TextStyle(fontFamily = NunitoFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
 
     /** The minimised call pill's label. */
+    val IdleBatteryStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 20.sp)
     val CallNoteStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 18.sp)
     val CallLabelStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 14.sp)
     val CallPillStyle = TextStyle(fontFamily = InterFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 16.sp)

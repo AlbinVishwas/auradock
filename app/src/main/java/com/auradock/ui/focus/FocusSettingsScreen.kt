@@ -78,6 +78,7 @@ data class FocusSettingsUiState(
     /** Focus time over the last seven days; null while it loads. */
     val weeklyFocus: WeeklyFocus? = null,
     val whenIDock: WhenIDock = WhenIDock.ASK,
+    val idleDock: com.auradock.dock.idle.IdleDockAfter = com.auradock.dock.idle.IdleDockAfter.default,
     val focusSessionEndsAt: Long? = null,
     /** A timer is on (running, paused or finished): the Timer row opens it instead of offering presets. */
     val timerRunning: Boolean = false,
@@ -97,6 +98,7 @@ data class FocusSettingsActions(
     val onToggleNowPlayingAutoOpen: (Boolean) -> Unit = {},
     val onNightMode: (NightMode) -> Unit = {},
     val onWhenIDock: (WhenIDock) -> Unit = {},
+    val onIdleDock: (com.auradock.dock.idle.IdleDockAfter) -> Unit = {},
     val onStartFocus: (minutes: Int) -> Unit = {},
     val onEndFocus: () -> Unit = {},
     val onStartTimer: (minutes: Int) -> Unit = {},
@@ -115,6 +117,12 @@ fun FocusSettingsScreen(state: FocusSettingsUiState, actions: FocusSettingsActio
             SettingsCard(stringResource(R.string.focus_when_docked)) {
                 WhenIDock.entries.forEachIndexed { i, option -> ChoiceRow(stringResource(option.labelRes), option == state.whenIDock, divider = i > 0) { actions.onWhenIDock(option) } }
             }
+            SettingsCard(stringResource(R.string.idle_dock_title)) {
+                com.auradock.dock.idle.IdleDockAfter.entries.forEachIndexed { i, option ->
+                    ChoiceRow(stringResource(option.labelRes), option == state.idleDock, divider = i > 0) { actions.onIdleDock(option) }
+                }
+            }
+            Text(stringResource(R.string.idle_dock_note), style = AuraDockUiType.Caption, color = AuraDockUi.TextSecondary)
             if (!state.hasDndAccess) SettingsCard { PermissionRow(SetupPermission.DND_ACCESS, actions.onOpenDndSettings) }
             VipCard(state.vip, actions.vip)
         }

@@ -205,6 +205,11 @@ class DockData @Inject constructor(
         sendPendingIntent(arrival.contentIntent) ||
             appLauncher.open(com.auradock.dock.split.LaunchTarget(arrival.packageName))
 
+    /** The in-app dock was opened by "Dock when idle" (0.5.0), so it shows the battery level while the charger is out. Cleared when the dock closes. */
+    private val _idleDocked = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val idleDocked: StateFlow<Boolean> = _idleDocked
+    fun setIdleDocked(on: Boolean) { _idleDocked.value = on }
+
     /** True once a call button needed the call stack and `ANSWER_PHONE_CALLS` was missing: the call screen then asks, once, with its reason. */
     private val _callPermissionNeeded = kotlinx.coroutines.flow.MutableStateFlow(false)
     val callPermissionNeeded: kotlinx.coroutines.flow.StateFlow<Boolean> = _callPermissionNeeded

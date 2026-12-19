@@ -272,6 +272,19 @@ class MainActivity : ComponentActivity() {
                 val permissionPrompt by standbyViewModel.permissionPrompt.collectAsState()
                 DockOrientation(dockVisible || previewing)
                 DockWindowMode(dockVisible || previewing)
+                // "Dock when idle" (0.5.0): only while the app is open, held sideways and not charging; closes itself at 20 % on battery.
+                val idleAfter by standbyViewModel.idleDock.collectAsState()
+                val idleDocked by dockData.idleDocked.collectAsState()
+                LaunchedEffect(dockVisible) { if (!dockVisible) dockData.setIdleDocked(false) }
+                com.auradock.dock.idle.IdleDockWatcher(
+                    after = idleAfter,
+                    canDock = onboardingDone && !previewing && permissionPrompt == null,
+                    dockShowing = dockVisible,
+                    idleDocked = idleDocked && dockVisible,
+                    lastTouchMillis = { lastTouchMillis },
+                    onEnter = { dockData.setIdleDocked(true); standbyViewModel.enterDock("idle_dock") },
+                    onLeave = { dockData.setIdleDocked(false); standbyViewModel.dismissDock() }
+                )
                 BackHandler(enabled = dockVisible) { standbyViewModel.dismissDock() }
                 BackHandler(enabled = page != "dashboard" && !dockVisible) {
                     page = when (page) {
@@ -517,8 +530,17 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
     }
 
+    /** When the user last touched the app, for "Dock when idle" (0.5.0). Only a time on this clock; nothing about the touch. */
+    @Volatile private var lastTouchMillis = android.os.SystemClock.elapsedRealtime()
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        lastTouchMillis = android.os.SystemClock.elapsedRealtime()
+    }
+
     override fun onResume() {
         super.onResume()
+        lastTouchMillis = android.os.SystemClock.elapsedRealtime()
         screensaverSelected = isAuraDockScreensaver(this) // the user may have just picked it
         screensaverTest.refresh()
         standbyViewModel.refreshExactAlarmAccess() // the user may have just allowed it in settings

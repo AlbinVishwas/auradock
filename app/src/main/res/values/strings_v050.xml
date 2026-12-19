@@ -27,4 +27,14 @@
     <string name="call_permission_why">Allow AuraDock to answer calls so these buttons work here.</string>
     <string name="call_permission_allow">Allow</string>
     <string name="call_permission_not_now">Not now</string>
+
+    <!-- Dock when idle (0.5.0) -->
+    <string name="idle_dock_title">Dock when idle</string>
+    <string name="idle_dock_off">Off</string>
+    <string name="idle_dock_1">After 1 min</string>
+    <string name="idle_dock_2">After 2 min</string>
+    <string name="idle_dock_5">After 5 min</string>
+    <string name="idle_dock_note" formatted="false">Only while AuraDock is open, held sideways and not charging. At 20% the dock closes and the screen can sleep.</string>
+    <string name="idle_battery">%1$d%%</string>
+    <string name="idle_battery_description">Battery %1$d percent</string>
 </resources>

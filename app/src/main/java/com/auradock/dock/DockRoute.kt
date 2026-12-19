@@ -9,6 +9,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -306,6 +309,8 @@ fun DockScreen(
             }
             com.auradock.dock.live.LiveActivityLayer(dockData)
             // Build 6: the arrival, then the call screen above everything. Inside the drift, so they drift and turn red at night too.
+            // "Dock when idle" (0.5.0): the battery level while the dock runs off the battery, in the corner.
+            IdleBatteryLabel(dockData)
             DockNotifyLayers(
                 dockData = dockData,
                 arrivals = arrivals,
@@ -404,5 +409,24 @@ private fun DockNotifyLayers(
             onNotNow = dockData::callPermissionAnswered,
             onShown = { dockData.callShown(); dockData.refreshCallControls() }
         )
+    )
+}
+
+/** The battery level, top right, while the dock was opened by "Dock when idle" and no charger is in. Outside this the dock shows nothing of the kind. */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.IdleBatteryLabel(dockData: DockData) {
+    val idle by dockData.idleDocked.collectAsState()
+    if (!idle) return
+    val battery by com.auradock.dock.idle.rememberBatteryState()
+    if (battery.charging) return
+    val description = androidx.compose.ui.res.stringResource(com.auradock.R.string.idle_battery_description, battery.percent)
+    androidx.compose.material3.Text(
+        androidx.compose.ui.res.stringResource(com.auradock.R.string.idle_battery, battery.percent),
+        style = com.auradock.ui.theme.AuraDockNotify.IdleBatteryStyle,
+        color = com.auradock.ui.theme.AuraDockNotify.CallSubtitle,
+        modifier = Modifier
+            .align(androidx.compose.ui.Alignment.TopEnd)
+            .padding(com.auradock.ui.theme.AuraDockNotify.IdleBatteryInset)
+            .semantics { contentDescription = description }
     )
 }

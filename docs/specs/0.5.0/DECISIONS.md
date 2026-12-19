@@ -86,3 +86,22 @@ each, press scale 0.96 over 130 ms with the dock's easing, no bounce. All values
 
 **Privacy.** Manifest gains `ANSWER_PHONE_CALLS` (runtime) and `MODIFY_AUDIO_SETTINGS` (normal, nothing asked). Updated to match: `PRIVACY.md`, `site/privacy/index.html`,
 `docs/store/DATA_SAFETY.md`, `docs/privacy/PLAY_DECLARATIONS.md` (the lines that said "no phone permission" and "never touches the telephony stack").
+
+## Phase 5: dock without charging
+
+- **Setting.** Focus settings, a new card "Dock when idle" under "Focus when docked" (the card that holds the "When I dock" choice): Off (default), After 1 min, After 2 min,
+  After 5 min. Saved in `auradock_focus_settings` (`idle_dock`). A caption says when it works.
+- **Rules** (`dock/idle/IdleDock.kt`, tested in `IdleDockRulesTest`): the dock opens by itself only if the setting is on, the app is open (resumed), the phone is held sideways, no
+  charger is in, the battery is at least 20 %, nothing has touched the app for the chosen time, and the dock is not already showing. The watcher checks every 5 s.
+- **"Landscape".** The app's own screen is locked to portrait, so the window cannot tell. "Held sideways" is read from the accelerometer with the same classifier and
+  stabiliser the screensaver uses (`classifyOrientation`, `OrientationStabilizer`), listened to only while the setting is on and no charger is in.
+- **Idle time** is the elapsed time since the last touch or key (`Activity.onUserInteraction`), or since the app came to the front. Nothing about the touch is read.
+- **Entering** uses `enterDock("idle_dock")` directly, not the "Dock now" path, so it never opens permission prompts by itself. Focus follows the user's "Focus when docked" choice as
+  for any dock, because the in-app dock turns it on the same way.
+- **Battery.** While an idle dock runs on battery the level ("60%") shows in the top right corner, inside the burn-in drift, in the dock's text colour (red in night mode). Below 20 % on battery
+  the dock closes (`shouldLeave`), the screen's keep-on flag goes with it and the phone sleeps on its own timeout. It is not opened below 20 % either. With a charger in, the label
+  goes and nothing closes.
+- **What Android does not allow (so it is not built).** Android starts the dock from other apps or the lock screen only through the system's screensaver, and only while charging
+  (or docked). An app cannot start itself over another app or the lock screen without a charger, so "Dock when idle" works only while AuraDock is open. Charging and the screensaver are unchanged.
+- **Privacy.** A row in `PRIVACY.md` and `site/privacy/index.html`: the motion sensor and battery level are read on the phone, nothing is stored or sent. No analytics event was added
+  (the scrubber's `source` list does not include "idle_dock", so the Sentry dock-start trace name is the only place it appears, as a code).

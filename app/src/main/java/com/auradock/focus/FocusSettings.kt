@@ -53,6 +53,16 @@ class FocusSettings @Inject constructor(
         prefs.edit().putString(KEY_WHEN_I_DOCK, choice.name).apply()
     }
 
+    private val _idleDock = MutableStateFlow(com.auradock.dock.idle.IdleDockAfter.fromName(prefs.getString(KEY_IDLE_DOCK, null)))
+
+    /** "Dock when idle" (0.5.0): Off (the default), or open the dock by itself after 1, 2 or 5 minutes without a touch. */
+    val idleDock: StateFlow<com.auradock.dock.idle.IdleDockAfter> = _idleDock.asStateFlow()
+
+    fun setIdleDock(after: com.auradock.dock.idle.IdleDockAfter) {
+        _idleDock.value = after
+        prefs.edit().putString(KEY_IDLE_DOCK, after.name).apply()
+    }
+
     private val _lastFocusMinutes = MutableStateFlow(prefs.getInt(KEY_LAST_MINUTES, DEFAULT_FOCUS_MINUTES))
 
     /** The length of the last focus session started: the one offered first next time. */
@@ -141,6 +151,7 @@ class FocusSettings @Inject constructor(
 
     private companion object {
         const val KEY_WHEN_I_DOCK = "when_i_dock"
+        const val KEY_IDLE_DOCK = "idle_dock"
         const val KEY_LAST_MINUTES = "last_focus_minutes"
         const val DEFAULT_FOCUS_MINUTES = 50
         const val KEY_NOW_PLAYING_OPEN = "now_playing_auto_open"

@@ -49,3 +49,10 @@ Tests: `QuickTimerTest`, `DashboardTimerTest`, `TimerMachineTest`, `DockMenuTime
 - [x] 4.3 Incoming design: `ui/call-incoming.jpg`, permission note `ui/call-permission-note.jpg`.
 - [~] 4.4 In-call controls: `ui/call-in-call.jpg`. Mute works on the emulator; Speaker hides itself there (no earpiece); Keypad opens the phone app's call screen instead of
   `showInCallScreen` (needs `READ_PHONE_STATE`); Add call not offered (default-dialer role). **Mute and speaker not verified on the A55.**
+
+## Phase 5: dock without charging
+- [x] Setting "Dock when idle" (Off, 1, 2, 5 min; default Off): `ui/settings-dock-when-idle.jpg`.
+- [x] Emulator: unplugged (`dumpsys battery unplug`, level 60), accelerometer set sideways (`emu sensor set acceleration 9.8:0:0`), After 1 min: the dock opened by itself after about a
+  minute and shows the battery level: `ui/idle-dock-battery.jpg`. Battery set to 15 %: the dock closed and the app went back to portrait on its own, and did not reopen.
+- [x] Tests: `IdleDockRulesTest` (6). The "cannot start from other apps or the lock screen" limit is in DECISIONS.md.
+- Not checked: a real phone's screen timeout after the dock closes at 20 % (the emulator showed the app in the foreground; the window flag is cleared, the phone then follows its own timeout).

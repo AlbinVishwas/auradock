@@ -606,6 +606,8 @@ class StandbyViewModel @Inject constructor(
     // ── Dock now and its focus question (0.4.4) ────────────────────────────────
 
     val whenIDock: StateFlow<com.auradock.focus.WhenIDock> = focusSettings.whenIDock
+    val idleDock: StateFlow<com.auradock.dock.idle.IdleDockAfter> = focusSettings.idleDock
+    fun setIdleDock(after: com.auradock.dock.idle.IdleDockAfter) = focusSettings.setIdleDock(after)
     val lastFocusMinutes: StateFlow<Int> = focusSettings.lastFocusMinutes
     fun setWhenIDock(choice: com.auradock.focus.WhenIDock) {
         focusSettings.setWhenIDock(choice)
