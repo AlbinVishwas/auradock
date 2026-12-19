@@ -46,17 +46,6 @@ class ClockFacesTest {
         assertEquals("13:30", alarmTimeLabel(at(13, 30), use24Hour = true, zone = utc))
     }
 
-    // ── Float (Bold) ──────────────────────────────────────────────────────────
-
-    @Test fun `Float shows the alarm only within 12 hours`() {
-        val now = at(22, 0)
-        assertFalse(floatShowsAlarm(null, now))
-        assertTrue(floatShowsAlarm(now + 8 * hour, now))
-        assertTrue(floatShowsAlarm(now + 12 * hour, now))
-        assertFalse(floatShowsAlarm(now + 12 * hour + 1, now))
-        assertFalse(floatShowsAlarm(now - 1, now)) // already gone
-    }
-
     // ── Analog ────────────────────────────────────────────────────────────────
 
     @Test fun `hand angles for given times`() {

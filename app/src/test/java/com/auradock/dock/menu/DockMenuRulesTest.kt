@@ -11,25 +11,25 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DockMenuRulesTest {
-    @Test fun `exit is always first`() {
+    @Test fun `exit is not in the menu any more, it moved to the control group a tap shows`() {
         for (template in DockTemplate.entries) for (focus in listOf(true, false)) for (editing in listOf(true, false)) {
-            assertEquals(EXIT, dockMenuActions(focus, template, editing).first())
+            assertFalse(EXIT in dockMenuActions(focus, template, editing))
         }
     }
 
     @Test fun `undo focus only while focus is on`() {
-        assertEquals(listOf(EXIT, UNDO_FOCUS), dockMenuActions(focusOn = true, template = DockTemplate.BOLD, splitEditing = false))
-        assertEquals(listOf(EXIT), dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false))
+        assertEquals(listOf(UNDO_FOCUS), dockMenuActions(focusOn = true, template = DockTemplate.BOLD, splitEditing = false))
+        assertEquals(emptyList<DockMenuAction>(), dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false))
     }
 
     @Test fun `edit widgets only on Split and not while editing`() {
-        assertEquals(listOf(EXIT, UNDO_FOCUS, EDIT_WIDGETS), dockMenuActions(true, DockTemplate.SPLIT, splitEditing = false))
-        assertEquals(listOf(EXIT, UNDO_FOCUS), dockMenuActions(true, DockTemplate.SPLIT, splitEditing = true))
+        assertEquals(listOf(UNDO_FOCUS, EDIT_WIDGETS), dockMenuActions(true, DockTemplate.SPLIT, splitEditing = false))
+        assertEquals(listOf(UNDO_FOCUS), dockMenuActions(true, DockTemplate.SPLIT, splitEditing = true))
         for (template in DockTemplate.entries - DockTemplate.SPLIT) assertFalse(EDIT_WIDGETS in dockMenuActions(true, template, false))
     }
 
-    @Test fun `one action is just exit`() {
-        assertEquals(listOf(EXIT), dockMenuActions(false, DockTemplate.FOCUS, false))
+    @Test fun `with nothing to offer the menu has no actions`() {
+        assertEquals(emptyList<DockMenuAction>(), dockMenuActions(false, DockTemplate.FOCUS, false))
     }
 
     @Test fun `the half is chosen by the press position`() {

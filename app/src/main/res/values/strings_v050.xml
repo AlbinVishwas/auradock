@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 0.5.0. Copy rules: docs/copy/COPY_RULES.md. -->
+
+    <!-- Dock control group (a tap on the dock) -->
+    <string name="dock_controls_exit">Exit dock</string>
+    <string name="dock_controls_timer">Timer</string>
+    <string name="dock_controls_timer_running">Show timer</string>
+
+    <!-- Quick timer sheet -->
+    <string name="quick_timer_title">Timer</string>
+    <string name="quick_timer_chip">%1$d min</string>
+    <string name="quick_timer_custom">Custom</string>
+    <string name="quick_timer_start">Start timer</string>
+    <string name="home_timer">Timer</string>
+    <string name="home_timer_running">Show timer</string>
+    <string name="home_ben">Ask Ben</string>
+</resources>

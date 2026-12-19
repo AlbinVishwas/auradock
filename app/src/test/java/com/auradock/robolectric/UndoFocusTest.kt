@@ -96,13 +96,13 @@ class UndoFocusTest {
         focus.setActive(DockSource.APP, true)
 
         menu.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        assertEquals(listOf(DockMenuAction.EXIT, DockMenuAction.UNDO_FOCUS), menu.menu.value.actions)
+        assertEquals(listOf(DockMenuAction.UNDO_FOCUS), menu.menu.value.actions)
         menu.choose(DockMenuAction.UNDO_FOCUS)
         menu.onSheetGone()
 
         assertEquals(NotificationManager.INTERRUPTION_FILTER_ALL, manager.currentInterruptionFilter)
         assertTrue(menu.focusOffNotice.value)
         menu.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        assertEquals(listOf(DockMenuAction.EXIT), menu.menu.value.actions)
+        assertEquals(emptyList<DockMenuAction>(), menu.menu.value.actions)
     }
 }

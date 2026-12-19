@@ -102,7 +102,7 @@ class DockMenuVoiceTest {
     }
 
     @Test fun `the menu rules are unchanged by the mic`() {
-        assertEquals(listOf(DockMenuAction.EXIT), dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false))
+        assertEquals(emptyList<DockMenuAction>(), dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false))
     }
 
     @Test fun `the blob stays inside its swing and closes its loop`() {

@@ -42,6 +42,8 @@ object AuraDockMotion {
 
     /** How long the dock menu stays open with no touch on it: five seconds. */
     const val DockMenuIdle = 5000
+    /** The quick timer sheet on the dock closes by itself after this long with no touch. */
+    const val DockTimerSheetIdle = 10_000
 
     /** Build 8: the voice orb stays at most this long after the assistant was opened, if the dock has not resumed by then: 30 s. */
     const val VoiceListeningTimeout = 30_000
@@ -58,6 +60,10 @@ object AuraDockMotion {
 
     /** After End focus: how long the dock's "Focus off for this session" caption stays before it fades out. */
     const val FocusOffNotice = 3000
+    /** How long the dock's tap controls (Exit dock, Timer) stay before they fade out. */
+    const val DockControlsShown = 4000
+    /** The Ben sheet's avatar: one gentle pulse while listening. */
+    const val BenPulse = 1600
 
     /** How long the first-run dock preview shows before it moves on: about five seconds. */
     const val OnboardingPreview = 5000
@@ -96,6 +102,8 @@ object AuraDockMotion {
     const val PressScale = 0.97f
 
     /** Burn-in protection: one full drift cycle takes ten minutes. */
+    /** How far the dock drifts each way, in dp: the drifting layer is this much bigger than the screen on every side. */
+    const val BurnInRangeDp = 4f
     const val BurnInPeriod = 600_000
 
     /** Burn-in protection: the vertical drift's cycle is this share of the horizontal one's, so the path never repeats exactly. */

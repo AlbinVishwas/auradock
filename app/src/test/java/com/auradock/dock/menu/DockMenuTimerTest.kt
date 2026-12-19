@@ -2,19 +2,25 @@ package com.auradock.dock.menu
 
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.live.TimerEntry
+import com.auradock.ui.theme.AuraDockMotion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Edit mode's "Timer" (STANDBY_BUILDS Build 4): a preset closes edit mode, and the timer starts once it has gone. */
+/**
+ * The control group a tap on the dock shows (0.5.0: Exit dock and Timer, replacing the two buttons at the bottom of edit mode) and the quick timer
+ * sheet behind "Timer": a chip starts the timer at once, with no Start button.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DockMenuTimerTest {
-    private class FakeTimer(override var running: Boolean = false) : TimerEntry {
+    private class FakeTimer(override var running: Boolean = false, override val lastMinutes: Int? = null) : TimerEntry {
         val started = mutableListOf<Int>()
         var shown = 0
         override fun start(minutes: Int): Boolean { started += minutes; running = true; return true }
@@ -27,72 +33,115 @@ class DockMenuTimerTest {
     }
 
     private val ran = mutableListOf<DockMenuAction>()
+    private val shownFor = AuraDockMotion.DockControlsShown.toLong()
 
     private fun TestScope.controller(timer: TimerEntry?, focusOn: Boolean = false) =
         DockMenuController(backgroundScope, MutableStateFlow(focusOn), Hints(), null, timer) { ran += it }
 
-    private fun DockMenuController.open() = onLongPress(0f, 1000f, DockTemplate.BOLD)
-
-    @Test fun `Timer is offered only where there is a timer, and says whether one is on`() = runTest {
-        val none = controller(null); none.open()
-        assertFalse(none.menu.value.timer)
-        val idle = controller(FakeTimer()); idle.open()
-        assertTrue(idle.menu.value.timer); assertFalse(idle.menu.value.timerRunning)
-        val on = controller(FakeTimer(running = true)); on.open()
-        assertTrue(on.menu.value.timer); assertTrue(on.menu.value.timerRunning)
+    @Test fun `a tap shows the control group, and it goes after four seconds`() = runTest {
+        val c = controller(FakeTimer())
+        assertFalse(c.controls.value)
+        c.onDockTapped()
+        assertTrue(c.controls.value)
+        advanceTimeBy(shownFor - 1); runCurrent()
+        assertTrue(c.controls.value)
+        advanceTimeBy(2); runCurrent()
+        assertFalse(c.controls.value)
+        assertEquals(4000, AuraDockMotion.DockControlsShown)
     }
 
-    @Test fun `a preset closes edit mode first and starts that many minutes once it has gone`() = runTest {
-        listOf(5, 15, 25, 50).forEach { minutes ->
-            val timer = FakeTimer()
-            val c = controller(timer); c.open()
-            c.startTimer(minutes)
-            assertFalse(c.menu.value.open)
-            assertEquals(emptyList<Int>(), timer.started)
-            c.onSheetGone()
-            assertEquals(listOf(minutes), timer.started)
-            c.onSheetGone()
-            assertEquals(listOf(minutes), timer.started)
-        }
-        assertTrue(ran.isEmpty())
+    @Test fun `a touch on the group keeps it up another four seconds`() = runTest {
+        val c = controller(FakeTimer())
+        c.onDockTapped()
+        advanceTimeBy(shownFor - 500); runCurrent()
+        c.onControlsTouched()
+        advanceTimeBy(shownFor - 1); runCurrent()
+        assertTrue(c.controls.value)
+        advanceTimeBy(2); runCurrent()
+        assertFalse(c.controls.value)
     }
 
-    @Test fun `a length that is not a preset, or a closed menu, starts nothing`() = runTest {
+    @Test fun `Exit dock hides the group and exits once`() = runTest {
+        val c = controller(FakeTimer())
+        c.onDockTapped()
+        c.exitFromControls()
+        assertFalse(c.controls.value)
+        assertEquals(listOf(DockMenuAction.EXIT), ran)
+    }
+
+    @Test fun `a long press takes the group away, and a tap while edit mode is open shows nothing`() = runTest {
+        val c = controller(FakeTimer())
+        c.onDockTapped()
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        assertFalse(c.controls.value)
+        c.onDockTapped()
+        assertFalse(c.controls.value)
+    }
+
+    @Test fun `Timer opens the quick sheet when none is running, and a chip starts it at once`() = runTest {
         val timer = FakeTimer()
         val c = controller(timer)
-        c.startTimer(5); c.onSheetGone()
-        c.open(); c.startTimer(7)
-        assertTrue(c.menu.value.open)
-        c.dismiss(); c.onSheetGone()
-        assertEquals(emptyList<Int>(), timer.started)
+        c.onDockTapped(); c.onTimerTapped()
+        assertFalse(c.controls.value)
+        assertTrue(c.timerSheet.value)
+        c.startQuickTimer(10)
+        assertFalse(c.timerSheet.value)
+        assertEquals(listOf(10), timer.started)
     }
 
-    @Test fun `with a timer already on, Timer brings it full screen and starts no other`() = runTest {
+    @Test fun `with a timer already on, Timer brings it full screen and opens no sheet`() = runTest {
         val timer = FakeTimer(running = true)
-        val c = controller(timer); c.open()
-        c.showTimer()
-        assertFalse(c.menu.value.open)
-        assertEquals(0, timer.shown)
-        c.onSheetGone()
+        val c = controller(timer)
+        c.onDockTapped(); c.onTimerTapped()
+        assertFalse(c.timerSheet.value)
         assertEquals(1, timer.shown)
         assertEquals(emptyList<Int>(), timer.started)
     }
 
-    @Test fun `closing edit mode another way drops a pending timer`() = runTest {
+    @Test fun `a custom length is allowed, a length of zero or over a day is not`() = runTest {
         val timer = FakeTimer()
         val c = controller(timer)
-        c.open(); c.startTimer(25); c.dismiss(); c.onSheetGone()
-        c.open(); c.startTimer(25); c.onDockHidden(); c.onSheetGone()
-        assertEquals(emptyList<Int>(), timer.started)
+        c.onTimerTapped(); c.startQuickTimer(0)
+        assertTrue(c.timerSheet.value)
+        c.startQuickTimer(24 * 60 + 1)
+        assertTrue(c.timerSheet.value)
+        c.startQuickTimer(7)
+        assertEquals(listOf(7), timer.started)
     }
 
-    @Test fun `the rules for the other actions are unchanged by Timer`() = runTest {
-        assertEquals(listOf(DockMenuAction.EXIT), dockMenuActions(focusOn = false, template = DockTemplate.BOLD, splitEditing = false))
+    @Test fun `the sheet closes by itself after ten idle seconds, and a touch restarts the time`() = runTest {
+        val c = controller(FakeTimer())
+        c.onTimerTapped()
+        advanceTimeBy(AuraDockMotion.DockTimerSheetIdle - 1000L); runCurrent()
+        c.onTimerSheetTouched()
+        advanceTimeBy(AuraDockMotion.DockTimerSheetIdle - 1L); runCurrent()
+        assertTrue(c.timerSheet.value)
+        advanceTimeBy(2); runCurrent()
+        assertFalse(c.timerSheet.value)
+    }
+
+    @Test fun `no timer, no Timer button action`() = runTest {
+        val c = controller(null)
+        c.onTimerTapped()
+        assertFalse(c.timerSheet.value)
+    }
+
+    @Test fun `the dock going away takes the group and the sheet with it`() = runTest {
+        val c = controller(FakeTimer())
+        c.onDockTapped(); c.onTimerTapped()
+        c.onDockTapped()
+        c.onDockHidden()
+        assertFalse(c.controls.value)
+        assertFalse(c.timerSheet.value)
+    }
+
+    @Test fun `edit mode's presets under Timer still start once the sheet has gone (long-press route)`() = runTest {
         val timer = FakeTimer()
-        val c = controller(timer, focusOn = true); c.open()
-        assertEquals(listOf(DockMenuAction.EXIT, DockMenuAction.UNDO_FOCUS), c.menu.value.actions)
-        c.choose(DockMenuAction.EXIT); c.onSheetGone()
-        assertEquals(listOf(DockMenuAction.EXIT), ran)
+        val c = controller(timer)
+        c.onLongPress(0f, 1000f, DockTemplate.BOLD)
+        c.startTimer(25)
         assertEquals(emptyList<Int>(), timer.started)
+        c.onSheetGone()
+        assertEquals(listOf(25), timer.started)
     }
 }

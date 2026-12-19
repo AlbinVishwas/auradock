@@ -3,16 +3,18 @@ package com.auradock.dock.menu
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.split.SplitSide
 
-/** What the long-press menu on the dock offers. */
+/**
+ * What the dock can be asked to do. [EXIT] is not in the long-press menu any more (0.5.0): Exit dock and Timer moved to the small control
+ * group a tap on the dock shows, clear of the bottom edge ([DockControls]).
+ */
 enum class DockMenuAction { EXIT, START_FOCUS, UNDO_FOCUS, EDIT_WIDGETS }
 
 /**
- * The pills, in order, for a menu opening now: Exit dock always first; End focus only while Focus is on; Start focus only while it is
+ * The pills, in order, for a menu opening now: End focus only while Focus is on; Start focus only while it is
  * off and the choice is "Ask" ([canStartFocus]); Edit widgets only on the Split
  * dock and only when its edit mode is not already open.
  */
 fun dockMenuActions(focusOn: Boolean, template: DockTemplate, splitEditing: Boolean, canStartFocus: Boolean = false): List<DockMenuAction> = buildList {
-    add(DockMenuAction.EXIT)
     if (!focusOn && canStartFocus) add(DockMenuAction.START_FOCUS)
     if (focusOn) add(DockMenuAction.UNDO_FOCUS)
     if (template == DockTemplate.SPLIT && !splitEditing) add(DockMenuAction.EDIT_WIDGETS)

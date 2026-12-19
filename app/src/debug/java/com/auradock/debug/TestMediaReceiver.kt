@@ -36,6 +36,9 @@ class TestMediaReceiver : BroadcastReceiver() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default), "Bringing in your photos", { n: Int -> if (n > 0) "$n photos added" else null },
                 block = { kotlinx.coroutines.delay(2_000); 0 }
             )
+            // Holds the dock's burn-in drift at its far corner (right and up), to check that the screen's left and bottom edges stay covered (0.5.0).
+            "drift_max" -> com.auradock.ui.components.BurnInDebug.pinned = true
+            "drift_free" -> com.auradock.ui.components.BurnInDebug.pinned = false
             "no_blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = true
             "blur" -> com.auradock.ui.components.GlassConfig.forceNoBlur = false
             "analytics_on" -> com.auradock.analytics.Analytics.setDebugOn(context, true)

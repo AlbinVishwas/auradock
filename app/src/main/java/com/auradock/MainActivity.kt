@@ -325,6 +325,7 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize().auraBackdrop(auraWait?.second)) {
                 com.auradock.ui.components.ScreenBackground(
+                    statusScrim = targetState != "dock",
                     backdrop = when (targetState) {
                         "onboarding", "onboardingReplay" -> com.auradock.ui.components.Backdrop.SWEEP
                         "dashboard", "focus", "focusSettings" -> com.auradock.ui.components.Backdrop.DOTS

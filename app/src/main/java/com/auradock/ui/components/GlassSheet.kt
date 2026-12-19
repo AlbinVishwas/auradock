@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,9 +49,10 @@ import kotlin.math.roundToInt
  * shared page spring (no overshoot) and leaves the same way; drag it down (it follows the finger 1:1 and settles with the speed of
  * the release) or tap the scrim to close it. Material's
  * own sheet cannot take a custom spring, so this one is drawn here. Put it last in a Box that fills the screen: it covers what is under it.
+ * [maxWidth] keeps it a card-sized column on a wide screen (the dock is landscape).
  */
 @Composable
-fun GlassSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+fun GlassSheet(onDismiss: () -> Unit, maxWidth: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Unspecified, content: @Composable () -> Unit) {
     HideNav()
     run {
         val scope = rememberCoroutineScope()
@@ -86,6 +88,7 @@ fun GlassSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
             Column(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .then(if (maxWidth == androidx.compose.ui.unit.Dp.Unspecified) Modifier else Modifier.widthIn(max = maxWidth))
                     .fillMaxWidth()
                     .imePadding()
                     .offset { IntOffset(0, offset.value.roundToInt()) }

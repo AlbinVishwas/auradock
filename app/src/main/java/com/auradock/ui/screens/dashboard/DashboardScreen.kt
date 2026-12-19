@@ -5,6 +5,13 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.ui.res.stringResource
+import com.auradock.R
+import com.auradock.ui.components.QuickActionButton
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -66,7 +73,13 @@ data class DashboardUiState(
     val askBeforeDocking: Boolean = true,
     val lastFocusMinutes: Int = 50,
     /** Asked about and still not allowed. */
-    val refused: Set<SetupPermission> = emptySet()
+    val refused: Set<SetupPermission> = emptySet(),
+    /** A timer is on (running, paused or finished): the Timer button brings it full screen instead of asking for a length. */
+    val timerRunning: Boolean = false,
+    /** The length the last timer had, in minutes (it shows first on the quick timer sheet). */
+    val lastTimerMinutes: Int? = null,
+    /** Only an inexact end alarm is possible: the quick timer sheet says the timer may ring a little late. */
+    val timerInexact: Boolean = false
 )
 
 /** What the user can do on Home. */
@@ -85,7 +98,12 @@ data class DashboardActions(
     val onSaveTomorrow: (title: String, dueAt: Long?) -> Unit = { _, _ -> },
     val onDismissScreensaverNote: () -> Unit = {},
     val onTryScreensaverAgain: () -> Unit = {},
-    val onTurnOn: (SetupPermission) -> Unit = {}
+    val onTurnOn: (SetupPermission) -> Unit = {},
+    /** A chip on the quick timer sheet: starts the timer at once. */
+    val onStartTimer: (minutes: Int) -> Unit = {},
+    val onShowTimer: () -> Unit = {},
+    /** Opens the Ben sheet (null: not offered). */
+    val onOpenBen: (() -> Unit)? = null
 )
 
 /** Home: the greeting, the dock card and today. Stateless apart from whether the Dock now sheet is open. */
@@ -98,6 +116,7 @@ fun DashboardScreen(
     val context = LocalContext.current
     val timeFormat = remember(context) { DateFormat.getTimeFormat(context) }
     var dockSheet by rememberSaveable { mutableStateOf(false) }
+    var timerSheet by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -125,6 +144,15 @@ fun DashboardScreen(
                     onDockNow = actions.onDockNow
                 )
             }
+            // Quick actions (0.5.0): Timer (two taps to any preset) and Ben.
+            Row(horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
+                QuickActionButton(
+                    text = stringResource(if (state.timerRunning) R.string.home_timer_running else R.string.home_timer),
+                    icon = Icons.Outlined.Timer,
+                    onClick = { if (state.timerRunning) actions.onShowTimer() else timerSheet = true }
+                )
+                actions.onOpenBen?.let { QuickActionButton(text = stringResource(R.string.home_ben), icon = Icons.Outlined.AutoAwesome, onClick = it) }
+            }
             // The dock's own permissions, when one was refused.
             PermissionRows(
                 listOfNotNull(SetupPermission.BATTERY, SetupPermission.LOCATION.takeIf { state.template.usesLocation }).filter { it in state.refused },
@@ -142,6 +170,14 @@ fun DashboardScreen(
                     onConnectCalendar = actions.onEnableCalendarAccess
                 )
             }
+        }
+        if (timerSheet) {
+            QuickTimerSheet(
+                last = state.lastTimerMinutes,
+                inexact = state.timerInexact,
+                onStart = { minutes -> timerSheet = false; actions.onStartTimer(minutes) },
+                onDismiss = { timerSheet = false }
+            )
         }
         if (dockSheet) {
             DockNowSheet(

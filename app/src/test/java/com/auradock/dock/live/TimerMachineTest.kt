@@ -18,8 +18,8 @@ class TimerMachineTest {
         assertEquals(0f, timer.snapshot.fraction(now), 0f)
     }
 
-    @Test fun `the presets are 5, 15, 25 and 50 minutes`() {
-        assertEquals(listOf(5, 15, 25, 50), TimerPresetsMinutes)
+    @Test fun `the presets are 5, 10, 15, 25 and 45 minutes`() {
+        assertEquals(listOf(5, 10, 15, 25, 45), TimerPresetsMinutes)
     }
 
     @Test fun `start runs it for the length asked`() {

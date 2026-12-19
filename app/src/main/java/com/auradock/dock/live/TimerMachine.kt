@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.PI
 import kotlin.math.cos
 
-/** The timer's presets, in minutes. */
-val TimerPresetsMinutes = listOf(5, 15, 25, 50)
+/** The timer's presets, in minutes: the chips on the quick timer sheet and on the Focus tab. */
+val TimerPresetsMinutes = listOf(5, 10, 15, 25, 45)
 
 /** The longest a timer may be: a day. */
 const val MAX_TIMER_MINUTES = 24 * 60

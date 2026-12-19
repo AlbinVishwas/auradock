@@ -97,7 +97,7 @@ class DockGestureTest {
         rule.onRoot().performTouchInput { longClick(center, durationMillis = 800) }
         rule.waitForIdle()
         assertTrue(menu.menu.value.open)
-        rule.onNodeWithText("Exit dock").assertExists()
+        rule.onNodeWithText("Done").assertExists()
     }
 
     @Test

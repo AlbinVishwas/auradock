@@ -39,10 +39,10 @@ class DockMenuControllerTest {
         val c = controller()
         c.onLongPress(800f, 1000f, DockTemplate.SPLIT)
         assertTrue(c.menu.value.open)
-        assertEquals(listOf(EXIT, UNDO_FOCUS, EDIT_WIDGETS), c.menu.value.actions)
+        assertEquals(listOf(UNDO_FOCUS, EDIT_WIDGETS), c.menu.value.actions)
         assertEquals(SplitSide.RIGHT, c.menu.value.editSide)
         focusOn.value = false
-        assertEquals(listOf(EXIT, UNDO_FOCUS, EDIT_WIDGETS), c.menu.value.actions)
+        assertEquals(listOf(UNDO_FOCUS, EDIT_WIDGETS), c.menu.value.actions)
     }
 
     @Test fun `a long press while open does nothing`() = runTest {
@@ -78,12 +78,12 @@ class DockMenuControllerTest {
     @Test fun `choosing an action closes first and runs it once when the sheet is gone`() = runTest {
         val c = controller()
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        c.choose(EXIT)
+        c.choose(UNDO_FOCUS)
         assertFalse(c.menu.value.open)
         assertTrue(ran.isEmpty())
         c.onSheetGone()
         c.onSheetGone()
-        assertEquals(listOf(EXIT), ran)
+        assertEquals(listOf(UNDO_FOCUS), ran)
     }
 
     @Test fun `dismissing drops the pending action`() = runTest {
@@ -97,7 +97,7 @@ class DockMenuControllerTest {
     @Test fun `the dock hiding closes the menu and drops the pending action`() = runTest {
         val c = controller()
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        c.choose(EXIT)
+        c.choose(UNDO_FOCUS)
         c.onDockHidden()
         c.onSheetGone()
         assertFalse(c.menu.value.open)
@@ -227,7 +227,7 @@ class DockMenuControllerTest {
         // Whatever the phone reports (a restore that did not take, Focus switched back on), this dock has used its Undo.
         assertTrue(focusOn.value)
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        assertEquals(listOf(EXIT), c.menu.value.actions)
+        assertEquals(emptyList<DockMenuAction>(), c.menu.value.actions)
     }
 
     @Test fun `a new dock offers End focus again`() = runTest {
@@ -238,7 +238,7 @@ class DockMenuControllerTest {
         c.onDockHidden()
         assertFalse(c.focusOffNotice.value)
         c.onLongPress(0f, 1000f, DockTemplate.BOLD)
-        assertEquals(listOf(EXIT, UNDO_FOCUS), c.menu.value.actions)
+        assertEquals(listOf(UNDO_FOCUS), c.menu.value.actions)
     }
 
     @Test fun `no confirmation when Focus went off before the sheet left`() = runTest {

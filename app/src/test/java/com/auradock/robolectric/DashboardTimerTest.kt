@@ -58,10 +58,10 @@ class DashboardTimerTest {
     }
 
     @Test
-    fun `the Timer segment has a wheel, the four presets and Start timer`() {
+    fun `the Timer segment has a wheel, the five presets and Start timer`() {
         host()
         rule.onNodeWithContentDescription("Length picker, 0 hours 25 minutes").assertExists()
-        listOf("5", "15", "25", "50").forEach { rule.onNode(hasText(it) and isSelectable()).assertExists() }
+        listOf("5", "10", "15", "25", "45").forEach { rule.onNode(hasText(it) and isSelectable()).assertExists() }
         rule.onNodeWithText("Start timer").assertExists()
     }
 

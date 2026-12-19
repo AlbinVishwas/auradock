@@ -160,9 +160,7 @@ fun DockContent(
                     use24Hour = use24Hour,
                     palette = palette,
                     strip = lines,
-                    caption = caption,
-                    // Float: the next alarm under the last digit, only when it rings within 12 hours.
-                    alarm = state.nextAlarmMillis?.takeIf { floatShowsAlarm(it, state.timeMillis) }?.let { alarmTimeLabel(it, use24Hour, zone) }
+                    caption = caption
                 )
             }
             DockTemplate.DIGITAL -> {

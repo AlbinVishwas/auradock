@@ -254,6 +254,9 @@ interface TimerEntry {
     /** True if only an inexact end alarm can be set (Android 12+ without exact alarms): the timer can ring a little late, and the entry points say so. */
     val inexactOnly: Boolean get() = false
 
+    /** The length started last, in minutes (a preset or a custom one): the quick timer sheet shows it first. Null before the first timer. */
+    val lastMinutes: Int? get() = null
+
     /** Starts a timer of [minutes] and shows it full screen. False if the length is not allowed. */
     fun start(minutes: Int): Boolean
     /** Brings the running timer full screen. */
@@ -261,10 +264,14 @@ interface TimerEntry {
 }
 
 /** [TimerEntry] over the shared hub. */
-class HubTimerEntry(private val hub: LiveActivityHub) : TimerEntry {
+class HubTimerEntry(
+    private val hub: LiveActivityHub,
+    private val last: QuickTimerMemory? = null
+) : TimerEntry {
     override val running: Boolean get() = hub.timer.snapshot.phase != TimerPhase.IDLE
     override val inexactOnly: Boolean get() = hub.inexactOnly
-    override fun start(minutes: Int): Boolean = hub.startTimer(minutes)
+    override val lastMinutes: Int? get() = last?.minutes()
+    override fun start(minutes: Int): Boolean = hub.startTimer(minutes).also { if (it) last?.remember(minutes) }
     override fun show() = hub.openFullScreen(LiveKind.TIMER)
 }
 
@@ -302,7 +309,7 @@ object LiveActivities {
     fun showFocus() = hub.showFocus()
 
     /** The timer as the dock's edit mode and the app's Timer sheet use it (Build 4 entry points). */
-    val timerEntry: TimerEntry by lazy { HubTimerEntry(hub) }
+    val timerEntry: TimerEntry by lazy { HubTimerEntry(hub, appContext?.let { SharedPrefsTimerMemory(it) }) }
 
     /** Opens the Now playing full screen (it shows only while something is playing or paused). */
     fun showNowPlaying() = hub.openFullScreen(LiveKind.MUSIC)

@@ -122,7 +122,7 @@ private fun DrawScope.drawCover(image: ImageBitmap, area: Size) {
 
 /** The background of the app's screens: [backdrop]'s image cropped to cover the screen, darkened, with [content] over it. Nothing here moves. */
 @Composable
-fun ScreenBackground(backdrop: Backdrop = Backdrop.HERO, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+fun ScreenBackground(backdrop: Backdrop = Backdrop.HERO, modifier: Modifier = Modifier, statusScrim: Boolean = true, content: @Composable BoxScope.() -> Unit) {
     val resources = LocalContext.current.resources
     val image = remember(backdrop) { backdropImage(resources, backdrop.image) }
     val blurred = remember(backdrop) { BlurredBackdrop(blurredImage(backdrop, image)) }
@@ -135,9 +135,12 @@ fun ScreenBackground(backdrop: Backdrop = Backdrop.HERO, modifier: Modifier = Mo
             }
         }
         CompositionLocalProvider(LocalBackdrop provides blurred) { content() }
-        // Scrolled content fades out under the status bar instead of running through the clock and battery.
-        val bar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        Box(Modifier.fillMaxWidth().height(bar + AuraDockSpacing.smd).background(Brush.verticalGradient(listOf(AuraDockUi.SurfaceBase, AuraDockUi.SurfaceBase, Color.Transparent))))
+        // Scrolled content fades out under the status bar instead of running through the clock and battery. Not over the dock (0.5.0): it hides the
+        // bars and fills the screen, and this strip drew a blue-black band over its top edge.
+        if (statusScrim) {
+            val bar = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+            Box(Modifier.fillMaxWidth().height(bar + AuraDockSpacing.smd).background(Brush.verticalGradient(listOf(AuraDockUi.SurfaceBase, AuraDockUi.SurfaceBase, Color.Transparent))))
+        }
     }
 }
 

@@ -22,27 +22,6 @@ import com.auradock.ui.theme.AuraDockTypography
 fun timerPresetLabel(minutes: Int): String = "$minutes min"
 
 /**
- * The dashboard's Timer sheet (Build 4): a title and the four presets ([TimerPresetsMinutes]). A pick reports its minutes through
- * [onStart] and the sheet leaves; the caller starts the timer and opens the dock. With [inexact] (the phone only allows an inexact alarm) a quiet
- * caption says the timer may ring a little late.
- */
-@Composable
-fun TimerSheet(onStart: (minutes: Int) -> Unit, onDismiss: () -> Unit, inexact: Boolean = false) {
-    GlassSheet(onDismiss = onDismiss) {
-        Text(
-            text = "Timer",
-            style = AuraDockTypography.SheetTitle,
-            color = AuraDockUi.TextPrimary,
-            modifier = Modifier.padding(top = AuraDockSpacing.xs)
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TimerPresetsMinutes.forEach { minutes -> QuietPill(text = timerPresetLabel(minutes), onClick = { onStart(minutes) }) }
-        }
-        if (inexact) Text(text = stringResource(R.string.dock_timer_inexact_note), style = AuraDockTypography.Caption, color = AuraDockUi.TextSecondary)
-    }
-}
-
-/**
  * What a preset does from the app: start the timer, and if it started, open the dock so it shows full screen ([dockNow] is "Dock now": it
  * may ask for a permission first, the timer runs meanwhile). False, and no dock, for a length the timer refuses.
  */

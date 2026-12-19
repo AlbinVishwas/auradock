@@ -17,7 +17,6 @@ import com.auradock.ui.theme.AuraDockTheme
 
 // StandBy Build 2 faces. "Full" has weather and an alarm 8 hours on; "Empty" has neither (no temperature, no alarm line).
 private val withAlarm = PreviewData.dockFull.copy(nextAlarmMillis = PreviewData.dockFull.timeMillis + 8 * 3_600_000L)
-@PreviewLandscape @Composable private fun BoldFloatAlarm() = AuraDockTheme { DockContent(DockTemplate.BOLD, withAlarm) }
 @PreviewLandscape @Composable private fun DigitalFull() = AuraDockTheme { DockContent(DockTemplate.DIGITAL, withAlarm) }
 @PreviewLandscape @Composable private fun DigitalEmpty() = AuraDockTheme { DockContent(DockTemplate.DIGITAL, PreviewData.dockEmpty) }
 @PreviewLandscape @Composable private fun DigitalMint() =
@@ -127,15 +126,15 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
         com.auradock.dock.menu.DockEditFrame(open = { true }, startSettled = true) { DockContent(template, PreviewData.dockFull) }
         com.auradock.dock.menu.DockEditOverlay(
             state = menu, onAction = {}, onDone = {}, onTouched = {}, onGone = {},
-            palette = com.auradock.ui.theme.BoldPalette.default, startSettled = true, onVoice = {}
+            startSettled = true, onVoice = {}
         )
     }
 }
 
-/** Edit mode on the Widgets page with Focus on: Cancel and Done above, "SPLIT", and the actions Exit dock, End Focus and Edit widgets. */
+/** Edit mode on the Widgets page with Focus on: Cancel and Done above, "SPLIT", and the actions End Focus and Edit widgets. */
 @PreviewLandscape @Composable private fun DockMenuThreeActions() = AuraDockTheme { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
 
-/** Edit mode on Bold with Focus off: Cancel and Done, "BOLD", the eleven colour dots with Coral ringed, and Exit dock. */
+/** Edit mode on Bold with Focus off: Cancel and Done, "BOLD" and nothing under the card (no colour dots since 0.5.0). */
 @PreviewLandscape @Composable private fun DockMenuExitOnly() = AuraDockTheme { MenuOver(DockTemplate.BOLD, boldMenu) }
 
 /** Edit mode with the phone's assistant available (Build 8): the round mic button just left of Done. */
@@ -157,4 +156,27 @@ private fun MenuOver(template: DockTemplate, menu: com.auradock.dock.menu.DockMe
 /** Edit mode in the screensaver when the phone is held upright: the whole dock and its controls turned together. */
 @PreviewPortrait @Composable private fun DockMenuRotated() = AuraDockTheme {
     RotatedContent(90) { MenuOver(DockTemplate.SPLIT, splitFocusMenu) }
+}
+
+/** The control group a tap on the dock shows (0.5.0): Exit dock and Timer, clear of the bottom edge. With a timer on, "Show timer". */
+@PreviewLandscape @Composable private fun DockControlsShown() = AuraDockTheme {
+    androidx.compose.foundation.layout.Box {
+        DockContent(DockTemplate.BOLD, PreviewData.dockFull)
+        com.auradock.dock.menu.DockControls(visible = true, timerRunning = false, onExit = {}, onTimer = {}, onTouched = {})
+    }
+}
+
+@PreviewLandscape @Composable private fun DockControlsTimerOn() = AuraDockTheme {
+    androidx.compose.foundation.layout.Box {
+        DockContent(DockTemplate.BOLD, PreviewData.dockFull)
+        com.auradock.dock.menu.DockControls(visible = true, timerRunning = true, onExit = {}, onTimer = {}, onTouched = {})
+    }
+}
+
+/** The quick timer sheet on the dock: 25 min was used last, so it is first. */
+@PreviewLandscape @Composable private fun DockQuickTimer() = AuraDockTheme {
+    androidx.compose.foundation.layout.Box {
+        DockContent(DockTemplate.BOLD, PreviewData.dockFull)
+        com.auradock.ui.screens.dashboard.QuickTimerSheet(last = 25, inexact = false, onStart = {}, onDismiss = {}, maxWidth = com.auradock.ui.theme.AuraDockSizes.pageMaxWidth)
+    }
 }

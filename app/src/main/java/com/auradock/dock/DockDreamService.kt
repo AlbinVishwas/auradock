@@ -180,6 +180,10 @@ class DockDreamService : DreamService(), LifecycleOwner, SavedStateRegistryOwner
             onBackPressedDispatcher.setOnBackInvokedDispatcher(window.onBackInvokedDispatcher)
         }
         window.setBackgroundDrawable(ColorDrawable(AndroidColor.BLACK))
+        // Fill the camera cutout's short edge too: a landscape dock on a punch-hole phone reaches the screen's own edge (0.5.0), as the in-app dock does.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.also { it.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
+        }
         displayRotationDegrees = currentDisplayRotationDegrees()
 
         val composeView = ComposeView(this).apply {

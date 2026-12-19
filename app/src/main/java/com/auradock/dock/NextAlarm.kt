@@ -46,10 +46,6 @@ fun rememberNextAlarm(minute: Long, read: () -> Long?): Long? {
     return alarm
 }
 
-/** Whether Bold shows the next alarm (StandBy Build 2, Float): only when one is set and rings within [AuraDockDigital.FloatAlarmWindowMillis] (12 h) of [now]. */
-fun floatShowsAlarm(alarmMillis: Long?, now: Long): Boolean =
-    alarmMillis != null && alarmMillis >= now && alarmMillis - now <= AuraDockDigital.FloatAlarmWindowMillis
-
 /** The alarm's time as the dock writes it: "8:00 AM" on a 12-hour clock, "08:00" on a 24-hour one. */
 fun alarmTimeLabel(alarmMillis: Long, use24Hour: Boolean, zone: ZoneId = ZoneId.systemDefault()): String {
     val t = Instant.ofEpochMilli(alarmMillis).atZone(zone)

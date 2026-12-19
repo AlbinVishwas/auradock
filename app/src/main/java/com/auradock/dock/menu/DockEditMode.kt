@@ -111,25 +111,17 @@ fun DockEditFrame(open: () -> Boolean, modifier: Modifier = Modifier, startSettl
 }
 
 /**
- * The colour to put back when edit mode is cancelled: the one in use when it opened ([atOpen]), if a different one ([now]) was picked
- * since. Null: nothing to put back.
- */
-fun colourToRestore(atOpen: BoldPalette?, now: BoldPalette?): BoldPalette? = if (atOpen != null && atOpen != now) atOpen else null
-
-/**
  * Edit mode's controls (stateless), drawn by the dock's owner on top of the dock and outside its burn-in drift (STANDBY_BUILDS Build 1):
  * - **Cancel** and **Done** pills in the top corners, and the face's name in caps between them, above the card;
- * - under the card, the face's row of eleven accent dots (the picked one ringed; every face but Split, Build 2), then the actions as small text buttons: Exit dock, Undo
- *   focus (only while Focus is on and not yet undone) and Edit widgets (on the Widgets page).
+ * - under the card, the actions as small text buttons: Start or End focus (by what is on) and Edit widgets (on the Widgets page).
+ *   0.5.0: the colour dots are gone (colours are picked on the Templates page), and Exit dock and Timer moved to [DockControls], the small group a tap on the dock shows.
  *
- * Motion: the name, pills and actions fade in over the last 30% of the entry ([AuraDockMotion.EditLabelsFrom]); the dot row then slides
- * up [AuraDockMotion.PickerRise] and fades in over [AuraDockMotion.PickerIn]. All of it in `graphicsLayer` reads.
+ * Motion: the name, pills and actions fade in over the last 30% of the entry ([AuraDockMotion.EditLabelsFrom]). All of it in `graphicsLayer` reads.
  *
  * Contract: [onAction] for an action (it closes edit mode; the action runs when it has gone); [onDone] closes and keeps everything: Done,
- * and a tap anywhere that is not a control (the card included). Cancel puts back the colour in use when edit mode opened (through
- * [onPickPalette]) and then closes through [onDone]. The mic button (Build 8) shows when [DockMenuState.voice] and [onVoice] is set; it reports
+ * Cancel, and a tap anywhere that is not a control (the card included). The mic button (Build 8) shows when [DockMenuState.voice] and [onVoice] is set; it reports
  * through [onVoice] (the controller closes edit mode and opens the assistant once it has gone). [onTouched] for any touch (watched, never consumed), [onGone] once the leave
- * animation has ended. [palette] null hides the dots (previews, tests).
+ * animation has ended.
  */
 @Composable
 fun DockEditOverlay(
@@ -139,12 +131,8 @@ fun DockEditOverlay(
     onTouched: () -> Unit,
     onGone: () -> Unit,
     modifier: Modifier = Modifier,
-    palette: BoldPalette? = null,
-    onPickPalette: (BoldPalette) -> Unit = {},
     startSettled: Boolean = false,
-    onVoice: (() -> Unit)? = null,
-    onTimer: ((minutes: Int) -> Unit)? = null,
-    onShowTimer: (() -> Unit)? = null
+    onVoice: (() -> Unit)? = null
 ) {
     var composed by remember { mutableStateOf(startSettled && state.open) }
     if (state.open) composed = true
@@ -152,28 +140,9 @@ fun DockEditOverlay(
     if (!composed) return
     val open by rememberUpdatedState(state.open)
     val latestTouched by rememberUpdatedState(onTouched)
-    val latestPalette by rememberUpdatedState(palette)
-    // The colour the edited face had when this edit session opened: Cancel puts it back (for that face).
-    val paletteAtOpen = remember(state.open, state.template) { palette }
     // The labels come in last: 0 until EditLabelsFrom of the way, then up to 1 (they follow the card's position, not time).
     val labels = { ((progress.value - AuraDockMotion.EditLabelsFrom) / (1f - AuraDockMotion.EditLabelsFrom)).coerceIn(0f, 1f) }
-    // The dot row: once the labels start, it rises and fades in over PickerIn.
-    val picker = remember { Animatable(if (startSettled && state.open) 1f else 0f) }
-    LaunchedEffect(state.open) {
-        if (state.open) {
-            snapshotFlow { progress.value >= AuraDockMotion.EditLabelsFrom }.first { it }
-            picker.animateTo(1f, AuraDockMotion.tween(AuraDockMotion.PickerIn, AuraDockMotion.EasingStandBy))
-        }
-    }
-    // "Timer" swaps the actions for the presets (Build 4); every time edit mode opens it starts on the actions.
-    var presets by remember { mutableStateOf(false) }
-    LaunchedEffect(state.open) { if (state.open) presets = false }
-    val cancel = {
-        if (open) {
-            colourToRestore(paletteAtOpen, latestPalette)?.let(onPickPalette)
-            onDone()
-        }
-    }
+    val cancel = { if (open) onDone() }
 
     BoxWithConstraints(
         modifier
@@ -192,12 +161,7 @@ fun DockEditOverlay(
     ) {
         // The card is EditScale of the height, centred: a band of this height above and below it.
         val band = maxHeight * ((1f - AuraDockMotion.EditScale) / 2f)
-        // Every clock face takes an accent (StandBy Build 2); Split keeps its own tones.
-        val showDots = palette != null && !state.photos && FaceAccents.takesAccent(state.template)
-        // With the timer's presets up and only an inexact alarm possible, a one-line note sits under them (R.string.dock_timer_inexact_note).
-        val note = presets && onTimer != null && state.timerInexact
-        val rowsHeight = (if (showDots) AuraDockEdit.RingSize else AuraDockSizes.none) + AuraDockEdit.ActionHeight +
-            (if (note) AuraDockLive.TimerNoteHeight else AuraDockSizes.none)
+        val rowsHeight = AuraDockEdit.ActionHeight
         // Just under the card, or higher on a short screen so the actions are never cut off.
         val rowsTop = minOf(maxHeight - band + AuraDockEdit.RowsGap, maxHeight - rowsHeight)
 
@@ -232,41 +196,12 @@ fun DockEditOverlay(
                 .pointerInput(Unit) { detectTapGestures { } },
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (showDots && palette != null) {
-                AccentDots(
-                    current = palette,
-                    onPick = { onTouched(); onPickPalette(it) },
-                    modifier = Modifier.graphicsLayer {
-                        val p = picker.value
-                        alpha = labels() * p
-                        translationY = (1f - p) * AuraDockMotion.PickerRise.toPx()
-                    }
-                )
-            }
             Row(
                 Modifier.height(AuraDockEdit.ActionHeight).graphicsLayer { alpha = labels() },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(if (presets) AuraDockEdit.PresetGap else AuraDockEdit.ActionGap)
+                horizontalArrangement = Arrangement.spacedBy(AuraDockEdit.ActionGap)
             ) {
-                if (presets && onTimer != null) {
-                    TimerPresetsMinutes.forEach { minutes -> PresetPill(text = "$minutes min", onClick = { if (open) onTimer(minutes) }) }
-                    EditAction(text = "Back", onClick = { presets = false })
-                } else {
-                    state.actions.forEach { action -> EditAction(text = stringResource(action.labelRes()), onClick = { onAction(action) }) }
-                    if (state.timer && onTimer != null) {
-                        // A timer already on is shown, not replaced: Timer brings it full screen.
-                        EditAction(text = "Timer", onClick = { if (state.timerRunning && onShowTimer != null) { if (open) onShowTimer() } else presets = true })
-                    }
-                }
-            }
-            if (note) {
-                Text(
-                    text = stringResource(R.string.dock_timer_inexact_note),
-                    style = AuraDockTypography.Caption,
-                    color = AuraDockColors.EditAction,
-                    maxLines = 1,
-                    modifier = Modifier.graphicsLayer { alpha = labels() }
-                )
+                state.actions.forEach { action -> EditAction(text = stringResource(action.labelRes()), onClick = { onAction(action) }) }
             }
         }
     }
@@ -323,23 +258,7 @@ private fun EditMic(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** The mic button's accessibility label (tests find it by this). */
 const val VOICE_BUTTON_DESCRIPTION = "Ask the assistant"
 
-/** One of the timer's presets: the small action text on an [AuraDockColors.EditPill] fill, [AuraDockEdit.ActionHeight] high. */
-@Composable
-private fun PresetPill(text: String, onClick: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .height(AuraDockEdit.ActionHeight)
-            .clip(RoundedCornerShape(AuraDockRadii.pill))
-            .background(AuraDockColors.EditPill)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = AuraDockSpacing.smd),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = text, style = AuraDockTypography.EditAction, color = AuraDockColors.EditText, maxLines = 1)
-    }
-}
-
-/** An action under the dots: small text, no fill, [AuraDockEdit.ActionHeight] high. */
+/** An action under the card: small text, no fill, [AuraDockEdit.ActionHeight] high. */
 @Composable
 private fun EditAction(text: String, onClick: () -> Unit) {
     Box(

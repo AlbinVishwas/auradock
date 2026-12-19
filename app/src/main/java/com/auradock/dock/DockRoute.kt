@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import com.auradock.dock.world.WorldUiState
 import androidx.compose.runtime.collectAsState
 import com.auradock.ui.components.BurnInProtection
@@ -239,7 +241,11 @@ fun DockScreen(
         menu?.onDockConditions(showing = visible, promptShowing = prompt != null, stripShowing = stripShowing)
     }
 
-    Box(Modifier.fillMaxSize()) {
+    // A tap on the dock that no control took shows the small control group (Exit dock, Timer) for a few seconds. Controls under the finger (task
+    // circles, play, the strip) and the swipes of the pager take the touch first, so they never also show it; a long press opens edit mode instead.
+    Box(Modifier.fillMaxSize().then(if (menu == null) Modifier else Modifier.pointerInput(menu) {
+        detectTapGestures(onTap = { if (promptState.value == null) menu.onDockTapped() })
+    })) {
     AnimatedVisibility(visible = visible, enter = fadeIn(animationSpec = AuraDockMotion.tween(AuraDockMotion.DockFade))) {
         BurnInProtection(modifier = modifier.graphicsLayer { alpha = entryAlpha() }.nightRedMode(nightRed)) { drift ->
             // StandBy navigation (Widgets ⟷ Clocks, faces up and down) inside edit mode's frame; both inside the burn-in drift.

@@ -55,13 +55,8 @@ class ClockFacesRenderTest {
         rule.onNodeWithText(com.auradock.weather.temperatureLabel(18.0)).assertExists()
     }
 
-    @Test fun `Bold floats the alarm within 12 hours`() {
+    @Test fun `Bold shows no alarm (0_5_0), whatever is set`() {
         show(DockTemplate.BOLD, DockUiState(now, nextAlarmMillis = now + 8 * hour))
-        rule.onNodeWithContentDescription("Alarm ", substring = true).assertExists()
-    }
-
-    @Test fun `Bold shows no alarm more than 12 hours away`() {
-        show(DockTemplate.BOLD, DockUiState(now, nextAlarmMillis = now + 13 * hour))
         rule.onNodeWithContentDescription("Alarm ", substring = true).assertDoesNotExist()
     }
 

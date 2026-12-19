@@ -81,6 +81,8 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
     val dashWorldHome by viewModel.worldHome.collectAsState()
     val dashWorldCities by viewModel.worldCities.collectAsState()
     val dashSplitStacks by viewModel.splitStacks.collectAsState()
+    val dashTimer by com.auradock.dock.live.LiveActivities.hub.timer.state.collectAsState()
+    val dashExactAlarms by viewModel.exactAlarmsAllowed.collectAsState()
 
     DashboardScreen(
         state = DashboardUiState(
@@ -99,9 +101,14 @@ fun DashboardRoute(viewModel: StandbyViewModel, navigation: Navigation, modifier
             firstName = firstName,
             askBeforeDocking = whenIDock == com.auradock.focus.WhenIDock.ASK && (focusSessionEndsAt ?: 0L) <= System.currentTimeMillis(),
             lastFocusMinutes = lastFocusMinutes,
-            refused = rememberRefused(viewModel)
+            refused = rememberRefused(viewModel),
+            timerRunning = dashTimer.phase != com.auradock.dock.live.TimerPhase.IDLE,
+            lastTimerMinutes = com.auradock.dock.live.LiveActivities.timerEntry.lastMinutes,
+            timerInexact = !dashExactAlarms
         ),
         actions = DashboardActions(
+            onStartTimer = { viewModel.startTimerAndDock(it) },
+            onShowTimer = { viewModel.showTimerAndDock() },
             onTurnOn = { viewModel.allow(it) },
             onToggleTask = { viewModel.setTaskDone(it, !it.done) },
             onOpenTemplates = navigation.openTemplates,

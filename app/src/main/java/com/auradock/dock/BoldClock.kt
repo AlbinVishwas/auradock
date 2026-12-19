@@ -113,7 +113,7 @@ private fun measureInks(faces: Map<Char, Typeface>): Map<Char, Ink> {
  * safe area, or in the area above the notification strip when there is one. Pure black behind.
  */
 @Composable
-fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifier, palette: BoldPalette = BoldPalette.default, safeSide: androidx.compose.ui.unit.Dp = AuraDockBold.SafeSide, safeVertical: androidx.compose.ui.unit.Dp = AuraDockBold.SafeVertical, strip: List<String> = emptyList(), caption: String? = null, alarm: String? = null) {
+fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifier, palette: BoldPalette = BoldPalette.default, safeSide: androidx.compose.ui.unit.Dp = AuraDockBold.SafeSide, safeVertical: androidx.compose.ui.unit.Dp = AuraDockBold.SafeVertical, strip: List<String> = emptyList(), caption: String? = null) {
     val stripShown = strip.isNotEmpty() || caption != null
     val text = remember(timeMillis, use24Hour) { boldTimeString(timeMillis, use24Hour) }
     val resolver = LocalFontFamilyResolver.current
@@ -131,7 +131,6 @@ fun BoldClock(timeMillis: Long, use24Hour: Boolean, modifier: Modifier = Modifie
         val roll = rememberMinuteRoll(text)
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             BoldDigits(roll, faces, inks, palette, safeSide, safeVertical, Modifier.fillMaxSize())
-            FloatAlarm(alarm, palette, Modifier.align(Alignment.BottomEnd).padding(end = safeSide, bottom = AuraDockDigital.FloatAlarmInset))
         }
         if (stripShown) {
             Column(
@@ -254,27 +253,6 @@ private fun BoldDigits(roll: MinuteRollState, faces: Map<Char, Typeface>, inks: 
                 )
                 newColon != null -> colon(at.originX + newColon * em, at.upperY, at.lowerY, em)
             }
-        }
-    }
-}
-
-/**
- * Float (StandBy Build 2): the next alarm at the bottom right, under the last digit, in the accent ([palette]'s first tone) with an alarm
- * icon. [alarm] null hides it. It fades in and out over [AuraDockMotion.ColourSwap]; while fading out it keeps the last time it showed.
- */
-@Composable
-private fun FloatAlarm(alarm: String?, palette: BoldPalette, modifier: Modifier) {
-    var shown by remember { mutableStateOf(alarm) }
-    if (alarm != null) shown = alarm
-    AnimatedVisibility(
-        visible = alarm != null,
-        enter = fadeIn(AuraDockMotion.tween(AuraDockMotion.ColourSwap)),
-        exit = fadeOut(AuraDockMotion.tween(AuraDockMotion.ColourSwap)),
-        modifier = modifier
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AuraDockBold.StripIconGap)) {
-            Icon(Icons.Rounded.Alarm, contentDescription = shown?.let { stringResource(R.string.dock_alarm_time, it) }, tint = palette.tone(0), modifier = Modifier.size(AuraDockDigital.FloatAlarmIcon))
-            Text(text = shown.orEmpty(), color = palette.tone(0), style = AuraDockTypography.FloatAlarm, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

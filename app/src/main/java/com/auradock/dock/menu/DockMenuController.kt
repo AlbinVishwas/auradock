@@ -2,7 +2,7 @@ package com.auradock.dock.menu
 
 import com.auradock.dock.DockTemplate
 import com.auradock.dock.live.TimerEntry
-import com.auradock.dock.live.TimerPresetsMinutes
+import com.auradock.dock.live.MAX_TIMER_MINUTES
 import com.auradock.dock.split.SplitSide
 import com.auradock.ui.theme.AuraDockMotion
 import kotlinx.coroutines.CoroutineScope
@@ -76,6 +76,17 @@ class DockMenuController(
     /** True for [AuraDockMotion.FocusOffNotice] after End focus ran: the dock shows "Focus ended". */
     val focusOffNotice: StateFlow<Boolean> = _focusOffNotice.asStateFlow()
 
+    private val _controls = MutableStateFlow(false)
+    /** True while the small control group (Exit dock, Timer) shows: from a tap on the dock for [AuraDockMotion.DockControlsShown]. */
+    val controls: StateFlow<Boolean> = _controls.asStateFlow()
+
+    private val _timerSheet = MutableStateFlow(false)
+    /** True while the quick timer sheet is up on the dock (the chips: tap one and the timer starts). */
+    val timerSheet: StateFlow<Boolean> = _timerSheet.asStateFlow()
+
+    /** What the quick timer sheet needs: the length used last (it shows first), and whether only an inexact end alarm is possible. */
+    val timerEntry: TimerEntry? get() = timer
+
     private val _listening = MutableStateFlow(false)
     /**
      * True while the phone's assistant is thought to be listening (Build 8): from the mic tap, once edit mode has gone, until the dock is
@@ -89,6 +100,8 @@ class DockMenuController(
     private var listeningJob: Job? = null
     private var idleJob: Job? = null
     private var noticeJob: Job? = null
+    private var controlsJob: Job? = null
+    private var sheetJob: Job? = null
     // End focus was used on this dock: it is not offered again until the dock closes, even if Focus came back on meanwhile.
     private var focusUndone = false
 
@@ -105,6 +118,8 @@ class DockMenuController(
     fun onLongPress(x: Float, width: Float, template: DockTemplate, photos: Boolean = false) {
         if (_menu.value.open) return
         finishHint()
+        hideControls()
+        closeTimerSheet()
         _menu.value = DockMenuState(
             open = true,
             actions = dockMenuActions(focusOn.value && !focusUndone, template, splitEditing = _splitEditing.value != null, canStartFocus = canStartFocus()),
@@ -152,7 +167,7 @@ class DockMenuController(
 
     /** A preset under "Timer" ([TimerPresetsMinutes]): closes edit mode; the timer starts, full screen, when it has gone ([onSheetGone]). */
     fun startTimer(minutes: Int) {
-        if (!_menu.value.open || !_menu.value.timer || minutes !in TimerPresetsMinutes) return
+        if (!_menu.value.open || !_menu.value.timer || minutes !in 1..MAX_TIMER_MINUTES) return
         pending = null
         pendingVoice = false
         pendingTimer = TimerRequest.Start(minutes)
@@ -166,6 +181,78 @@ class DockMenuController(
         pendingVoice = false
         pendingTimer = TimerRequest.Show
         close()
+    }
+
+    /**
+     * A tap on the dock that no control took: the control group shows (Exit dock, Timer) and goes again after [AuraDockMotion.DockControlsShown].
+     * Ignored while edit mode, the quick timer sheet or a long press is up.
+     */
+    fun onDockTapped() {
+        if (_menu.value.open || _timerSheet.value || _splitEditing.value != null) return
+        _controls.value = true
+        restartControlsTimer()
+    }
+
+    /** Any touch on the group: it stays another [AuraDockMotion.DockControlsShown]. */
+    fun onControlsTouched() {
+        if (_controls.value) restartControlsTimer()
+    }
+
+    private fun restartControlsTimer() {
+        controlsJob?.cancel()
+        controlsJob = scope.launch {
+            delay(AuraDockMotion.DockControlsShown.toLong())
+            _controls.value = false
+        }
+    }
+
+    private fun hideControls() {
+        controlsJob?.cancel()
+        _controls.value = false
+    }
+
+    /** "Exit dock" in the control group. */
+    fun exitFromControls() {
+        hideControls()
+        onAction(DockMenuAction.EXIT)
+    }
+
+    /**
+     * "Timer" in the control group: with none running the quick timer sheet opens (chips, one tap starts); with one running it comes full screen.
+     * Both need the dock's timer; without one (previews, tests) nothing happens.
+     */
+    fun onTimerTapped() {
+        val entry = timer ?: return
+        hideControls()
+        if (entry.running) { entry.show(); return }
+        _timerSheet.value = true
+        restartSheetIdle()
+    }
+
+    /** A chip on the quick timer sheet: the timer starts at once, full screen, and the sheet closes. */
+    fun startQuickTimer(minutes: Int) {
+        val entry = timer ?: return
+        if (minutes !in 1..MAX_TIMER_MINUTES) return
+        closeTimerSheet()
+        entry.start(minutes)
+    }
+
+    /** Any touch on the sheet: its idle time starts again. */
+    fun onTimerSheetTouched() {
+        if (_timerSheet.value) restartSheetIdle()
+    }
+
+    fun closeTimerSheet() {
+        sheetJob?.cancel()
+        _timerSheet.value = false
+    }
+
+    private fun restartSheetIdle() {
+        sheetJob?.cancel()
+        sheetJob = scope.launch {
+            delay(AuraDockMotion.DockTimerSheetIdle.toLong())
+            _timerSheet.value = false
+        }
     }
 
     /** The dock is in front again (the assistant closed): the orb goes. */
@@ -244,6 +331,8 @@ class DockMenuController(
         pendingVoice = false
         pendingTimer = null
         onResumed()
+        hideControls()
+        closeTimerSheet()
         idleJob?.cancel()
         _menu.update { it.copy(open = false) }
         _splitEditing.value = null
