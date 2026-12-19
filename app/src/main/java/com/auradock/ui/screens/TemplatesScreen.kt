@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import com.auradock.R
 import com.auradock.dock.DockContent
 import com.auradock.dock.DockTemplate
@@ -204,12 +205,11 @@ internal fun DockPicture(template: DockTemplate, state: DockUiState, modifier: M
 
 @Composable
 private fun TemplateGridCard(template: DockTemplate, state: DockUiState, inUse: Boolean, onClick: () -> Unit) {
-    val line = stringResource(template.line)
     Box {
         GlassCard(Modifier.fillMaxWidth(), padding = AuraDockSpacing.hairline) {
             Column {
                 DockSnapshot(template, state, Modifier.clip(RoundedCornerShape(topStart = AuraDockUi.FrostedRadius, topEnd = AuraDockUi.FrostedRadius)))
-                CardText(template.label, stringResource(template.line))
+                CardName(template.label)
             }
         }
         if (inUse) {
@@ -222,8 +222,8 @@ private fun TemplateGridCard(template: DockTemplate, state: DockUiState, inUse: 
         }
         // On top of the preview, so the dock under it never takes the tap.
         Box(Modifier.matchParentSize().clip(RoundedCornerShape(AuraDockUi.FrostedRadius)).clickable(role = Role.Button, onClickLabel = "Open", onClick = onClick)
-            // It covers the card's words, so it says them.
-            .semantics { contentDescription = "${template.label}, $line" + if (inUse) ", in use" else "" })
+            // It covers the card's name, so it says it.
+            .semantics { contentDescription = template.label + if (inUse) ", in use" else "" })
     }
 }
 
@@ -235,18 +235,25 @@ private fun ComingSoonGridCard(card: ComingSoonTemplate, thanked: Boolean, onCli
         padding = AuraDockSpacing.hairline
     ) {
         Column {
-            Box(Modifier.fillMaxWidth().aspectRatio(AuraDockUiDims.DockPreviewRatio), contentAlignment = Alignment.Center) { Badge("Coming soon") }
-            CardText(card.title, if (thanked) stringResource(R.string.tmpl_interest_thanks) else card.description)
+            Box(Modifier.fillMaxWidth().aspectRatio(AuraDockUiDims.DockPreviewRatio), contentAlignment = Alignment.Center) {
+                Badge(if (thanked) stringResource(R.string.tmpl_interest_thanks) else "Coming soon")
+            }
+            CardName(card.title)
         }
     }
 }
 
+/** A grid card's only words. The description lives on the template's own page, so every card is one picture and one line tall. */
 @Composable
-private fun CardText(name: String, line: String) {
-    Column(Modifier.padding(horizontal = AuraDockSpacing.smd, vertical = AuraDockSpacing.smd)) {
-        Text(name, style = AuraDockUiType.CardTitle, color = AuraDockUi.TextPrimary)
-        Text(line, style = AuraDockUiType.CardLine, color = AuraDockUi.TextSecondary)
-    }
+private fun CardName(name: String) {
+    Text(
+        name,
+        style = AuraDockUiType.CardTitle,
+        color = AuraDockUi.TextPrimary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = AuraDockSpacing.smd, vertical = AuraDockSpacing.smd)
+    )
 }
 
 /** One template: a landscape preview, its name and description, accent (or cities), facts and the button that chooses it. */
@@ -318,7 +325,7 @@ private fun TemplateDetail(
                             ListRow("Shows", detail = template.shows, divider = template == DockTemplate.WORLD)
                             ListRow("Best for", detail = template.bestFor, divider = true)
                         }
-                        DockFacts(state)
+                        DockFacts(state, showsAlarm = template != DockTemplate.BOLD)
                         PrimaryButton(
                             text = stringResource(R.string.tmpl_use_template),
                             onClick = {
@@ -338,14 +345,14 @@ private fun TemplateDetail(
     }
 }
 
-/** How the dock behaves right now, whichever template: three read-only tiles. */
+/** How the dock behaves right now: read-only tiles. Bold shows no alarm (0.5.0), so it has no alarm tile. */
 @Composable
-private fun DockFacts(state: TemplateGalleryUiState) {
+private fun DockFacts(state: TemplateGalleryUiState, showsAlarm: Boolean) {
     val use24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current)
     val alarm = state.dockState.nextAlarmMillis?.let { alarmTimeLabel(it, use24Hour) } ?: "None"
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(AuraDockSpacing.sm)) {
         FactTile(Icons.Outlined.Bedtime, "Night mode", state.nightMode.label, Modifier.weight(1f))
-        FactTile(Icons.Outlined.Alarm, "Next alarm", alarm, Modifier.weight(1f))
+        if (showsAlarm) FactTile(Icons.Outlined.Alarm, "Next alarm", alarm, Modifier.weight(1f))
         FactTile(Icons.Outlined.OpenWith, "Burn-in shift", "On", Modifier.weight(1f))
     }
 }
