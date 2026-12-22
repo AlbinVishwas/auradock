@@ -1,6 +1,6 @@
 # AuraDock privacy policy
 
-**Effective date:** 9 December 2026 · **Version:** 1.4
+**Effective date:** 20 December 2026 · **Version:** 1.4
 
 ## What AuraDock is
 
@@ -49,6 +49,10 @@ Every permission is optional. AuraDock asks only when you use the feature, and s
 | **Android backup** (Google) | Your tasks and settings, if you have Android backup turned on. | To bring them back on a new phone | Your Google account |
 
 AuraDock sends nothing else. It contains no ads and no advertising SDKs. The only analytics it uses is PostHog, as described above.
+
+## Ben and Google's free tier
+
+Ben uses the free tier of Google's Gemini API. On that tier, Google may use what you type or say to Ben, and the replies, to provide and improve its products, including training its AI, and people at Google may read them. Google says it disconnects this data from the developer's account before people review it. Do not tell Ben anything private or sensitive. Google's terms: [Gemini API Additional Terms of Service](https://ai.google.dev/gemini-api/terms).
 
 ## What we never collect
 
