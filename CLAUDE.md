@@ -1,6 +1,13 @@
 - Emulator: Medium_Phone_API_36.1 (Android 16). If no emulator is running, you may start it yourself in the background; never kill it.
 - Install and test on the emulator only; never install on a physical device (target adb with `-s emulator-5554`).
 
+## Git workflow
+- `main` always stays working.
+- One short-lived branch per build, named `feat/…` or `fix/…`, merged into `main` and then deleted.
+- Commit message format: `0.5.1: what changed`.
+- Tag each version (`v0.5.1`, annotated) only after it has been tested on the device (the Galaxy A55).
+- Push only when the owner says "push".
+
 ## V1 scope
 The locked V1 spec is in [docs/product/V1_SPEC.md](docs/product/V1_SPEC.md). Read it before starting feature work.
 Anything under its "Out of V1" heading (AI layouts, recurring tasks, Quick Settings tile) is not to be built or extended in V1.
