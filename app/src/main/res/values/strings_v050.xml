@@ -101,5 +101,5 @@
     <string name="ben_wake_needs_mic">Needs the microphone</string>
     <string name="ben_wake_channel">Hey Ben</string>
     <string name="ben_wake_notification">Listening for \u201cHey Ben\u201d while the dock is on</string>
-    <string name="onb_ben_line">Say \u201cHey Ben\u201d while your dock is on, then ask. It needs the microphone and a one-time 40 MB download.</string>
+    <string name="onb_ben_line">Say \u201cHey Ben\u201d while your dock is on, then ask. Your phone listens for the name itself and stores no audio. What you ask goes to Google\u2019s Gemini as text. Needs the microphone and a one-time 40 MB download.</string>
 </resources>
