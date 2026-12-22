@@ -75,7 +75,8 @@ Tests: `QuickTimerTest`, `DashboardTimerTest`, `TimerMachineTest`, `DockMenuTime
   "Voice" row reworded (the mic button on the dock still hands off to the phone's assistant); new "What we send" rows: Gemini through Firebase AI Logic, Vosk speech files; "Never collect": assistant wording, "Audio of any kind", and task and contact exceptions for words said to Ben.
 - `docs/store/DATA_SAFETY.md`: 0.5.0 addendum (new calls 6 to 8, form impact, what to tick). `docs/privacy/PLAY_DECLARATIONS.md`: 0.5.0 addendum (new permissions, microphone foreground service declaration).
 - Onboarding: the last page offers "Listen for Hey Ben" with the true line (microphone, one-time 40 MB download).
-- **To check:** the Gemini API tier (free tier may use prompts to improve Google products).
+- 20 December, after the finish: free-tier section added to `PRIVACY.md` and the site page (effective date now 20 December 2026). The onboarding line did not mention Gemini or stored audio (the brief asked for both); it does now.
+- **To decide:** the Gemini tier. Google's terms do not allow the unpaid tier for users in the EEA, Switzerland or the UK, and require 18 or older (the policy's Children section says 13). See `BEN_SETUP.md`.
 
 ## Finish
 - [x] Version 0.5.0, versionCode 27 (`app/build.gradle.kts`).

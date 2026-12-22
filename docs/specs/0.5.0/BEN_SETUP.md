@@ -33,5 +33,5 @@ The emulator's current token was printed during this build and is **not yet regi
 
 ## Checks before release
 
-- Which Gemini API tier is billed. On the free tier Google may use prompts to improve its products; the policy does not say so. Either move to the paid tier or add the line to the policy.
+- Gemini tier. The policy (20 December 2026) says Ben uses the free tier. Google's terms (effective 23 March 2026) say only **Paid Services** may be used for apps made available to users in the EEA, Switzerland or the UK, that the API is for people 18 or older and not for apps likely to be used by under-18s, and not to submit personal information to the unpaid tier. Decide before any release; if you move to paid, change the policy section.
 - Play Console: foreground service declaration (microphone) and the Data safety form (see `docs/store/DATA_SAFETY.md`, the 0.5.0 addendum).
